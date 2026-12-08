@@ -4,6 +4,7 @@ import initSqlJs from 'sql.js';
 import { expect, it } from 'vitest';
 import { exportPublicDatabase } from './db/exportPublic';
 import { runPublicQuery, type FeedQueryResult } from './publicDatabase';
+import { runDatasetQuery } from './datasetQuery';
 import { feedEventGroups } from './feedEvents';
 import { searchList, listSearchText, toListEvent } from './staticData';
 import { events } from '@/data/seed/events';
@@ -30,6 +31,12 @@ it('runs bilingual search, grouped filtering and paging in browser SQLite with l
       expect(runPublicQuery(db, {kind: 'dataset', lang})).toEqual({...data, sourceStats: null});
       for (const q of ['', '核验', 'LEAN', 'Model B', "' OR 1=1 --", '%', '_']) {
         expect(runPublicQuery(db, {kind: 'search', lang, q})).toEqual(searchList(data.events, data.topics, q, lang));
+        expect(runDatasetQuery(data,{kind:'search',lang,q})).toEqual(runPublicQuery(db,{kind:'search',lang,q}));
+        for(const type of [undefined,'Research','People'])for(const options of [{},{since:'2026-12-01'},{month:'2026-11'},{evidence:'E1',model:'Model A'},
+          {facets:[{key:'math',value:'algebra'}]}]){
+          const query={kind:'feed' as const,lang,q,type,...options,page:999,pageSize:1};
+          expect(runDatasetQuery(data,query)).toEqual(runPublicQuery(db,query));
+        }
       }
       const grouped = feedEventGroups(data.events);
       const filtered = runPublicQuery(db, {kind: 'feed', lang, q: '核验', since: '2026-12-01', facets: [{key: 'math', value: 'algebra'}], page: 99, pageSize: 1}) as FeedQueryResult;

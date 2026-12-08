@@ -126,17 +126,17 @@ npm run dev
 
 ## 数据存储
 
-采集使用 SQLite 保存事件、来源材料、内容指纹和重试进度；相同记录没有变化时跳过，有变化时更新并保留历史。首次运行会验证并导入现有数据，原始 JSON 保留为迁移备份。
+采集使用 JSON 保存事件、内容指纹和进度；相同来源内容不变时跳过，变化时更新并保留本地历史。人工策展的标题、日期、仓库和来源角色受到保护。
 
-网站仍为 GitHub Pages 静态部署。构建时生成仅含公开内容的 SQLite，浏览器通过 Web Worker 查询，支持中英文搜索、筛选和分页；采集主库不进入网页部署目录。
+GitHub Actions 直接读取仓库中的公开 JSON，构建中英文静态网页并发布到 GitHub Pages。浏览器读取生成的 JSON 完成搜索、筛选和分页，不需要数据库或常驻服务。
 
 ```bash
-npm run db:migrate
-npm run audit:sqlite
-npm run db:backup
+npm run data
+npm run audit:data
+npm run build:site
 ```
 
-GitHub Actions 可以从已有 Release 恢复检查点，不再把采集结果提交回代码分支。主库上传默认关闭，仅在仓库变量 `PUBLISH_SQLITE_CHECKPOINT=true` 明确启用后才会上传完整主库；当前主库保留在本地，定时触发保持关闭。迁移及恢复操作见 [SQLite 存储说明](docs/sqlite-storage.md)。
+更新网站：推送到 `main`，或在 Actions 的 **Publish site → Run workflow** 中保持 `sync` 不勾选。勾选 `sync` 才会采集，并使用仓库 Secrets 中的 API 配置。定时触发保持关闭。原始材料、失败队列和 SQLite 历史备份保留本地，不进入网站或 Release。详见 [JSON 存储与发布](docs/json-storage.md)。
 
 ## 参与贡献
 

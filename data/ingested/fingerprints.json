@@ -23,7 +23,7 @@
   "lean-finder-v2-semantic-search-for-mathlib-that-disambiguates-user-queries": "64dcf5bdc3e0bec910dc30abc7bbfc1b4b2b9767d9b252dea5b1baddc128e643",
   "global-convergence-of-detailed-balanced-mass-action-systems": "ca58e3661b6e4664a3c7d9de6908973b578d2d5494fe4516e9330d9a7d89c697",
   "rain-agentic-proof-generation-for-rocq-based-software-verification": "6cb2bb28cc9754131f5c31d429b68204e037fe6937cf0e05c4b218969bd9157d",
-  "lean-4-programming-language-and-theorem-prover": "c81583bac7a023ee4318cac31c32a76371aedf0c320cfbb6c3e20ae78f4e35a2",
+  "lean-4-programming-language-and-theorem-prover": "bb94ea700e703b165598e2b4875fa42552ce0e7653187117ed47cedac6c903a1",
   "deepseek-ai-deepseek-prover-v1-5-repository-update": "7c5a9a238ce50815d9ce24e8ca6945a23d0acee285e5d52a047cbef81fc8f0fc",
   "mathematics-in-lean-and-mdash-mathematics-in-lean-v4-19-0-documentation": "bb1d8fc003a4a93773be5f237457a385342b8aa2fcd4499284f72dca3ee6a376",
   "declaration-math-and-ai": "1f3363dc7e2be0d5b40af061281e265f356831968c22f9acb3fd32e80f183078",
@@ -942,5 +942,18 @@
   "algebraic-diversity-group-theoretic-spectral-estimation-from-single-observations": "9a593df19e7d8209dbeeea0b0f757ae25cae12ce4d2f5e0b8b2565017f990e5a",
   "detectable-epistemic-attack-layers-a-coverage-theorem-and-standardized-harness-for-conversation-history-integrity": "46bddfce122bc72759e2f77a6307851b1fe9680871b533ecd75b6e3635a98878",
   "veritas-verifier-guided-proof-search-for-zero-shot-formal-theorem-proving": "f053508f1ed3823ae2f44218b7a525bfdfd0b58e4b69cc92387ea640b8f08019",
-  "zero-trust-formal-methods-ai-agents-build-verified-checkers-for-untrusted-solvers": "6d388d4fd42e39e08a4f8e38ed205a0ee2b7265b300bd3496e9186ed3f8e8145"
+  "zero-trust-formal-methods-ai-agents-build-verified-checkers-for-untrusted-solvers": "6d388d4fd42e39e08a4f8e38ed205a0ee2b7265b300bd3496e9186ed3f8e8145",
+  "garlene-guarded-recursion-in-lean-1k6iwr": "1d7a2fad2f18e1db9a2f2c73b720c429d59905ae40d9cd6a4a2ede5aa2c26e96",
+  "putnam-axiom-a-functional-and-static-benchmark-for-measuring-higher-level-mathematical-reasoning-in-llms": "eb4c4a83f0551aa7d803e21dbc1c65afb2bf8e014d084e91955c4cd7180f45a4",
+  "rethinking-connectome-proofreading-an-evidence-gathering-vision-language-agent-surpasses-trained-detectors": "2467b18167ac0df402b41ad9ace557a689ef213c4c3e59c9b6e827f366e12c2c",
+  "cspo-hidden-state-cloud-geometry-for-semi-supervised-preference-optimization-in-llm-reasoning-1xy9v4": "fd02560414c356dc268c5071c0f0fdc8061c5ef18f999366d4392c9e4271e0fa",
+  "a-mahalanobis-margin-bound-on-task-confusion-in-pretrained-class-incremental-learning-from-infeasibility-to-exponential-attenuation": "a8624f1a42588e0f3eece6fc76370863613ff2cbc0d53b7d552a9448557f87b2",
+  "guide-as-you-go-experience-driven-streaming-guidance-for-mathematical-reasoning-1k885g": "30cef5e60ced227beff1a20d840700bc0812a7f7a2405627d2e7c510e9292ca5",
+  "noncommutative-geometry-of-computational-models-and-uniformization-for-framed-quiver-varieties": "c35c8df88ace8122e24b169f141b481f9272e02c5440a1b2e80bbf1a87b12156",
+  "learning-reusable-skills-from-self-correction-for-mathematical-reasoning": "abfa395720aab0aa9e3eba64e6b05a86628988a5b424cec2950d19bb645c4ab6",
+  "finite-round-theory-of-discrete-diffusion-dependency-depth-and-space-time-information-bounds": "a3b4f4b154c341a44f0f2308547619f7708e64d3d1b632b29b16764c276e09ee",
+  "mechbench-can-ai-scientific-agents-discover-mechanisms-beyond-phenomenal-laws-k7hxzw": "660bf37abb2877c9dd55d0c5742d699fdd896c51b4d22e74385156508f555c96",
+  "denial-logic": "53dbcd6b0afbe8974a050ff1eb65ce2adfb964970d34d2773cec54dc21c8b162",
+  "a-self-hosted-time-budgeted-agent-for-lean-proof-refactoring-with-an-open-weight-model-1uqdud": "05fb590995954f4c5afb6c5801e8f956ab4cff5875f6861a895570ef9e5adfeb",
+  "formal-proof-of-an-anisotropic-calder-n-uniqueness-theorem-3pz2zy": "2ebbb106938a74065cab2ecefb34b3f9bfe2d64fa61499d1f73f3ecfcd0654e8"
 }

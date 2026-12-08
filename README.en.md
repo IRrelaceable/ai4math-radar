@@ -144,6 +144,6 @@ items without a confirmable source are not merged. Weekly feature updates live i
 No open-source license has been chosen yet. Until a `LICENSE` file is added, all rights are
 reserved; please contact the author before reuse.
 
-## SQLite storage
+## JSON storage and publishing
 
-Collection persists events, source snapshots, fingerprints and retry state in SQLite. The static site queries a generated public SQLite database with sql.js in a Web Worker. GitHub Actions can restore existing Release checkpoints; full operational archive uploads are disabled unless the repository explicitly sets `PUBLISH_SQLITE_CHECKPOINT=true`. The current master database stays local. Collected data is no longer committed automatically, and scheduled collection remains disabled. See [storage, migration and recovery](docs/sqlite-storage.md).
+JSON stores accepted events, fingerprints and resume progress. Unchanged sources are skipped, updates retain local history, and curated fields stay protected. GitHub Actions builds the bilingual static site from the committed public JSON; browsers query generated JSON without a database. Push to `main`, or run **Publish site** with `sync` unchecked to update the site. Collection requires explicitly checking `sync`. Raw bodies, private retry queues and the historical SQLite backup stay local. No database Release upload or scheduled collection is configured. See [JSON storage and publishing](docs/json-storage.md).

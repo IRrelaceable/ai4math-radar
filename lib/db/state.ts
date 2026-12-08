@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { randomUUID } from 'node:crypto';
 import { getRadarDatabase } from './sqlite';
+import { readJsonFile, writeJsonFile, removeJsonFile } from './jsonFiles';
 
 /** Legacy path names are keys, never files once the SQLite archive is active. */
 function managedKey(file: string): string | undefined {
@@ -15,8 +15,7 @@ export function readState<T>(file: string, fallback: T): T {
     if (key === 'events.json') return db.records('ingested') as T;
     return db.readState<T>(key!) ?? fallback;
   }
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
-  catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return fallback; throw error; }
+  return readJsonFile(file, fallback);
 }
 export function writeState(file: string, value: unknown): void {
   const key = managedKey(file), db = key ? getRadarDatabase() : undefined;
@@ -25,14 +24,11 @@ export function writeState(file: string, value: unknown): void {
     else db.writeState(key!, value);
     return;
   }
-  fs.mkdirSync(path.dirname(file), {recursive: true});
-  const temporary = `${file}.${randomUUID()}.tmp`;
-  try { fs.writeFileSync(temporary, JSON.stringify(value, null, 2), 'utf8'); fs.renameSync(temporary, file); }
-  finally { fs.rmSync(temporary, {force: true}); }
+  writeJsonFile(file, value);
 }
 export function removeState(file: string): void {
   const key = managedKey(file), db = key ? getRadarDatabase() : undefined;
-  if (db) db.removeState(key!); else fs.rmSync(file, {force: true});
+  if (db) db.removeState(key!); else removeJsonFile(file);
 }
 export function listStateFiles(directory: string): string[] {
   const key = managedKey(path.join(directory, '_'))?.slice(0, -1);

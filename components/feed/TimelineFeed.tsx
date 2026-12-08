@@ -14,7 +14,7 @@ import {
 import { TimelineControls } from "@/components/research/TimelineControls";
 import { TimelineOverview } from "./TimelineOverview";
 import { useDataset } from "@/lib/useDataset";
-import { useSQLiteQuery } from "@/lib/sqliteClient";
+import { useDatasetQuery } from "@/lib/datasetClient";
 import {
   formatDate,
   formatMonth,
@@ -97,7 +97,7 @@ export function TimelineFeed() {
     ? (rawTier as SourceTier)
     : undefined;
   const q = (params.get("q") ?? "").trim();
-  const {data: queried, error: queryError} = useSQLiteQuery<ListEvent[]>({kind: 'records', lang, type, tier, q});
+  const {data: queried, error: queryError} = useDatasetQuery<ListEvent[]>({kind: 'records', lang, type, tier, q});
 
   // All heavy derivations are memoized so filtering only recomputes when the
   // dataset or the active filters change — never on a render that only toggles

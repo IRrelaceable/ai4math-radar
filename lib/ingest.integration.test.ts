@@ -1,4 +1,3 @@
-import Database from "better-sqlite3";
 import { RadarDatabase } from "./db/sqlite";
 import { events as seeds } from "@/data/seed/events";
 import { execFile } from "node:child_process";
@@ -165,15 +164,11 @@ it.each(["json", "sqlite"])("%s: persists source text, recovers a queued version
     expect(second.find((event) => event.slug === slug)?.tracking?.relatedTo?.eventId).toBe("event-evt-openai-math-release");
     expect(await get("pending-relations")).toEqual([]);
     expect(await get("materials/source-fixture")).toHaveLength(3);
-    let list: StaticDataset;
+    const list = JSON.parse(await fs.readFile(path.join(dir, 'public/data/zh.json'), 'utf8')) as StaticDataset;
     if (database) {
-      const version = (await fs.readFile(path.join(dir, 'public/data/current.txt'), 'utf8')).trim();
-      const publicDB = new Database(path.join(dir, 'public/data', version), {readonly: true});
-      list = {events: publicDB.prepare("SELECT payload FROM records WHERE lang='zh'").all().map((row: any) => JSON.parse(row.payload))} as StaticDataset;
-      publicDB.close();
       expect(modelCalls).toBe(4);
       await sync(); expect(modelCalls).toBe(4); // unchanged source must make zero model calls
-    } else list = JSON.parse(await fs.readFile(path.join(dir, 'public/data/zh.json'), 'utf8')) as StaticDataset;
+    }
     expect(list.events.some((event) => event.slug === "sharing-ai-progress-in-mathematics")).toBe(false);
 
     reference += " This revision supplies further details.";

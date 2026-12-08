@@ -15,7 +15,7 @@ import { matchesQuery, truncateText } from "@/lib/utils";
 import { eventLinkOf } from "@/lib/event-id";
 
 /**
- * Public projection stored in the build-time SQLite database.
+ * Public projection written to the build-time JSON dataset.
  *
  * The static export has no query endpoint, so the feed, timeline, topic
  * archive and search all filter the same in-memory list. Detail-only prose is

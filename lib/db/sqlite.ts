@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
-import Database from 'better-sqlite3';
+import type Database from 'better-sqlite3';
+import { jsonTransaction } from './jsonFiles';
 import type { ResearchEvent } from '@/types';
 import { canonicalRecordUrl } from '@/lib/recordIdentity';
 import { isCuratedRecord, supplementRecord } from '@/lib/curatedRecord';
@@ -28,6 +29,8 @@ function stable(value: unknown): string {
 export class RadarDatabase {
   readonly connection: Database.Database;
   constructor(readonly file: string, create = false) {
+    // SQLite remains an explicit local migration/inspection tool only.
+    const Database = require('better-sqlite3') as typeof import('better-sqlite3');
     if (create) fs.mkdirSync(path.dirname(file), { recursive: true });
     this.connection = new Database(file, { fileMustExist: !create });
     this.connection.pragma('foreign_keys = ON');
@@ -255,7 +258,7 @@ function collectionOf(key: string): {kind: string; bucket: string; map: boolean}
 
 const opened = new Map<string, RadarDatabase>();
 export function getRadarDatabase(): RadarDatabase | undefined {
-  if (process.env.RADAR_STORAGE === 'json' || process.env.RADAR_STORAGE === 'postgres') return undefined;
+  if (process.env.RADAR_STORAGE !== 'sqlite') return undefined;
   const file = databasePath();
   if (!fs.existsSync(file)) {
     if (process.env.RADAR_STORAGE === 'sqlite' || process.env.RADAR_DB_PATH) throw new Error(`SQLite archive missing: ${file}. Restore a checkpoint or run npm run db:migrate.`);
@@ -265,4 +268,4 @@ export function getRadarDatabase(): RadarDatabase | undefined {
   if (!db) { db = new RadarDatabase(file); opened.set(file, db); }
   return db;
 }
-export function withStorageTransaction<T>(fn: () => T): T { const db = getRadarDatabase(); return db ? db.transaction(fn) : fn(); }
+export function withStorageTransaction<T>(fn: () => T): T { const db = getRadarDatabase(); return db ? db.transaction(fn) : jsonTransaction(fn); }

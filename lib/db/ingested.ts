@@ -3,11 +3,13 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import type { RawResearchItem, ResearchEvent } from "@/types";
 import { assertValidTracking } from "@/lib/tracking";
-import { getRadarDatabase } from './sqlite';
+import { getRadarDatabase, recordIdentity, withStorageTransaction } from './sqlite';
 import { readState, writeState, removeState } from './state';
+import { events as seeds } from '@/data/seed/events';
+import { isCuratedRecord, supplementRecord } from '@/lib/curatedRecord';
 
-/** SQLite-backed ingest API. Historical file names are logical keys retained
- * for compatible migration and offline fixtures; production never rewrites them. */
+/** JSON is the operational store. SQLite is available only when explicitly
+ * selected for migration inspection and rollback validation. */
 export const INGESTED_DIR = path.join(process.cwd(), "data", "ingested");
 export const INGESTED_FILE = path.join(INGESTED_DIR, "events.json");
 const FINGERPRINT_FILE = path.join(INGESTED_DIR, "fingerprints.json");
@@ -42,13 +44,7 @@ export function ingestedFileMtimeMs(): number {
 export function readIngestedEvents(): ResearchEvent[] {
   const db = getRadarDatabase();
   if (db) return db.records('ingested');
-  try {
-    const raw = fs.readFileSync(INGESTED_FILE, "utf8");
-    const parsed = JSON.parse(raw) as unknown;
-    return Array.isArray(parsed) ? (parsed as ResearchEvent[]) : [];
-  } catch {
-    return [];
-  }
+  return readIngestArray<ResearchEvent>(INGESTED_FILE);
 }
 
 /**
@@ -77,8 +73,7 @@ export function readIngestedFingerprints(): Map<string, string> {
   const db = getRadarDatabase();
   if (db) return new Map((db.connection.prepare('SELECT slug,fingerprint FROM fingerprints').all() as {slug: string; fingerprint: string}[]).map(r => [r.slug, r.fingerprint]));
   try {
-    const raw = fs.readFileSync(FINGERPRINT_FILE, "utf8");
-    const parsed = JSON.parse(raw) as unknown;
+    const parsed: unknown = readState(FINGERPRINT_FILE, {});
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       return new Map(
         Object.entries(parsed as Record<string, string>).filter(
@@ -110,28 +105,45 @@ export function appendIngestedEvents(events: ResearchEvent[]): {
 } {
   const db = getRadarDatabase();
   if (db) { events.forEach(assertValidTracking); return db.putRecords(events); }
-  fs.mkdirSync(INGESTED_DIR, { recursive: true });
-  const existing = readIngestArray<ResearchEvent>(INGESTED_FILE);
-  const bySlug = new Map(existing.map((e) => [e.slug, e]));
+  return withStorageTransaction(() => {
+    const existing = readIngestArray<ResearchEvent>(INGESTED_FILE);
+    const bySlug = new Map(existing.map(e => [e.slug, e]));
+    const historyFile = path.join(INGESTED_DIR, 'history', 'record-history.json');
+    const history = readIngestArray<{record:ResearchEvent;changedAt:string}>(historyFile);
+    let added=0, updated=0, skipped=0;
+    for (const event of events) {
+      assertValidTracking(event);
+      let previous = bySlug.get(event.slug);
+      if (!previous) {
+        const same = [...bySlug.values()].filter(e => recordIdentity(e) === recordIdentity(event));
+        if (same.length > 1) throw new Error(`Ambiguous source identity: ${event.sourceUrl}`);
+        previous = same[0];
+      }
+      const curated = seeds.find(e => e.slug === (previous?.slug ?? event.slug) && isCuratedRecord(e));
+      let next: ResearchEvent;
+      if (curated && event.provenance !== 'curated') {
+        if (recordIdentity(curated) !== recordIdentity(event)) throw new Error(`Automated source conflicts with curated slug: ${event.slug}`);
+        next = supplementRecord(previous ? supplementRecord(curated, previous) : curated, event);
+      } else if (previous && isCuratedRecord(previous) && event.provenance !== 'curated') next = supplementRecord(previous,event);
+      else next = {...event,...(previous ? {id:previous.id,slug:previous.slug,createdAt:previous.createdAt} : {})};
+      if (previous && recordContent(previous) === recordContent(next)) {skipped++;continue;}
+      if (previous) {updated++;history.push({record:previous,changedAt:new Date().toISOString()});} else added++;
+      bySlug.set(next.slug,next);
+    }
+    if (added || updated) {
+      writeIngestJson(INGESTED_FILE,[...bySlug.values()]);
+      if (updated) writeIngestJson(historyFile,history);
+    }
+    return {added,updated,skipped,total:bySlug.size};
+  });
+}
 
-  let added = 0;
-  let updated = 0;
-  for (const event of events) {
-    // Last line of defence: nothing without a valid Event link may be written.
-    assertValidTracking(event);
-    const previous = bySlug.get(event.slug);
-    if (previous) updated += 1;
-    else added += 1;
-    bySlug.set(event.slug, {
-      ...event,
-      createdAt: previous?.createdAt ?? event.createdAt,
-      updatedAt: event.updatedAt,
-    });
-  }
-
-  const next = [...bySlug.values()].sort((a, b) => b.date.localeCompare(a.date));
-  writeIngestJson(INGESTED_FILE, next);
-  return { added, updated, total: next.length };
+function recordContent(event: ResearchEvent): string {
+  const {updatedAt:_updated,lastSyncedAt:_synced,...content}=event;
+  const stable=(value:unknown):string => Array.isArray(value)?`[${value.map(stable).join(',')}]`
+    : value && typeof value==='object'?`{${Object.entries(value).filter(([,v])=>v!==undefined).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>`${JSON.stringify(k)}:${stable(v)}`).join(',')}}`
+    : JSON.stringify(value) ?? 'null';
+  return stable(content);
 }
 
 /**

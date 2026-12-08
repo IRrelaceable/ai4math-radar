@@ -1,8 +1,9 @@
 # Ingested events
 
-These files are the pipeline's persisted state. The publish workflow commits
-them when manually dispatched with sync enabled. Subsequent runs and site builds
-read the same files.
+JSON is the production store. The workflow commits only accepted events,
+fingerprints and essential source/watch progress when manually dispatched with
+sync enabled. Raw materials, document/discovery caches, retry queues and history
+stay local and are ignored by Git. See [storage and publishing](../../docs/json-storage.md).
 
 - `events.json` — accepted events, merged into the seed store by slug and shown
   in `/latest`, search and the timeline. Automatically accepted records use

@@ -2,8 +2,6 @@ import { events } from "@/data/seed/events";
 import { ingestedFileMtimeMs } from "./ingested";
 import { SeedStore } from "./seedStore";
 import type { ResearchStore } from "./store";
-import { getRadarDatabase } from './sqlite';
-import { SQLiteStore } from './sqliteStore';
 
 export type { ListEventsOptions, ResearchStore, TopicDetail } from "./store";
 export { SeedStore } from "./seedStore";
@@ -21,8 +19,8 @@ const globalStore = globalThis as unknown as {
  * The published site is a static export: pages call `getStore()` while they are
  * prerendered, and there are no API routes or runtime database queries.
  *
- *   RADAR_STORAGE unset/sqlite -> SQLiteStore (default operational archive)
- *   RADAR_STORAGE=json         -> SeedStore (explicit migration/fixture mode)
+ *   RADAR_STORAGE unset/json   -> SeedStore (JSON operational archive)
+ *   RADAR_STORAGE=sqlite       -> explicit local migration inspection
  *   RADAR_STORAGE=postgres     -> PrismaStore (legacy local experiment)
  *
  * Both stores are cached on globalThis: rebuilding the seed store re-merges and
@@ -39,7 +37,7 @@ function getSeedStore(): ResearchStore {
   const mtime = ingestedFileMtimeMs();
   const cached = globalStore.__ai4mathSeedStore;
   if (cached && cached.seed === events && cached.mtime === mtime) return cached.store;
-  const store = getRadarDatabase() ? new SQLiteStore() : new SeedStore();
+  const store = new SeedStore();
   globalStore.__ai4mathSeedStore = { seed: events, mtime, store };
   return store;
 }

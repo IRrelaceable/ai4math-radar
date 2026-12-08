@@ -46,13 +46,8 @@
     "audit:direction:source": "tsx scripts/audit-direction-source.ts",
     "compare:enrichment": "tsx scripts/compare-enrichment.ts",
     "db:migrate": "tsx scripts/migrate-sqlite.ts",
-    "predata": "npm run db:migrate",
-    "presync": "npm run db:migrate",
-    "presync:all": "npm run db:migrate",
-    "presync:shadow": "npm run db:migrate",
-    "presync:watch": "npm run db:migrate",
-    "presync:documents": "npm run db:migrate",
-    "presync:discovery": "npm run db:migrate",
+    "storage:to-json": "tsx scripts/restore-json.ts",
+    "audit:data": "tsx scripts/audit-json.ts",
     "db:backup": "node scripts/sqlite-checkpoint.mjs backup",
     "audit:sqlite": "tsx scripts/audit-sqlite.ts",
     "audit:sqlite:baseline": "tsx scripts/audit-sqlite.ts --baseline"
@@ -62,15 +57,15 @@
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
-    "better-sqlite3": "^13.2.0",
     "next": "^14.2.5",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "sql.js": "^1.17.0",
     "undici": "^8.12.3",
     "unpdf": "^1.4.0"
   },
   "devDependencies": {
+    "better-sqlite3": "^13.2.0",
+    "sql.js": "^1.17.0",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^20.14.0",
     "@types/react": "^18.3.3",

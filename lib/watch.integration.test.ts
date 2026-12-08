@@ -1,4 +1,3 @@
-import Database from "better-sqlite3";
 import { RadarDatabase } from "./db/sqlite";
 import { events as seeds } from "@/data/seed/events";
 import { execFile } from "node:child_process";
@@ -89,11 +88,7 @@ it.each(["json", "sqlite"])("%s: saves a baseline, retries a provider failure an
       ? database.readState<WatchState>('watch-state.json') ?? {}
       : JSON.parse(await fs.readFile(stateFile, 'utf8'));
     const readDataset = async (lang: string): Promise<StaticDataset> => {
-      if (!database) return JSON.parse(await fs.readFile(path.join(dir, 'public/data', `${lang}.json`), 'utf8'));
-      const version = (await fs.readFile(path.join(dir, 'public/data/current.txt'), 'utf8')).trim();
-      const db = new Database(path.join(dir, 'public/data', version), {readonly: true});
-      try { return {events: db.prepare('SELECT payload FROM records WHERE lang=?').all(lang).map((row: any) => JSON.parse(row.payload))} as StaticDataset; }
-      finally { db.close(); }
+      return JSON.parse(await fs.readFile(path.join(dir, 'public/data', `${lang}.json`), 'utf8'));
     };
 
     await setSource(previousLog);

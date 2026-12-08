@@ -18,7 +18,7 @@ build
 prisma/dev.db
 prisma/*.db
 
-# Operational SQLite checkpoints are persisted by the Actions release workflow.
+# Historical/local SQLite backups are never published.
 data/runtime/
 
 # debug / logs
@@ -55,5 +55,16 @@ public/sqlite/
 # local agent working notes
 .workbuddy/
 
-# Legacy data/ingested JSON files remain as migration and offline-test inputs.
-# Live collection writes SQLite; operational progress is saved in Release checkpoints.
+# Public event JSON, fingerprints and necessary source/watch progress are versioned.
+# Full source bodies, private queues and local history are excluded below.
+
+# Private JSON recovery buffers and historical source bodies stay local.
+data/ingested/materials/
+data/ingested/documents/
+data/ingested/discovery/
+data/ingested/history/
+data/ingested/excluded-records/
+data/ingested/pending-*.json
+data/ingested/ingest-health.json
+data/ingested/.json-migration.json
+data/ingested/json-private-backup.json

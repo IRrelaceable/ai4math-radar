@@ -1,18 +1,16 @@
 name: Publish site
 
-# Manual collection and site publishing share one serialized workflow.
-# Code pushes build the restored archive; collection runs only when requested.
-# SQLite checkpoints persist in GitHub Releases; Pages receives only the public database.
-
+# JSON is the production store. A normal push only builds and deploys.
+# Collection is an explicit manual option; there is no schedule trigger.
 on:
   push:
     branches: [main]
   workflow_dispatch:
     inputs:
       sync:
-        description: "Pull new events before building"
+        description: "Collect new events before building (uses configured API secrets)"
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: write
@@ -26,63 +24,31 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      RADAR_STORAGE: json
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
       - run: npm ci
 
-      - name: Restore SQLite checkpoint
-        id: restore
+      - name: Resolve site location
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/sqlite-checkpoint.mjs restore
-
-      - name: Migrate and validate SQLite archive
-        id: database
-        run: npm run db:migrate
-
-      # Project pages live at /<repo>; user/org pages and custom domains at the
-      # root. A repository variable SITE_BASE overrides the derived value.
-      - name: Resolve base path
+          CONFIG_BASE: ${{ vars.SITE_BASE }}
+          CONFIG_URL: ${{ vars.SITE_URL }}
         run: |
           REPO="${GITHUB_REPOSITORY#*/}"
           OWNER="${GITHUB_REPOSITORY_OWNER}"
-          if [ -n "${{ vars.SITE_BASE }}" ]; then
-            BASE="${{ vars.SITE_BASE }}"
-          elif [[ "$REPO" == *.github.io ]]; then
-            BASE=""
-          else
-            BASE="/$REPO"
-          fi
+          if [ -n "$CONFIG_BASE" ]; then BASE="$CONFIG_BASE"; elif [[ "$REPO" == *.github.io ]]; then BASE=""; else BASE="/$REPO"; fi
+          if [ -n "$CONFIG_URL" ]; then URL="$CONFIG_URL"; else URL="https://${OWNER}.github.io${BASE}"; fi
           echo "SITE_BASE=$BASE" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SITE_URL=${URL%/}" >> "$GITHUB_ENV"
 
-          # Absolute origin for OpenGraph / metadata URLs. Set the repository
-          # variable SITE_URL when the site is served from a custom domain.
-          if [ -n "${{ vars.SITE_URL }}" ]; then
-            SITE_URL="${{ vars.SITE_URL }}"
-          elif [[ "$REPO" == *.github.io ]]; then
-            SITE_URL="https://${OWNER}.github.io"
-          else
-            SITE_URL="https://${OWNER}.github.io${BASE}"
-          fi
-          SITE_URL="${SITE_URL%/}"
-          echo "NEXT_PUBLIC_SITE_URL=$SITE_URL" >> "$GITHUB_ENV"
-          echo "site base: ${BASE:-(root)}  site url: $SITE_URL"
-
-      - name: Resume whole-archive discovery
-        id: discovery
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.sync)
-        continue-on-error: true
-        run: npm run sync:discovery
-
-      - name: Ingest new events
+      - name: Collect events only when explicitly requested
         id: ingest
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.sync)
+        if: github.event_name == 'workflow_dispatch' && inputs.sync
         env:
           LLM_PROVIDER: ${{ secrets.LLM_PROVIDER }}
           LLM_API_URL: ${{ secrets.LLM_API_URL }}
@@ -92,49 +58,22 @@ jobs:
           npm run sync:shadow
           npm run sync:watch
 
-      - name: Report unfinished ingestion
+      - name: Save public events and resume progress
         if: always() && (steps.ingest.outcome == 'success' || steps.ingest.outcome == 'failure')
-        continue-on-error: true
         run: |
-          npm run audit:ingest
+          npx tsx scripts/prepare-public-state.ts
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/ingested/events.json data/ingested/fingerprints.json data/ingested/source-status.json data/ingested/watch-state.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(data): refresh public JSON archive"
+            git push
+          fi
 
-      - name: Save ingestion health and discovery report
-        if: always() && (steps.ingest.outcome == 'success' || steps.ingest.outcome == 'failure')
-        uses: actions/upload-artifact@v7
-        with:
-          name: ingestion-health
-          include-hidden-files: true
-          path: |
-            .cache/sqlite-health.json
-            .cache/sqlite-discovery.json
-          if-no-files-found: warn
-          retention-days: 30
-
-      - name: Save matching observations
-        if: always() && (steps.ingest.outcome == 'success' || steps.ingest.outcome == 'failure')
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: relation-shadow
-          path: .cache/relation-shadow/*.jsonl
-          include-hidden-files: true
-          if-no-files-found: ignore
-          retention-days: 30
-
-      - name: Persist SQLite checkpoint
-        # Full operational archives contain source snapshots and retry state.
-        # Public Release uploads require a separate, explicit repository opt-in.
-        if: always() && vars.PUBLISH_SQLITE_CHECKPOINT == 'true' && steps.database.outcome == 'success' && github.ref == 'refs/heads/main'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/sqlite-checkpoint.mjs save
-
-      - name: Build zh + en export
+      - name: Build Chinese and English static site
         run: npm run build:site
-
       - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 

@@ -76,9 +76,8 @@ export function mergeEvents(
 /**
  * SeedStore - the default data source.
  *
- * Serves the bundled dataset (data/seed/events.ts) so `npm run dev`
- * works without PostgreSQL. When DATABASE_URL is configured, PrismaStore
- * answers the same interface instead (see lib/db/index.ts).
+ * Merges curated seeds with accepted JSON records. PostgreSQL and SQLite are
+ * explicit local alternatives; ordinary builds and collection use JSON.
  */
 export class SeedStore implements ResearchStore {
   private readonly all: ResearchEvent[];

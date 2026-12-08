@@ -1,5 +1,7 @@
 # SQLite storage and static publishing
 
+> Archived implementation notes. Production has returned to JSON; see [JSON storage and publishing](json-storage.md). SQLite is retained locally for backup and migration comparison. The workflow described below is historical and is no longer active.
+
 The operational archive is `data/runtime/tracker.sqlite`. Normal collection reads and writes SQLite; legacy `data/ingested/*.json` files are retained as initial migration/rollback inputs, never synchronized back from the database. `RADAR_STORAGE=json` is an explicit offline compatibility mode for migration comparisons and golden fixtures.
 
 ## Architecture

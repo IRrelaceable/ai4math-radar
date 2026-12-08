@@ -27,8 +27,8 @@ import { EventRow } from "@/components/research/EventRow";
 import { BackToTop } from "@/components/ui/BackToTop";
 import { Pager } from "@/components/ui/Pager";
 import { useDataset } from "@/lib/useDataset";
-import { useSQLiteQuery } from "@/lib/sqliteClient";
-import type { FeedQueryResult } from "@/lib/publicDatabase";
+import { useDatasetQuery } from "@/lib/datasetClient";
+import type { FeedQueryResult } from "@/lib/datasetQuery";
 import { feedEventGroups } from "@/lib/feedEvents";
 import { matchesQuery } from "@/lib/utils";
 import { useLang } from "@/lib/i18n/context";
@@ -85,7 +85,7 @@ export function LatestFeed({ presetDirection }: { presetDirection?: EventDirecti
     value: oneOf(params.get(key), FACET_VALUES[key].map((v) => v.id)),
   })).filter((f): f is { key: FacetKey; value: string } => Boolean(f.value));
 
-  const {data: feedResult, error: queryError} = useSQLiteQuery<FeedQueryResult>({
+  const {data: feedResult, error: queryError} = useDatasetQuery<FeedQueryResult>({
     kind: 'feed', lang, type: eventType, evidence, tier, direction: presetDirection,
     since, year, month, q, facets: facetFilters,
     model: model ?? undefined, benchmark: benchmark ?? undefined, dataset: datasetFacet ?? undefined,

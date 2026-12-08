@@ -93,7 +93,6 @@ function keepOnly(lang, dir) {
 }
 
 console.log(`[build] SITE_BASE=${siteBase || "(root)"}`);
-run("npx", ["tsx", "scripts/migrate-sqlite.ts"]);
 run("npx", ["tsx", "scripts/build-data.ts"]);
 
 clearDirectory(dist);

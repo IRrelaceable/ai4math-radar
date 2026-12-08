@@ -10642,69 +10642,44 @@
     }
   },
   {
-    "id": "evt_openai-research-archive:https://openai.com/index/navier-stokes-solution/",
-    "title": "On the Navier–Stokes Millennium Prize Problem",
+    "id": "evt-openai-navier-stokes-blow-up",
     "slug": "openai-navier-stokes-finite-time-blow-up",
-    "summary": "OpenAI reports that an internal model, run as a multiagent system of roughly 10,000 concurrent coordinating agents with internet-cached reading and code execution, produced an analytical proof and a Lean formalization that an initially smooth fluid at rest can develop a finite-time singularity with finite energy and a smooth external force, resolving statements C and D of the Navier–Stokes Millennium Prize formulation. The vortex solution balances large acceleration, pressure gradient, momentum transfer and viscosity terms. The agents also disproved unforced Euler regularity in about 50 hours with nearly 100 agents. Lean verification took 17 hours via GPT-6 Astra. OpenAI does not claim the Millennium Prize and recognizes Anthropic researchers' priority on forced Euler.",
-    "significance": "Claims a finite-time blowup solution to a 90-year-old Millennium Prize Problem plus a machine-checked Lean formalization, and demonstrates large-scale autonomous multiagent mathematical research.",
-    "date": "2026-12-02",
-    "eventType": "Research",
-    "lab": "openai",
-    "researchArea": "Theorem Proving & Formal Mathematics",
-    "subArea": "Prover tooling & interaction",
-    "sourceType": "news",
+    "date": "2026-09-08",
+    "title": "OpenAI publishes a claimed finite-time blow-up proof for Navier–Stokes",
+    "summary": "OpenAI published a manuscript and Lean formalization that it says establish finite-time breakdown for the three-dimensional Navier–Stokes equations. The accompanying repository describes claims for the periodic and whole-space settings.",
+    "significance": "The release gives researchers a manuscript and a Lean artifact to compare when evaluating the claimed result.",
+    "sourceType": "blog",
     "sourceTier": "S1",
     "sourceUrl": "https://openai.com/index/navier-stokes-solution/",
-    "authors": [],
-    "relatedWorks": [],
-    "isDemo": false,
-    "entities": {
-      "people": [
-        "Claude-Louis Navier",
-        "George Gabriel Stokes",
-        "Jean Leray",
-        "Levent Alpöge",
-        "Tristan Buckmaster"
-      ],
-      "institutions": [
-        "OpenAI",
-        "Clay Mathematics Institute",
-        "Anthropic",
-        "NYU"
-      ],
-      "systems": [
-        "GPT-6 Astra",
-        "Codex"
-      ]
-    },
-    "aiRole": {
-      "level": "autonomous",
-      "description": "An internal OpenAI model powered a system of roughly 10,000 coordinating agents that searched for and produced the Navier–Stokes proof, with agents reading cached internet, running code, communicating within groups, and consolidating insights via Codex."
-    },
-    "humanContribution": "Humans launched the effort after rumors, prompted agents with problem variants, steered resources toward Navier–Stokes, updated agents to newer model versions, cross-pollinated groups, and monitored safeguards; GPT-6 Astra performed Lean formalization.",
-    "provenance": "automated",
-    "translations": {
-      "zh": {
-        "title": "关于Navier–Stokes千禧年大奖难题",
-        "summary": "OpenAI报告其内部模型以约10,000个并发协调智能体（可读取缓存互联网并运行代码）构成的多智能体系统，给出了一个解析证明与Lean形式化，表明初始静止且光滑的三维不可压缩流体可在有限时间内发展出奇点（singularity），且能量保持有限、外力光滑，从而解决Navier–Stokes（纳维-斯托克斯）千禧年难题的陈述C与D。解是一个向内旋绕并拉长的涡旋，各项动力学项变大却精确抵消。该系统还以近百个智能体约50小时否定了无外力Euler（欧拉）正则性问题。GPT-6 Astra用17小时完成Lean验证。OpenAI不主张千禧年奖金，并承认Anthropic研究者在有外力Euler问题上的优先权。",
-        "significance": "声称解决悬置约90年的千禧年难题并给出机器检验的Lean形式化，展示大规模自主多智能体数学研究能力。",
-        "aiRoleDescription": "OpenAI内部模型驱动约10,000个协调智能体搜索并产出Navier–Stokes证明，智能体可读取缓存互联网、运行代码、组内通信并经Codex整合洞见。",
-        "humanContribution": "人类在听闻传闻后发起工作，用问题变体提示智能体，将资源转向Navier–Stokes，更新至新模型版本，跨组交叉启发并实施监控保障；GPT-6 Astra完成Lean形式化。"
-      }
-    },
-    "lastSyncedAt": "2026-12-08T03:06:05.935Z",
-    "createdAt": "2026-12-08T03:06:05.935Z",
-    "updatedAt": "2026-12-08T03:06:05.935Z",
-    "evidenceLevel": "E3",
+    "githubUrl": "https://github.com/openai/NavierStokesAndEuler",
     "sources": [
       {
         "url": "https://openai.com/index/navier-stokes-solution/",
         "tier": "S1",
         "publishedAt": "2026-12-02",
-        "collectedAt": "2026-12-08T03:06:05.935Z"
+        "collectedAt": "2026-12-08T03:06:05.935Z",
+        "title": "OpenAI's original announcement"
+      },
+      {
+        "url": "https://github.com/openai/NavierStokesAndEuler",
+        "tier": "S0",
+        "role": "original-artifact",
+        "title": "Official repository for the proof artifacts"
       }
     ],
+    "researchArea": "Mathematical Discovery & Symbolic Computation",
+    "subArea": "AI-proved results & conjectures",
     "direction": "ai4math",
+    "authors": [
+      "OpenAI"
+    ],
+    "institution": "OpenAI",
+    "evidenceLevel": "E1",
+    "provenance": "curated",
+    "relatedWorks": [],
+    "createdAt": "2026-11-19T00:00:00.000Z",
+    "updatedAt": "2026-11-19T00:00:00.000Z",
+    "eventType": "Research",
     "tracking": {
       "eventId": "event-evt-openai-navier-stokes-blow-up",
       "kind": "initial",
@@ -31157,43 +31132,104 @@
     }
   },
   {
-    "id": "evt_math-and-ai:https://mathandai.org/",
-    "title": "Declaration — Math and AI",
+    "id": "evt-fields-medallists-misalignment-declaration",
+    "title": "28 Fields Medal laureates publish the declaration “A Severe Misalignment of AI in Mathematics”",
     "slug": "fields-medallists-misalignment-declaration",
-    "summary": "This record announces a declaration on mathematics and AI, inviting readers to read the declaration and add their name in support.",
-    "significance": "It signals growing community interest in setting shared positions on how AI is developed and used in mathematics, and offers researchers a public way to signal alignment by signing on.",
-    "date": "2026-11-23",
-    "eventType": "PolicyCommunity",
-    "sourceType": "policy",
-    "sourceTier": "S4",
+    "summary": "On 2026-09-11, 28 Fields Medal laureates — among them Terence Tao, Artur Avila, Peter Scholze, Maryna Viazovska and June Huh — published an open declaration (mathandai.org, archived at Zenodo DOI 10.5281/zenodo.22737750, available in nine languages) arguing that the push by AI companies to solve mathematical problems as a benchmark is detrimental to the science of mathematics and the mathematical community. The signatories state that solving problems is a tool and proxy for the primary goal of conceptual understanding, and warn that rushed AI solutions leave no time for proper writeups, method isolation or citation, raising attribution and plagiarism questions.",
+    "significance": "The most prominent collective stance by working mathematicians on AI4Math to date: it moves the debate from individual blog posts to a signed, DOI-archived document, and names the conflict as a severe alignment problem between lab incentives and mathematical values. It set the agenda for the community response that followed in October 2026 — the AHM statement and the Simons Foundation funding initiative — and pairs with Tao's constructive Math 2.0 counter-proposal.",
+    "problem": "AI labs treat open-problem solving as a benchmark while the mathematical community treats problems as vehicles for understanding; the two goals have diverged.",
+    "date": "2026-09-11",
+    "sourceType": "blog",
     "sourceUrl": "https://mathandai.org/",
-    "authors": [],
-    "relatedWorks": [],
-    "isDemo": false,
+    "paperUrl": "https://doi.org/10.5281/zenodo.22737750",
+    "papers": [
+      {
+        "title": "A Severe Misalignment of AI in Mathematics (declaration)",
+        "url": "https://doi.org/10.5281/zenodo.22737750",
+        "venue": "mathandai.org / Zenodo",
+        "year": 2026
+      }
+    ],
+    "authors": [
+      "Artur Avila",
+      "Manjul Bhargava",
+      "Caucher Birkar",
+      "Pierre Deligne",
+      "Yu Deng",
+      "Simon Donaldson",
+      "Vladimir Drinfeld",
+      "Hugo Duminil-Copin",
+      "Alessio Figalli",
+      "Martin Hairer",
+      "June Huh",
+      "Maxim Kontsevich",
+      "Elon Lindenstrauss",
+      "Pierre-Louis Lions",
+      "Grigory Margulis",
+      "James Maynard",
+      "Curtis McMullen",
+      "Shigefumi Mori",
+      "David Mumford",
+      "Ngô Bảo Châu",
+      "Andrei Okounkov",
+      "Peter Scholze",
+      "Stanislav Smirnov",
+      "Terence Tao",
+      "Maryna Viazovska",
+      "Cédric Villani",
+      "Wendelin Werner",
+      "Efim Zelmanov"
+    ],
+    "evidenceLevel": "E1",
+    "keyContributions": [
+      "Frames the AI companies' benchmark-driven problem solving as a severe misalignment with mathematical values, not as progress for mathematics",
+      "Solving problems is a tool and proxy for conceptual understanding; mass production of true/false statements could destroy fertile ground",
+      "Flags rushed announcements: no time for writeups, method isolation or citation — attribution and plagiarism concerns",
+      "Names students and ideas as the profession's most precious resources, dependent on a human transmission chain"
+    ],
+    "relatedWorks": [
+      {
+        "title": "AHM Statement on OpenAI's October 6 Release of Mathematical Documents",
+        "url": "https://www.ahmath.org/statements",
+        "relation": "followup",
+        "note": "Organized community response echoing the declaration, October 2026"
+      },
+      {
+        "title": "Terence Tao's Math 2.0 lecture at Caltech",
+        "url": "https://terrytao.wordpress.com/2026/10/10/math-2-0/",
+        "relation": "related",
+        "note": "Constructive counter-proposal from one of the signatories"
+      },
+      {
+        "title": "OpenAI publishes 700+ mathematical manuscripts in a public Lean repository",
+        "url": "https://github.com/openai/math",
+        "relation": "related",
+        "note": "The release whose publication model the declaration opposes"
+      }
+    ],
+    "createdAt": "2026-10-22T00:00:00.000Z",
+    "updatedAt": "2026-10-22T00:00:00.000Z",
+    "eventType": "PolicyCommunity",
     "metadata": {
       "policy": {
-        "kind": "declaration",
-        "issue": "Math and AI"
+        "kind": "Open declaration",
+        "community": "Mathematical research community",
+        "issue": "AI companies' use of mathematical problem solving as a benchmark",
+        "participants": [
+          "28 Fields Medal laureates"
+        ]
       }
     },
-    "provenance": "automated",
-    "translations": {
-      "zh": {
-        "title": "声明——数学与人工智能",
-        "summary": "该记录发布了一份关于数学与人工智能的声明，邀请读者阅读声明并签名表示支持。",
-        "significance": "这反映出研究社区日益关注就人工智能在数学中的研发与使用确立共同立场，也提供了通过签名公开表达认同的参与方式。",
-        "metadata": {
-          "policy": {
-            "kind": "声明",
-            "issue": "数学与 AI"
-          }
-        }
-      }
+    "tracking": {
+      "eventId": "event-evt-fields-medallists-misalignment-declaration",
+      "kind": "initial",
+      "relation": "independent",
+      "matchedBy": "seed",
+      "reason": "curated archive record: standalone event"
     },
-    "lastSyncedAt": "2026-11-23T10:53:07.005Z",
-    "createdAt": "2026-11-23T10:53:07.005Z",
-    "updatedAt": "2026-11-23T10:53:07.005Z",
-    "evidenceLevel": "E3",
+    "aiRole": {
+      "level": "not_applicable"
+    },
     "sources": [
       {
         "url": "https://mathandai.org/",
@@ -31201,14 +31237,7 @@
         "publishedAt": "2026-11-23",
         "collectedAt": "2026-11-23T10:53:07.005Z"
       }
-    ],
-    "tracking": {
-      "eventId": "event-evt-fields-medallists-misalignment-declaration",
-      "kind": "initial",
-      "relation": "independent",
-      "matchedBy": "seed",
-      "reason": "curated archive record: standalone event"
-    }
+    ]
   },
   {
     "id": "evt_watch_openai-math-history-d2cbfe1237d34632",
@@ -47316,7 +47345,133 @@
         "publishedAt": "2026-11-13",
         "collectedAt": "2026-11-18T16:48:18.054Z"
       }
-    ]
+    ],
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/2611.18124v1",
+      "version": 1,
+      "capturedAt": "2026-12-08T07:33:52.513Z",
+      "declaredRepositories": [],
+      "fingerprint": "c59ffe50340b05bad1330a9cd566df89bcfcf6ecef9171e528a0494c51a6cbff",
+      "snapshotKey": "33e85d720339a6a51b0f8c96ac12b06a",
+      "totalCharacters": 116466,
+      "capturedCharacters": 116466,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "Muon Attains 𝒪 ⁡ ( ε − 3 ) \\mathcal{O}(\\varepsilon^{-3}) Iteration Complexity under Shuffling",
+          "text": ""
+        },
+        {
+          "heading": "1 Introduction",
+          "text": ""
+        },
+        {
+          "heading": "1.1 Related Work",
+          "text": ""
+        },
+        {
+          "heading": "2 Problem Setting and Algorithm",
+          "text": ""
+        },
+        {
+          "heading": "2.1 Assumptions",
+          "text": ""
+        },
+        {
+          "heading": "2.2 Exact-polar Muon under shuffling",
+          "text": ""
+        },
+        {
+          "heading": "3 Main Results",
+          "text": ""
+        },
+        {
+          "heading": "3.1 Convergence result",
+          "text": ""
+        },
+        {
+          "heading": "3.2 Failure for a prescribed coefficient",
+          "text": ""
+        },
+        {
+          "heading": "4 Experimental Results",
+          "text": ""
+        },
+        {
+          "heading": "4.1 Sampling schemes",
+          "text": ""
+        },
+        {
+          "heading": "4.2 Required momentum and the number of components",
+          "text": ""
+        },
+        {
+          "heading": "4.3 Tuning suggestions",
+          "text": ""
+        },
+        {
+          "heading": "5 Conclusion",
+          "text": ""
+        },
+        {
+          "heading": "Acknowledgments",
+          "text": ""
+        },
+        {
+          "heading": "Appendix A Proofs of the Convergence Results",
+          "text": ""
+        },
+        {
+          "heading": "A.1 Proof of Theorem 3.1",
+          "text": ""
+        },
+        {
+          "heading": "A.2 Proof of Corollary 3.1",
+          "text": ""
+        },
+        {
+          "heading": "A.3 Proof of Corollary 3.2",
+          "text": ""
+        },
+        {
+          "heading": "Appendix B Proof of the Failure Result",
+          "text": ""
+        },
+        {
+          "heading": "Appendix C Implementation Details",
+          "text": ""
+        },
+        {
+          "heading": "Appendix D Experimental Details",
+          "text": ""
+        },
+        {
+          "heading": "D.1 MLP on MNIST",
+          "text": ""
+        },
+        {
+          "heading": "D.2 ResNet-18 on CIFAR-10",
+          "text": ""
+        },
+        {
+          "heading": "D.3 GPT-2 on FineWeb-Edu",
+          "text": ""
+        },
+        {
+          "heading": "D.4 The smooth convex counterexample",
+          "text": ""
+        },
+        {
+          "heading": "References",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": ""
+    }
   },
   {
     "sourceType": "arxiv",
@@ -47368,7 +47523,145 @@
         "publishedAt": "2026-11-13",
         "collectedAt": "2026-11-18T16:48:18.054Z"
       }
-    ]
+    ],
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/2611.17876v1",
+      "version": 1,
+      "capturedAt": "2026-12-08T07:33:49.753Z",
+      "declaredRepositories": [],
+      "fingerprint": "a51a5d846a16f40237f5a7f979db6307a5bbef59c6d98cf87e66b152edc1b211",
+      "snapshotKey": "ffde2ddb52f2fe167f57a5844c6ceb05",
+      "totalCharacters": 78900,
+      "capturedCharacters": 78900,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "Delayed Effects of Temporary Weight Decay in Muon Pretraining",
+          "text": ""
+        },
+        {
+          "heading": "1 Introduction",
+          "text": ""
+        },
+        {
+          "heading": "Early-training interventions.",
+          "text": ""
+        },
+        {
+          "heading": "Weight norms and effective step size.",
+          "text": ""
+        },
+        {
+          "heading": "Muon-specific analyses.",
+          "text": ""
+        },
+        {
+          "heading": "3 Experimental Setting and Evaluation",
+          "text": ""
+        },
+        {
+          "heading": "Temporary decay.",
+          "text": ""
+        },
+        {
+          "heading": "Evaluation and references.",
+          "text": ""
+        },
+        {
+          "heading": "4 Temporary Decay Has Delayed Effects",
+          "text": ""
+        },
+        {
+          "heading": "4.1 A Short Early Window Improves Final Loss",
+          "text": ""
+        },
+        {
+          "heading": "4.2 Start Time Changes the Sign; Evaluation Time Changes the Ranking",
+          "text": ""
+        },
+        {
+          "heading": "4.3 Duration Changes Outcomes beyond Total Shrinkage",
+          "text": ""
+        },
+        {
+          "heading": "5 A Persistent Norm Deficit Changes Later Relative Steps",
+          "text": ""
+        },
+        {
+          "heading": "5.1 Early decay creates a persistent norm deficit",
+          "text": ""
+        },
+        {
+          "heading": "5.2 The norm deficit produces persistently larger relative steps",
+          "text": ""
+        },
+        {
+          "heading": "5.3 Replaying the relative-step trajectory reproduces the gain",
+          "text": ""
+        },
+        {
+          "heading": "5.4 Why do the trajectories converge so slowly?",
+          "text": ""
+        },
+        {
+          "heading": "What norms do not explain.",
+          "text": ""
+        },
+        {
+          "heading": "6 Scale Transfer and Robustness",
+          "text": ""
+        },
+        {
+          "heading": "6.1 A schedule selected at 162M transfers to 1.4B",
+          "text": ""
+        },
+        {
+          "heading": "6.2 The effect persists across scale",
+          "text": ""
+        },
+        {
+          "heading": "6.3 Robustness to training conditions",
+          "text": ""
+        },
+        {
+          "heading": "7 A Second Norm-Changing Intervention Shows Related Dynamics",
+          "text": ""
+        },
+        {
+          "heading": "8 Discussion and Conclusion",
+          "text": ""
+        },
+        {
+          "heading": "References",
+          "text": ""
+        },
+        {
+          "heading": "Experiment map",
+          "text": ""
+        },
+        {
+          "heading": "Model and optimizer.",
+          "text": ""
+        },
+        {
+          "heading": "Data and evaluation.",
+          "text": ""
+        },
+        {
+          "heading": "Interventions.",
+          "text": ""
+        },
+        {
+          "heading": "Seeds.",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": ""
+    }
   },
   {
     "id": "evt_yang-mills-changes:https://mgubi.org/yang-mills-informalization/CHANGELOG.html",
@@ -47548,6 +47841,207 @@
       "matchedBy": "seed",
       "reason": "no rule or LLM verdict justified merging with proofcoder-continuous-reasoning-for-automated-software-verification; stored as a standalone Event",
       "eventId": "event-evt_arxiv-2605-25180v2"
+    },
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/2605.25180v2",
+      "version": 2,
+      "capturedAt": "2026-12-08T07:33:53.284Z",
+      "declaredRepositories": [],
+      "fingerprint": "f5787843ff3543e747e2d998019f6315d745fb037b8e510caea1255844db8194",
+      "snapshotKey": "33ba6b9b5760d8b6b7a1ac807d83527c",
+      "totalCharacters": 96469,
+      "capturedCharacters": 96469,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "DateSAT : A Framework for Solving Date and Period Constraints",
+          "text": ""
+        },
+        {
+          "heading": "1. Introduction",
+          "text": ""
+        },
+        {
+          "heading": "2. Motivating Examples",
+          "text": ""
+        },
+        {
+          "heading": "3. Problem Formalization",
+          "text": ""
+        },
+        {
+          "heading": "3.1. Date and Period Semantics",
+          "text": ""
+        },
+        {
+          "heading": "3.2. Input Language for Constraint Satisfaction Problem",
+          "text": ""
+        },
+        {
+          "heading": "3.3. Evaluation and Satisfiability of Constraints",
+          "text": ""
+        },
+        {
+          "heading": "4. Solving DateSAT Constraints, Efficiently",
+          "text": ""
+        },
+        {
+          "heading": "Running Example:",
+          "text": ""
+        },
+        {
+          "heading": "4.1. Simple Encoding",
+          "text": ""
+        },
+        {
+          "heading": "Date-Period Arithmetic.",
+          "text": ""
+        },
+        {
+          "heading": "Date Comparison.",
+          "text": ""
+        },
+        {
+          "heading": "4.2. Epoch -based Encoding",
+          "text": ""
+        },
+        {
+          "heading": "Constructing a date value",
+          "text": ""
+        },
+        {
+          "heading": "Date-Period Arithmetic.",
+          "text": ""
+        },
+        {
+          "heading": "Date Comparison.",
+          "text": ""
+        },
+        {
+          "heading": "4.3. Hybrid Encoding",
+          "text": ""
+        },
+        {
+          "heading": "Constructing a date value and converting between representations.",
+          "text": ""
+        },
+        {
+          "heading": "Date-Period Arithmetic.",
+          "text": ""
+        },
+        {
+          "heading": "Date Comparison.",
+          "text": ""
+        },
+        {
+          "heading": "4.4. Alpha-Beta encoding",
+          "text": ""
+        },
+        {
+          "heading": "Constructing a date value",
+          "text": ""
+        },
+        {
+          "heading": "Date-Period Arithmetic.",
+          "text": ""
+        },
+        {
+          "heading": "Date Comparison.",
+          "text": ""
+        },
+        {
+          "heading": "4.5. Correctness of Encodings",
+          "text": ""
+        },
+        {
+          "heading": "5. DateSATBench : A Benchmark of Constraints Involving Dates and Calendar Periods",
+          "text": ""
+        },
+        {
+          "heading": "LLM-Synthesized Constraints.",
+          "text": ""
+        },
+        {
+          "heading": "Grammar-Sampled Constraints.",
+          "text": ""
+        },
+        {
+          "heading": "Legally Grounded Constraints.",
+          "text": ""
+        },
+        {
+          "heading": "Characterizing DateSATBench .",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": "",
+      "revision": {
+        "previousVersion": 1,
+        "previousFingerprint": "36e4332f91c9c6d8a1fc901681ddd6a2d255b6dd51087b880fd57474bb4bcb99",
+        "changedSections": [
+          "DateSAT : A Framework for Solving Date and Period Constraints",
+          "1 Introduction",
+          "2 Motivating Examples",
+          "3 Problem Formalization",
+          "3.1 Date and Period Semantics",
+          "3.2 Input Language for Constraint Satisfaction Problem",
+          "3.3 Bounded Instances",
+          "4 Solving DateSAT Constraints, Effciently",
+          "Running Example:",
+          "4.1 Naive Encoding",
+          "Date-Period Arithmetic.",
+          "4.2 Epoch-based Encoding",
+          "4.3 Hybrid Encoding",
+          "Converting between representations.",
+          "4.4 Alpha-Beta encoding",
+          "4.5 Alpha-Beta-Table Encoding",
+          "4.6 Correctness of Encodings",
+          "5 DateSATBench : A Benchmark Suite of Constraints Involving Dates and Calendar Periods",
+          "LLM-Synthesized Constraints.",
+          "Grammar-Sampled Constraints.",
+          "Legally Grounded Constraints.",
+          "6 Evaluation",
+          "Threats to Validity.",
+          "Artifact Availability.",
+          "Potential Future Work.",
+          "8 Related Work",
+          "9 Conclusion",
+          "Acknowledgments",
+          "References",
+          "Organization:",
+          "Appendix 0.A Input Language for Expressing DateSAT Constraints",
+          "Appendix 0.B Construction of DateSATBench",
+          "0.B.1 LLM-Synthesized Constraints",
+          "0.B.2 Grammar-Sampled Constraints",
+          "0.B.3 Legally Grounded Constraints",
+          "1. Introduction",
+          "2. Motivating Examples",
+          "3. Problem Formalization",
+          "3.1. Date and Period Semantics",
+          "3.2. Input Language for Constraint Satisfaction Problem",
+          "3.3. Evaluation and Satisfiability of Constraints",
+          "4. Solving DateSAT Constraints, Efficiently",
+          "4.1. Simple Encoding",
+          "4.2. Epoch -based Encoding",
+          "Constructing a date value",
+          "4.3. Hybrid Encoding",
+          "Constructing a date value and converting between representations.",
+          "4.4. Alpha-Beta encoding",
+          "4.5. Correctness of Encodings",
+          "5. DateSATBench : A Benchmark of Constraints Involving Dates and Calendar Periods",
+          "Characterizing DateSATBench .",
+          "6. Evaluation",
+          "7. Threats to Validity and Mitigations Thereof",
+          "8. Related Work",
+          "9. Conclusion"
+        ],
+        "added": [],
+        "removed": []
+      }
     }
   },
   {
@@ -47611,6 +48105,160 @@
       "matchedBy": "seed",
       "reason": "no rule or LLM verdict justified merging with a-diophantine-definition-of-mathbb-z-in-mathbb-q; stored as a standalone Event",
       "eventId": "event-evt_arxiv-2611-14605v2"
+    },
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/2611.14605v2",
+      "version": 2,
+      "capturedAt": "2026-12-08T07:33:56.103Z",
+      "declaredRepositories": [],
+      "fingerprint": "0059d5ee3a8d918921e711b2ff728f3cc56f110370bf6ecfac99e719ec7a816f",
+      "snapshotKey": "bf3e8f0edcc377b5f245759759d743af",
+      "totalCharacters": 132014,
+      "capturedCharacters": 132014,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "Opening",
+          "text": ""
+        },
+        {
+          "heading": "ℤ \\mathbb{Z} is diophantine over ℚ \\mathbb{Q} with 26 unknowns",
+          "text": ""
+        },
+        {
+          "heading": "1. Introduction",
+          "text": ""
+        },
+        {
+          "heading": "2. Notation and arithmetic inputs",
+          "text": ""
+        },
+        {
+          "heading": "2.1. The cyclic carrier and the height estimate",
+          "text": ""
+        },
+        {
+          "heading": "2.2. Odd-index certificates and aggregate trace height",
+          "text": ""
+        },
+        {
+          "heading": "2.3. The two-structural-parameter pole predicate",
+          "text": ""
+        },
+        {
+          "heading": "2.4. Simultaneous orders and formal logarithms",
+          "text": ""
+        },
+        {
+          "heading": "2.5. A rational relation-combining lemma",
+          "text": ""
+        },
+        {
+          "heading": "3. The ordinary sixteen-test relation",
+          "text": ""
+        },
+        {
+          "heading": "4. Two ordinary contact certificates",
+          "text": ""
+        },
+        {
+          "heading": "5. The scalar test and its valuation theorem",
+          "text": ""
+        },
+        {
+          "heading": "6. Simultaneous completeness with one comparison point",
+          "text": ""
+        },
+        {
+          "heading": "6.1. Real bounds independent of congruence moduli",
+          "text": ""
+        },
+        {
+          "heading": "6.2. The joint CRT lemma",
+          "text": ""
+        },
+        {
+          "heading": "6.3. Joint completeness",
+          "text": ""
+        },
+        {
+          "heading": "7. The two height contradictions",
+          "text": ""
+        },
+        {
+          "heading": "8. One final rational variable and the polynomial",
+          "text": ""
+        },
+        {
+          "heading": "8.1. Encoding the cyclic points",
+          "text": ""
+        },
+        {
+          "heading": "8.2. Complete finite chart catalogue and its verification",
+          "text": ""
+        },
+        {
+          "heading": "8.3. Finite root combination and zero branches",
+          "text": ""
+        },
+        {
+          "heading": "9. A compact exact certificate for the fixed multiplier",
+          "text": ""
+        },
+        {
+          "heading": "10. Explicit control of the rational projection",
+          "text": ""
+        },
+        {
+          "heading": "11. An a ​ b ​ c abc -conditional sixteen-unknown refinement",
+          "text": ""
+        },
+        {
+          "heading": "References",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": "",
+      "revision": {
+        "previousVersion": 1,
+        "previousFingerprint": "af92e2e123929cbfd35e9986242447d607e137d5a4b1315bef5c9fa919a6da28",
+        "changedSections": [
+          "ℤ \\mathbb{Z} is Diophantine over ℚ \\mathbb{Q} with 28 unknowns",
+          "1. Introduction",
+          "2. Notation and arithmetic inputs",
+          "2.1. The cyclic carrier and the height estimate",
+          "2.2. Odd-index certificates and product height",
+          "2.3. The two-structural-parameter pole predicate",
+          "2.4. Simultaneous orders and formal logarithms",
+          "2.5. A rational relation-combining lemma",
+          "3. The ordinary sixteen-test relation",
+          "4. Three ordinary contact certificates",
+          "5. The scalar test and its valuation theorem",
+          "6. Simultaneous completeness with one comparison point",
+          "6.1. Real bounds independent of congruence moduli",
+          "6.2. The joint CRT lemma",
+          "6.3. Joint completeness",
+          "7. The two height contradictions",
+          "8. One final rational variable and the polynomial",
+          "8.1. Encoding the cyclic points",
+          "8.2. Complete finite chart catalogue and its verification",
+          "8.3. Finite root combination and zero branches",
+          "9. A compact exact certificate for the fixed multiplier",
+          "10. Explicit control of the rational projection",
+          "References",
+          "Opening",
+          "ℤ \\mathbb{Z} is diophantine over ℚ \\mathbb{Q} with 26 unknowns",
+          "2.2. Odd-index certificates and aggregate trace height",
+          "4. Two ordinary contact certificates",
+          "11. An a ​ b ​ c abc -conditional sixteen-unknown refinement"
+        ],
+        "added": [],
+        "removed": []
+      }
     }
   },
   {
@@ -47673,6 +48321,109 @@
       "reason": "arXiv v2 supersedes archived v1",
       "evidence": {
         "sourceUrl": "https://arxiv.org/abs/2610.06549v2"
+      }
+    },
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/2610.06549v2",
+      "version": 2,
+      "capturedAt": "2026-12-08T07:33:56.365Z",
+      "declaredRepositories": [],
+      "fingerprint": "f746bbe074cf0a23a5bd85e70798813ccb3ca807c8b85ea49e1c476510eb2ea1",
+      "snapshotKey": "b653cdc75cd9b582702bdbb3ddd923fd",
+      "totalCharacters": 39057,
+      "capturedCharacters": 39057,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "Proof-Grounded Patient-Specific Clinical Explanations from Knowledge-Graph Reasoning",
+          "text": ""
+        },
+        {
+          "heading": "I Introduction",
+          "text": ""
+        },
+        {
+          "heading": "II Related Work and Positioning",
+          "text": ""
+        },
+        {
+          "heading": "III-A Relationship to the Frozen CKG Reasoner",
+          "text": ""
+        },
+        {
+          "heading": "III-B Orthogonal Evidence State",
+          "text": ""
+        },
+        {
+          "heading": "III-C Rule-Application Proof Traces",
+          "text": ""
+        },
+        {
+          "heading": "III-D Trace Construction and Audit Contract",
+          "text": ""
+        },
+        {
+          "heading": "IV Evaluation",
+          "text": ""
+        },
+        {
+          "heading": "IV-A Audit Independence, Regression Checks, and Statistical Interpretation",
+          "text": ""
+        },
+        {
+          "heading": "V Results",
+          "text": ""
+        },
+        {
+          "heading": "VI Discussion",
+          "text": ""
+        },
+        {
+          "heading": "VI-A Validity Boundaries",
+          "text": ""
+        },
+        {
+          "heading": "VI-B Release & Reproducibility",
+          "text": ""
+        },
+        {
+          "heading": "VII Conclusion",
+          "text": ""
+        },
+        {
+          "heading": "References",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": "",
+      "revision": {
+        "previousVersion": 1,
+        "previousFingerprint": "fccf98cbb2ab35685e2cf9519c06d21d76ad81ea53e9926c7ee956851c9732ef",
+        "changedSections": [
+          "Proof-Grounded Patient-Specific Clinical Explanations from Knowledge-Graph Reasoning",
+          "I Introduction",
+          "II Related Work and Positioning",
+          "III-A Relationship to the Frozen CKG Reasoner",
+          "III-B Orthogonal Evidence State",
+          "III-C Rule-Application Proof Traces",
+          "III-D Trace Construction and Audit Contract",
+          "IV Evaluation",
+          "IV-A Audit Independence, Regression Checks, and Statistical Interpretation",
+          "V Results",
+          "VI Discussion",
+          "VI-A Validity Boundaries",
+          "VI-B Reproducibility Details",
+          "VI-C Reproducibility Materials",
+          "VII Conclusion",
+          "References",
+          "VI-B Release & Reproducibility"
+        ],
+        "added": [],
+        "removed": []
       }
     }
   },
@@ -51792,7 +52543,18 @@
       "Zheng Tracy Ke",
       "Bingcheng Sui"
     ],
-    "relatedWorks": [],
+    "relatedWorks": [
+      {
+        "title": "The Gold Rush in AI4Math: Where Are We Now?",
+        "url": "https://arxiv.org/abs/2608.24961",
+        "relation": "related"
+      },
+      {
+        "title": "Sharing AI progress in mathematics",
+        "url": "https://openai.com/index/sharing-ai-progress-in-mathematics/",
+        "relation": "related"
+      }
+    ],
     "isDemo": false,
     "entities": {
       "projects": [
@@ -51819,13 +52581,161 @@
     "direction": "ai4math",
     "evidenceLevel": "E2",
     "tracking": {
-      "eventId": "event-evt_arxiv-2611-08412",
       "kind": "initial",
-      "relation": "independent",
-      "matchedBy": "seed",
-      "reason": "no candidate event"
+      "relation": "related-event",
+      "matchedBy": "heuristic",
+      "reason": "names the matched release in its own prose without adding to, auditing or re-reporting it [signal:repo:openai/math; signal:collection:github.com/openai/math]",
+      "eventId": "event-evt_arxiv-2611-08412",
+      "matchedToSlug": "openai-math-manuscript-collection-release",
+      "relatedTo": {
+        "eventId": "event-evt-openai-math-release",
+        "kind": "related",
+        "reason": "names the matched release in its own prose without adding to, auditing or re-reporting it"
+      },
+      "evidence": {
+        "sourceUrl": "https://arxiv.org/abs/2611.08412",
+        "citedUrl": "https://github.com/openai/math/tree/adc7f12"
+      }
     },
-    "publicationStatus": "preprint"
+    "publicationStatus": "preprint",
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/2611.08412v1",
+      "version": 1,
+      "capturedAt": "2026-12-08T06:15:55.031Z",
+      "declaredRepositories": [],
+      "fingerprint": "eb4abbe6d2f8859b936bc75d039d7cc7d97c5aa90d19a3fc6ede5d7c9fe51e31",
+      "snapshotKey": "1b8fa6f0ad9e42c558afd95b3cfe5f4a",
+      "totalCharacters": 88444,
+      "capturedCharacters": 88444,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "The Gold Rush in AI4Math, II: What are signatures of AI-assisted Proofs?",
+          "text": ""
+        },
+        {
+          "heading": "1 Introduction",
+          "text": ""
+        },
+        {
+          "heading": "2 Five cohorts and paired study design",
+          "text": ""
+        },
+        {
+          "heading": "3 The ProofTrace features",
+          "text": ""
+        },
+        {
+          "heading": "3.1 From a mathematical paper to the GIPS representation",
+          "text": ""
+        },
+        {
+          "heading": "3.2 From the GIPS to interpretable structural features",
+          "text": ""
+        },
+        {
+          "heading": "4 Analyses and Discoveries",
+          "text": ""
+        },
+        {
+          "heading": "4.1 The landscape of AI involvement",
+          "text": ""
+        },
+        {
+          "heading": "4.1.1 A qualitative gradient",
+          "text": ""
+        },
+        {
+          "heading": "4.1.2 Evolvement of the Hybrid cohort",
+          "text": ""
+        },
+        {
+          "heading": "4.2 Significant features",
+          "text": ""
+        },
+        {
+          "heading": "4.2.1 The Human vs. AI-rebuilt comparison",
+          "text": ""
+        },
+        {
+          "heading": "4.2.2 Recurrence and robustness",
+          "text": ""
+        },
+        {
+          "heading": "4.3 A detection experiment",
+          "text": ""
+        },
+        {
+          "heading": "5 Discussion",
+          "text": ""
+        },
+        {
+          "heading": "References",
+          "text": ""
+        },
+        {
+          "heading": "Appendix A Data construction",
+          "text": ""
+        },
+        {
+          "heading": "A.1 Human, Hybrid and AI papers",
+          "text": ""
+        },
+        {
+          "heading": "A.2 AI-rebuilt papers",
+          "text": ""
+        },
+        {
+          "heading": "A.3 AI-reworded papers",
+          "text": ""
+        },
+        {
+          "heading": "B.1 Node and edge attributes",
+          "text": ""
+        },
+        {
+          "heading": "B.2 Example",
+          "text": ""
+        },
+        {
+          "heading": "Appendix C Landscape and signature analyses",
+          "text": ""
+        },
+        {
+          "heading": "C.1.1 Structural features",
+          "text": ""
+        },
+        {
+          "heading": "C.1.2 Effect sizes and tests",
+          "text": ""
+        },
+        {
+          "heading": "C.2.1 Principal components and relative positions",
+          "text": ""
+        },
+        {
+          "heading": "C.2.2 Length-matched landscape and temporal positions",
+          "text": ""
+        },
+        {
+          "heading": "C.3.1 Paired AI-rebuilt–Human comparison",
+          "text": ""
+        },
+        {
+          "heading": "C.3.2 Recurrence and robustness",
+          "text": ""
+        },
+        {
+          "heading": "Appendix D Detection experiment",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": ""
+    }
   },
   {
     "id": "evt_arxiv-2611.08277",
@@ -59495,11 +60405,159 @@
     },
     "direction": "ai4math",
     "tracking": {
-      "eventId": "event-evt_arxiv-2610-30808",
       "kind": "initial",
-      "relation": "independent",
-      "matchedBy": "seed",
-      "reason": "no candidate event"
+      "relation": "related-event",
+      "matchedBy": "heuristic",
+      "reason": "The paper explicitly cites the original artifact [citation:https://github.com/openai/math/tree/1581d4cbdd69a0faf34b2089614fe2a814316a6a; signal:repo:openai/math; signal:collection-hint:github.com/openai/math]",
+      "eventId": "event-evt_arxiv-2610-30808",
+      "matchedToSlug": "openai-math-manuscript-collection-release",
+      "relatedTo": {
+        "eventId": "event-evt-openai-math-release",
+        "kind": "related",
+        "reason": "The paper explicitly cites the original artifact"
+      },
+      "evidence": {
+        "sourceUrl": "https://arxiv.org/abs/2610.30808",
+        "citedUrl": "https://github.com/openai/math/tree/1581d4cbdd69a0faf34b2089614fe2a814316a6a"
+      }
+    },
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/2610.30808v1",
+      "version": 1,
+      "capturedAt": "2026-12-08T06:15:52.950Z",
+      "declaredRepositories": [],
+      "fingerprint": "e67315b53c62bdfa19fc572a17aa9e9bfab90aef17c32dfc88343203cacedfed",
+      "snapshotKey": "d3d2c79490486a7dcabdc13325ff6a92",
+      "totalCharacters": 96653,
+      "capturedCharacters": 96653,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "Global Convergence of Detailed Balanced Mass Action Systems",
+          "text": ""
+        },
+        {
+          "heading": "1 Introduction",
+          "text": ""
+        },
+        {
+          "heading": "2.1 Mass action systems",
+          "text": ""
+        },
+        {
+          "heading": "2.2 Reversibility and detailed balance",
+          "text": ""
+        },
+        {
+          "heading": "2.3 Notation",
+          "text": ""
+        },
+        {
+          "heading": "3 Proof of the Main Theorem",
+          "text": ""
+        },
+        {
+          "heading": "3.1.1 Statement",
+          "text": ""
+        },
+        {
+          "heading": "3.1.2 Strategy",
+          "text": ""
+        },
+        {
+          "heading": "3.1.3 Network lemmas",
+          "text": ""
+        },
+        {
+          "heading": "3.1.4 Affine approximation",
+          "text": ""
+        },
+        {
+          "heading": "3.1.5 Assembly of the barrier",
+          "text": ""
+        },
+        {
+          "heading": "3.1.6 The plateau and confinement",
+          "text": ""
+        },
+        {
+          "heading": "3.1.7 Proof of Proposition 3.5",
+          "text": ""
+        },
+        {
+          "heading": "3.1.8 A common compact container in the positive orthant",
+          "text": ""
+        },
+        {
+          "heading": "3.2 The Horn Jackson argument",
+          "text": ""
+        },
+        {
+          "heading": "3.2.1 Entropy monotonicity",
+          "text": ""
+        },
+        {
+          "heading": "3.2.2 Zero dissipation and positive equilibria",
+          "text": ""
+        },
+        {
+          "heading": "3.2.3 Uniqueness in each compatibility class",
+          "text": ""
+        },
+        {
+          "heading": "3.2.4 Cluster points and convergence",
+          "text": ""
+        },
+        {
+          "heading": "3.3 Completion of the proof",
+          "text": ""
+        },
+        {
+          "heading": "4.1 Scope",
+          "text": ""
+        },
+        {
+          "heading": "4.2 Formal statement of the main theorem",
+          "text": ""
+        },
+        {
+          "heading": "4.3 Correspondence with the paper",
+          "text": ""
+        },
+        {
+          "heading": "4.4 Verification and reproducibility",
+          "text": ""
+        },
+        {
+          "heading": "5.1 Numerical example",
+          "text": ""
+        },
+        {
+          "heading": "5.2 Why persistence is needed",
+          "text": ""
+        },
+        {
+          "heading": "5.3 The role of persistence under detailed balance",
+          "text": ""
+        },
+        {
+          "heading": "5.4 Complex balanced systems",
+          "text": ""
+        },
+        {
+          "heading": "5.5 Boundary initial states",
+          "text": ""
+        },
+        {
+          "heading": "5.6 Logical dependencies",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": ""
     }
   },
   {
@@ -61223,6 +62281,21 @@
         "url": "/research/proof-artifact-co-training-for-theorem-proving-with-language-models",
         "relation": "previous",
         "note": "Listed in this event's reference list"
+      },
+      {
+        "title": "OpenAI publishes a claimed finite-time blow-up proof for Navier–Stokes",
+        "url": "https://openai.com/index/navier-stokes-solution/",
+        "relation": "related"
+      },
+      {
+        "title": "The mathlib4 repository is created as the Lean 4 mathematics library of the Lean prover community",
+        "url": "https://github.com/leanprover-community/mathlib4",
+        "relation": "related"
+      },
+      {
+        "title": "OpenAI publishes 700+ mathematical manuscripts in a public Lean repository",
+        "url": "https://github.com/openai/math",
+        "relation": "related"
       }
     ],
     "isDemo": false,
@@ -61248,13 +62321,133 @@
     "evidenceLevel": "E2",
     "direction": "ai4math",
     "tracking": {
-      "eventId": "event-evt_arxiv-2610-25357",
       "kind": "initial",
-      "relation": "independent",
-      "matchedBy": "seed",
-      "reason": "no confirmed prior event"
+      "relation": "related-event",
+      "matchedBy": "heuristic",
+      "reason": "names the matched release in its own prose without adding to, auditing or re-reporting it [signal:repo:openai/math; signal:collection:github.com/openai/math]",
+      "eventId": "event-evt_arxiv-2610-25357",
+      "matchedToSlug": "openai-math-manuscript-collection-release",
+      "relatedTo": {
+        "eventId": "event-evt-openai-math-release",
+        "kind": "related",
+        "reason": "names the matched release in its own prose without adding to, auditing or re-reporting it"
+      },
+      "evidence": {
+        "sourceUrl": "https://arxiv.org/abs/2610.25357",
+        "citedUrl": "https://github.com/openai/math"
+      }
     },
-    "publicationStatus": "preprint"
+    "publicationStatus": "preprint",
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/2610.25357v1",
+      "version": 1,
+      "capturedAt": "2026-12-08T06:15:49.707Z",
+      "declaredRepositories": [],
+      "fingerprint": "94f3b151161cf0fde031e8fd70051c549ce9b23661ad1835919e17918b8489f6",
+      "snapshotKey": "d15af78857f449266a1e8e214d23c756",
+      "totalCharacters": 126119,
+      "capturedCharacters": 126119,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "Opening",
+          "text": ""
+        },
+        {
+          "heading": "Studying proof data with proof theory: the case of AI-generated mathematics",
+          "text": ""
+        },
+        {
+          "heading": "1 Introduction",
+          "text": ""
+        },
+        {
+          "heading": "1.1 Up to the stars",
+          "text": ""
+        },
+        {
+          "heading": "1.2 The “foundational crisis” of the 19th and 20th centuries",
+          "text": ""
+        },
+        {
+          "heading": "1.3 Natural deduction, cut elimination, and Hilbert’s paradise",
+          "text": ""
+        },
+        {
+          "heading": "2.1 Proofs as programs",
+          "text": ""
+        },
+        {
+          "heading": "2.2 The data and language",
+          "text": ""
+        },
+        {
+          "heading": "2.3 What is already measured",
+          "text": ""
+        },
+        {
+          "heading": "2.4 Preparing the corpora",
+          "text": ""
+        },
+        {
+          "heading": "2.5 Gestures",
+          "text": ""
+        },
+        {
+          "heading": "2.6 What mathlib confounds",
+          "text": ""
+        },
+        {
+          "heading": "2.7 Cuts in Lean",
+          "text": ""
+        },
+        {
+          "heading": "2.8 Don’t eliminate cut!",
+          "text": ""
+        },
+        {
+          "heading": "2.9 Measuring cuts",
+          "text": ""
+        },
+        {
+          "heading": "2.10 Computing the cut measures",
+          "text": ""
+        },
+        {
+          "heading": "2.11 Cuts across corpora",
+          "text": ""
+        },
+        {
+          "heading": "2.12 Is the divergence only layout?",
+          "text": ""
+        },
+        {
+          "heading": "2.13 Realized compression",
+          "text": ""
+        },
+        {
+          "heading": "2.14 Is it only tooling?",
+          "text": ""
+        },
+        {
+          "heading": "2.15 Checking the instruments",
+          "text": ""
+        },
+        {
+          "heading": "3 From mathematical data to mathematical evidence?",
+          "text": ""
+        },
+        {
+          "heading": "References",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": ""
+    }
   },
   {
     "id": "evt_arxiv-2610.26942",
@@ -62406,52 +63599,60 @@
     }
   },
   {
-    "id": "evt_simons-ai-math-funding:https://www.simonsfoundation.org/news/simons-foundation-launches-15m-effort-to-help-mathematicians-navigate-ai-era/",
-    "title": "Simons Foundation Launches $15M Effort To Help Mathematicians Navigate AI Era – Simons Foundation",
+    "id": "evt-simons-foundation-15m-ai-mathematics-effort",
+    "title": "Simons Foundation launches a $15M effort to help mathematicians navigate the AI era",
     "slug": "simons-foundation-15m-ai-mathematics-effort",
-    "summary": "The Simons Foundation announced a new set of initiatives totaling $15 million to help the mathematics community navigate the rapid rise of artificial intelligence. The announcement, published by the Simons Foundation, describes a funding effort aimed at supporting mathematicians as AI transforms research practice.",
-    "significance": "A $15 million commitment from a major funder signals that leading institutions are treating AI's impact on mathematics as a structural challenge requiring dedicated support, potentially shaping how mathematicians adopt, evaluate, and integrate AI tools into their work.",
+    "summary": "On 2026-10-15 the Simons Foundation announced a $15M effort to help mathematicians navigate the AI era, calling for workshops and other initiatives centered on mathematics in the age of AI (per the foundation's press release, relayed the same day by Terence Tao).",
+    "significance": "Large philanthropic money entering the AI4Math transition, weeks after the Fields-medallists declaration and the AHM statement: institutional funding now sits alongside community stance-taking and open infrastructure as a third pillar of the mathematical community's response.",
+    "problem": "The mathematical community's response to AI so far lacked organized funding for workshops, training and adaptation programs.",
     "date": "2026-10-15",
-    "eventType": "Funding",
-    "sourceType": "funding",
-    "sourceTier": "S1",
+    "sourceType": "blog",
     "sourceUrl": "https://www.simonsfoundation.org/news/simons-foundation-launches-15m-effort-to-help-mathematicians-navigate-ai-era/",
-    "authors": [],
-    "relatedWorks": [],
-    "isDemo": false,
+    "authors": [
+      "Simons Foundation"
+    ],
+    "institution": "Simons Foundation",
+    "evidenceLevel": "E2",
+    "keyContributions": [
+      "$15M committed to initiatives centered on mathematics in the AI era",
+      "Call for workshops and community programs, relayed by leading mathematicians"
+    ],
+    "relatedWorks": [
+      {
+        "title": "28 Fields Medal laureates publish “A Severe Misalignment of AI in Mathematics”",
+        "url": "https://mathandai.org/",
+        "relation": "related",
+        "note": "Community stance this funding response follows"
+      },
+      {
+        "title": "Simons Foundation press release (relay on Tao's blog)",
+        "url": "https://terrytao.wordpress.com/2026/10/15/simons-foundation-launches-15m-effort-to-help-mathematicians-navigate-ai-era/",
+        "relation": "related",
+        "note": "Same-day relay confirming the announcement"
+      }
+    ],
+    "createdAt": "2026-10-22T00:00:00.000Z",
+    "updatedAt": "2026-10-22T00:00:00.000Z",
+    "eventType": "Funding",
     "metadata": {
       "funding": {
         "organization": "Simons Foundation",
+        "recipient": "Mathematicians and community programs responding to the AI era",
         "amount": "15000000",
         "currency": "USD",
-        "amountDisclosure": "Title states a $15M effort launched by the Simons Foundation to help mathematicians navigate the AI era."
+        "amountDisclosure": "Amount disclosed in the official announcement"
       }
     },
-    "entities": {
-      "institutions": [
-        "Simons Foundation"
-      ]
+    "tracking": {
+      "eventId": "event-evt-simons-foundation-15m-ai-mathematics-effort",
+      "kind": "initial",
+      "relation": "independent",
+      "matchedBy": "seed",
+      "reason": "curated archive record: standalone event"
     },
-    "provenance": "automated",
-    "translations": {
-      "zh": {
-        "title": "Simons 基金会启动 1500 万美元计划助力数学家应对人工智能时代 – Simons 基金会",
-        "summary": "Simons 基金会（Simons Foundation）宣布启动一系列新计划，总额达 1500 万美元，以帮助数学界应对人工智能的迅速崛起。该公告由 Simons 基金会发布，介绍了一项旨在支持数学家的研究资助计划，因为人工智能正在改变研究实践的方式。",
-        "significance": "一家主要资助机构承诺投入 1500 万美元，表明领先的机构正将人工智能对数学的影响视为需要专门支持的结构性挑战，这可能会影响数学家如何采用、评估并将人工智能工具整合到研究工作中。",
-        "metadata": {
-          "funding": {
-            "organization": "Simons Foundation",
-            "amount": "15000000",
-            "currency": "USD",
-            "amountDisclosure": "标题称 Simons Foundation 发起一项 1500 万美元的计划，帮助数学界应对人工智能时代。"
-          }
-        }
-      }
+    "aiRole": {
+      "level": "not_applicable"
     },
-    "lastSyncedAt": "2026-11-23T10:40:52.657Z",
-    "createdAt": "2026-11-23T10:40:52.657Z",
-    "updatedAt": "2026-11-23T10:40:52.657Z",
-    "evidenceLevel": "E3",
     "sources": [
       {
         "url": "https://www.simonsfoundation.org/news/simons-foundation-launches-15m-effort-to-help-mathematicians-navigate-ai-era/",
@@ -62459,14 +63660,7 @@
         "publishedAt": "2026-10-15",
         "collectedAt": "2026-11-23T10:40:52.657Z"
       }
-    ],
-    "tracking": {
-      "eventId": "event-evt-simons-foundation-15m-ai-mathematics-effort",
-      "kind": "initial",
-      "relation": "independent",
-      "matchedBy": "seed",
-      "reason": "curated archive record: standalone event"
-    }
+    ]
   },
   {
     "id": "evt_arxiv-2610.20573",
@@ -63265,9 +64459,9 @@
     "id": "evt_github-leanprover-lean4",
     "title": "Lean 4 programming language and theorem prover",
     "slug": "lean-4-programming-language-and-theorem-prover",
-    "summary": "Lean 4 is a programming language and theorem prover maintained in the public repository leanprover/lean4. Its latest release is v4.35.0, dated 2026-10-12, and the project is recorded as an inspectable artifact for AI4Math work.",
-    "significance": "As a programming language and theorem prover, Lean 4 provides the interactive environment in which formal proofs are written, checked, and extended. The repository gives AI-for-Mathematics researchers a versioned, inspectable source of proof tooling and interaction machinery that can be studied, built upon, and used to evaluate automated reasoning systems.",
-    "date": "2026-10-12",
+    "summary": "Lean 4 is a programming language and interactive theorem prover developed in the public repository leanprover/lean4, with the latest release v4.36.0 dated 2026-11-16. Recorded as an inspectable artifact for AI4Math work, it provides a foundation for formalizing mathematics and mechanically checking proofs, and is widely used as infrastructure in AI-for-mathematics research (e.g., as a target language for autoformalization and theorem-proving systems). This entry documents the release as a tooling artifact rather than reporting a new mathematical result.",
+    "significance": "Lean 4 is core infrastructure for formal mathematics and for AI theorem-proving research, enabling machine-checked proofs and serving as the environment in which many AI4Math systems formalize and verify results.",
+    "date": "2026-11-16",
     "eventType": "Research",
     "researchArea": "Theorem Proving & Formal Mathematics",
     "subArea": "Prover tooling & interaction",
@@ -63281,23 +64475,34 @@
     "relatedWorks": [],
     "isDemo": false,
     "entities": {
+      "institutions": [
+        "leanprover"
+      ],
       "systems": [
         "Lean 4",
-        "Lean"
+        "lean4"
       ]
     },
     "provenance": "automated",
     "translations": {
       "zh": {
         "title": "Lean 4 编程语言与定理证明器",
-        "summary": "Lean 4 是一种编程语言和定理证明器（theorem prover），维护于公开仓库 leanprover/lean4 中。其最新版本为 v4.35.0，发布于 2026-10-12，该项目被记录为可检视的 AI4Math 工件。",
-        "significance": "作为一种编程语言和定理证明器，Lean 4 提供了编写、检查和扩展形式化证明（formal proof）的交互环境。该仓库为人工智能数学方向的研究者提供了一套有版本记录、可供检视的证明工具与交互机制来源，可用于研究、扩展，以及评估自动推理系统。"
+        "summary": "Lean 4 是一个编程语言与交互式定理证明器，公开仓库为 leanprover/lean4，最新版本 v4.36.0 发布于 2026-11-16。作为可供检视的人工智能数学（AI4Math）工件被记录，它为形式化数学和机械化证明检查提供基础，并被广泛用作 AI 定理证明研究的基础设施（例如作为自动形式化与证明系统的目标语言）。本条目记录该版本发布作为工具类工件，而非报告新的数学结果。",
+        "significance": "Lean 4 是形式化数学与 AI 定理证明研究的核心基础设施，支持机器检查证明，并为许多 AI4Math 系统提供形式化与验证的环境。"
       }
     },
-    "lastSyncedAt": "2026-11-04T04:33:45.587Z",
+    "lastSyncedAt": "2026-12-08T07:36:04.322Z",
     "createdAt": "2026-10-22T07:00:54.997Z",
-    "updatedAt": "2026-11-04T04:33:45.587Z",
+    "updatedAt": "2026-12-08T07:36:04.322Z",
     "evidenceLevel": "E1",
+    "sources": [
+      {
+        "url": "https://github.com/leanprover/lean4",
+        "tier": "S0",
+        "publishedAt": "2026-11-16",
+        "collectedAt": "2026-12-08T07:36:04.322Z"
+      }
+    ],
     "direction": "ai4math",
     "tracking": {
       "eventId": "event-evt_github-leanprover-lean4",
@@ -63306,8 +64511,7 @@
       "matchedBy": "heuristic",
       "matchedToSlug": "openai-math-repository-update",
       "reason": "shares technology with a prior record; not an event relation"
-    },
-    "publicationStatus": "unknown"
+    }
   },
   {
     "id": "evt_arxiv-2610.17331",
@@ -63519,6 +64723,16 @@
         "url": "/research/formal-conjectures-verified-discovery-benchmark",
         "relation": "previous",
         "note": "Listed in this event's reference list"
+      },
+      {
+        "title": "Formal Conjectures: An Open and Evolving Benchmark for Verified Discovery in Mathematics",
+        "url": "https://arxiv.org/abs/2605.13171",
+        "relation": "related"
+      },
+      {
+        "title": "Why I didn’t sign the Fields medallists’ letter",
+        "url": "https://gowers.wordpress.com/2026/09/17/why-i-didnt-sign-the-fields-medallists-letter/",
+        "relation": "related"
       }
     ],
     "isDemo": false,
@@ -63551,13 +64765,101 @@
     "evidenceLevel": "E2",
     "direction": "ai4math",
     "tracking": {
-      "eventId": "event-evt_arxiv-2610-16555",
       "kind": "initial",
-      "relation": "independent",
-      "matchedBy": "seed",
-      "reason": "no candidate event"
+      "relation": "related-event",
+      "matchedBy": "heuristic",
+      "reason": "names the matched release in its own prose without adding to, auditing or re-reporting it [signal:repo:openai/math; signal:collection:github.com/openai/math]",
+      "eventId": "event-evt_arxiv-2610-16555",
+      "matchedToSlug": "openai-math-manuscript-collection-release",
+      "relatedTo": {
+        "eventId": "event-evt-openai-math-release",
+        "kind": "related",
+        "reason": "names the matched release in its own prose without adding to, auditing or re-reporting it"
+      },
+      "evidence": {
+        "sourceUrl": "https://arxiv.org/abs/2610.16555",
+        "citedUrl": "https://github.com/openai/math/blob/main/preprints/Elementary-Positivity-of-Chromatic-Quasisymmetric-Functions-September-24-2026/paper.pdf"
+      }
     },
-    "publicationStatus": "preprint"
+    "publicationStatus": "preprint",
+    "reading": {
+      "status": "read",
+      "format": "pdf",
+      "url": "https://arxiv.org/pdf/2610.16555v1",
+      "version": 1,
+      "capturedAt": "2026-12-08T06:15:46.839Z",
+      "declaredRepositories": [],
+      "fingerprint": "6347e2232e32738ad901ae090e50047ba01df472ce6683280cd2db5da52783f5",
+      "snapshotKey": "11fd4e7c66d990fb837403eb78e1fe86",
+      "totalCharacters": 54953,
+      "capturedCharacters": 54953,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "Page 1",
+          "text": ""
+        },
+        {
+          "heading": "Page 2",
+          "text": ""
+        },
+        {
+          "heading": "Page 3",
+          "text": ""
+        },
+        {
+          "heading": "Page 4",
+          "text": ""
+        },
+        {
+          "heading": "Page 5",
+          "text": ""
+        },
+        {
+          "heading": "Page 6",
+          "text": ""
+        },
+        {
+          "heading": "Page 7",
+          "text": ""
+        },
+        {
+          "heading": "Page 8",
+          "text": ""
+        },
+        {
+          "heading": "Page 9",
+          "text": ""
+        },
+        {
+          "heading": "Page 10",
+          "text": ""
+        },
+        {
+          "heading": "Page 11",
+          "text": ""
+        },
+        {
+          "heading": "Page 12",
+          "text": ""
+        },
+        {
+          "heading": "Page 13",
+          "text": ""
+        },
+        {
+          "heading": "Page 14 — Conclusions / references",
+          "text": ""
+        },
+        {
+          "heading": "Page 15 — Conclusions / references",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": ""
+    }
   },
   {
     "id": "evt_arxiv-2610.16323",
@@ -93591,5 +94893,2739 @@
       "reason": "shares technology with a prior record; not an event relation"
     },
     "publicationStatus": "preprint"
+  },
+  {
+    "id": "evt_arxiv-2609.24345v2",
+    "title": "Garlene: Guarded Recursion in Lean",
+    "slug": "garlene-guarded-recursion-in-lean-1k6iwr",
+    "summary": "Garlene is an embedded language in Lean implementing Nakano's guarded recursion: a simply typed lambda calculus for definitions plus a higher-order logic with a dedicated proof mode. It provides a presheaf model proving soundness, and lets users export guarded recursive definitions and theorems into standard Lean. Case studies include the guarded delay monad, delay as the free delay algebra, and a lambda calculus with fixpoints; the ~1,600-line lambda_fix development checks in ~30s on Lean 4.33.1. Mechanization is on Zenodo and GitHub.",
+    "significance": "Brings sound, usable guarded recursion to a mainstream proof assistant, enabling larger mechanized developments with infinite structures and synthetic guarded domain theory.",
+    "date": "2026-12-07",
+    "eventType": "Research",
+    "researchArea": "Theorem Proving & Formal Mathematics",
+    "subArea": "Prover tooling & interaction",
+    "sourceType": "arxiv",
+    "sourceTier": "S0",
+    "sourceUrl": "https://arxiv.org/abs/2609.24345v2",
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/2609.24345v2",
+      "version": 2,
+      "capturedAt": "2026-12-08T07:34:02.788Z",
+      "declaredRepositories": [],
+      "fingerprint": "dfcfd5f05a12268f70654072a02f5a8d8c6b1ec9ed24b9a2a28fd6d16bcda1d5",
+      "snapshotKey": "b5581302b8b343d39624e41938dbb1b4",
+      "totalCharacters": 127833,
+      "capturedCharacters": 127833,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "Garlene: Guarded Recursion in Lean",
+          "text": ""
+        },
+        {
+          "heading": "1. Introduction",
+          "text": ""
+        },
+        {
+          "heading": "Overview.",
+          "text": ""
+        },
+        {
+          "heading": "Data Availability Statement.",
+          "text": ""
+        },
+        {
+          "heading": "Implementations of Guarded Type Theory",
+          "text": ""
+        },
+        {
+          "heading": "Logics with Later Modality",
+          "text": ""
+        },
+        {
+          "heading": "Frameworks for Synthetic Mathematics in Lean",
+          "text": ""
+        },
+        {
+          "heading": "3. Overview of Garlene",
+          "text": ""
+        },
+        {
+          "heading": "3.1. A Guarded Type",
+          "text": ""
+        },
+        {
+          "heading": "3.2. Guarded Terms",
+          "text": ""
+        },
+        {
+          "heading": "3.3. Proofs: Normalization and Tactics",
+          "text": ""
+        },
+        {
+          "heading": "3.4. Denotation",
+          "text": ""
+        },
+        {
+          "heading": "4. The Garlene Core Calculus",
+          "text": ""
+        },
+        {
+          "heading": "4.1. Type System",
+          "text": ""
+        },
+        {
+          "heading": "4.2. Weakening and Substitution",
+          "text": ""
+        },
+        {
+          "heading": "Typechecking and Quotation.",
+          "text": ""
+        },
+        {
+          "heading": "4.3. Semantics",
+          "text": ""
+        },
+        {
+          "heading": "4.4. Guarded Recursive Types",
+          "text": ""
+        },
+        {
+          "heading": "5. The Logic",
+          "text": ""
+        },
+        {
+          "heading": "5.1. Rules",
+          "text": ""
+        },
+        {
+          "heading": "Later",
+          "text": ""
+        },
+        {
+          "heading": "Löb Induction",
+          "text": ""
+        },
+        {
+          "heading": "Lean",
+          "text": ""
+        },
+        {
+          "heading": "Equality",
+          "text": ""
+        },
+        {
+          "heading": "5.2. Soundness and Extraction",
+          "text": ""
+        },
+        {
+          "heading": "5.3. The Proof Mode",
+          "text": ""
+        },
+        {
+          "heading": "Simplification",
+          "text": ""
+        },
+        {
+          "heading": "Rewriting",
+          "text": ""
+        },
+        {
+          "heading": "Logical Tactics.",
+          "text": ""
+        },
+        {
+          "heading": "Implementation.",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": "",
+      "revision": {
+        "previousVersion": 1,
+        "previousFingerprint": "d13c176dd4f047a383967d5b1219407a6faebad3dd54b206702e8e42ed75e003",
+        "changedSections": [
+          "Garlene: Guarded Recursion in Lean",
+          "1. Introduction",
+          "Overview.",
+          "Implementations of guarded type theory",
+          "Logics with a later modality",
+          "Frameworks for synthetic mathematics in Lean",
+          "3. Overview of Garlene",
+          "3.1. A guarded type",
+          "3.2. Guarded terms",
+          "3.3. Proofs: normalization and tactics",
+          "3.4. Denotation",
+          "4. The Garlene core calculus",
+          "4.1. Type system",
+          "4.2. Weakening and substitution",
+          "Typechecking and quotation.",
+          "4.3. Guarded recursive types",
+          "Semantics of guarded recursive types.",
+          "4.4. Semantics",
+          "5. The logic",
+          "5.1. Rules",
+          "Later",
+          "Löb induction",
+          "Equality",
+          "5.2. Soundness and extraction",
+          "5.3. The proof mode",
+          "Simplification",
+          "Rewriting",
+          "Logical tactics.",
+          "Implementation.",
+          "6. Case studies",
+          "6.1. The guarded delay monad",
+          "6.2. Delay is the free delay algebra",
+          "6.3. A lambda calculus with fixpoints",
+          "Adequacy",
+          "7. Conclusion and future work",
+          "Data Availability Statement",
+          "Acknowledgments",
+          "References",
+          "Appendix A Complete rule sets",
+          "Data Availability Statement.",
+          "Implementations of Guarded Type Theory",
+          "Logics with Later Modality",
+          "Frameworks for Synthetic Mathematics in Lean",
+          "3.1. A Guarded Type",
+          "3.2. Guarded Terms",
+          "3.3. Proofs: Normalization and Tactics",
+          "4. The Garlene Core Calculus",
+          "4.1. Type System",
+          "4.2. Weakening and Substitution",
+          "Typechecking and Quotation.",
+          "4.3. Semantics",
+          "4.4. Guarded Recursive Types",
+          "5. The Logic",
+          "Löb Induction",
+          "5.2. Soundness and Extraction",
+          "5.3. The Proof Mode",
+          "Logical Tactics.",
+          "6. Case Studies",
+          "6.1. The Guarded Delay Monad",
+          "6.2. Delay Is the Free Delay Algebra",
+          "6.3. A λ \\lambda -Calculus with Fixed Points",
+          "7. Conclusion and Future Work",
+          "Appendix A Equational Rules"
+        ],
+        "added": [],
+        "removed": []
+      }
+    },
+    "paperUrl": "https://arxiv.org/abs/2609.24345",
+    "authors": [
+      "Sergei Stepanenko",
+      "Patrick Bahr",
+      "Rasmus Ejlers Møgelberg"
+    ],
+    "relatedWorks": [],
+    "isDemo": false,
+    "entities": {
+      "people": [
+        "Sergei Stepanenko",
+        "Patrick Bahr",
+        "Rasmus Ejlers Møgelberg",
+        "Nakano"
+      ],
+      "institutions": [
+        "Aarhus University",
+        "IT University of Copenhagen"
+      ],
+      "systems": [
+        "Lean",
+        "Garlene",
+        "Iris",
+        "Guarded Cubical Agda",
+        "SynthLean",
+        "MoSeL"
+      ]
+    },
+    "provenance": "automated",
+    "translations": {
+      "zh": {
+        "title": "Garlene：Lean 中的守护递归（Guarded Recursion）",
+        "summary": "Garlene 是在 Lean 中实现 Nakano 守护递归（guarded recursion）的嵌入式语言：用简单类型 lambda 演算书写定义，用高阶逻辑与专用证明模式进行推理。系统给出前层模型（presheaf model）以证明其可靠性，并可将守护递归定义与定理导出到标准 Lean 开发中。案例研究包括守护延迟单子（delay monad）、延迟代数以及带不动点的 lambda 演算；约 1600 行的 lambda_fix 开发在 Lean 4.33.1 上约 30 秒完成检查。机械化代码发布于 Zenodo 与 GitHub。",
+        "significance": "让主流交互式定理证明器获得可用且可靠的守护递归能力，支持更大规模的形式化开发，用于无穷结构编程与合成守护域理论推理。"
+      }
+    },
+    "lastSyncedAt": "2026-12-08T07:35:37.503Z",
+    "createdAt": "2026-12-08T07:35:37.503Z",
+    "updatedAt": "2026-12-08T07:35:37.503Z",
+    "evidenceLevel": "E2",
+    "publicationStatus": "preprint",
+    "sources": [
+      {
+        "url": "https://arxiv.org/abs/2609.24345",
+        "tier": "S0",
+        "publishedAt": "2026-12-07",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      },
+      {
+        "url": "https://arxiv.org/abs/2609.24345v2",
+        "tier": "S0",
+        "publishedAt": "2026-12-07",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      }
+    ],
+    "direction": "ai4math",
+    "tracking": {
+      "eventId": "event-evt_arxiv-2609-24345",
+      "kind": "followup",
+      "relation": "same-event",
+      "matchedBy": "heuristic",
+      "matchedToSlug": "garlene-guarded-recursion-in-lean",
+      "reason": "arXiv v2 supersedes archived v1",
+      "evidence": {
+        "sourceUrl": "https://arxiv.org/abs/2609.24345v2"
+      }
+    }
+  },
+  {
+    "id": "evt_arxiv-2508.08292v3",
+    "title": "Putnam-AXIOM: A Functional and Static Benchmark for Measuring Higher Level Mathematical Reasoning in LLMs",
+    "slug": "putnam-axiom-a-functional-and-static-benchmark-for-measuring-higher-level-mathematical-reasoning-in-llms",
+    "summary": "Putnam-AXIOM introduces a benchmark of 522 university-level Putnam competition problems plus 100 programmatic functional variants as a contamination-resilient test bed. On the Original set, o1-preview scores 41.9%, and on paired problems its accuracy drops from 51% to 43%; the other eighteen models show similar declines. The authors add Teacher-Forced Accuracy (TFA) to score reasoning traces, and a LoRA fine-tuning experiment shows accuracy rising to 80% on originals but only 33% on variations, suggesting memorization. Limitations include restricted problem coverage (only box-able answers), variations for only 19.2% of tasks, and TFA's dependence on reference solutions. The arXiv comment corrects the o1-preview drop figure to match Table 2.",
+    "significance": "Provides a contamination-resilient benchmark and metric showing frontier LLMs' Putnam scores partly reflect memorization, motivating dynamic evaluation for mathematical reasoning.",
+    "date": "2026-12-07",
+    "eventType": "Research",
+    "researchArea": "Mathematical Reasoning & LLMs",
+    "subArea": "Math-specialized models",
+    "sourceType": "arxiv",
+    "sourceTier": "S0",
+    "sourceUrl": "https://arxiv.org/abs/2508.08292v3",
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/2508.08292v3",
+      "version": 3,
+      "capturedAt": "2026-12-08T07:34:00.971Z",
+      "declaredRepositories": [],
+      "fingerprint": "28ce78095b689bf644efee4226742afc678b16bb3e9773a9744f9fb1d3da5551",
+      "snapshotKey": "496e09f0c9b479213a7a312d6a9097ab",
+      "totalCharacters": 89402,
+      "capturedCharacters": 89402,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "Putnam-AXIOM: A Functional & Static Benchmark for Measuring Higher Level Mathematical Reasoning in LLMs",
+          "text": ""
+        },
+        {
+          "heading": "1 Introduction",
+          "text": ""
+        },
+        {
+          "heading": "2.1 Mathematics benchmarks",
+          "text": ""
+        },
+        {
+          "heading": "2.2 Functional Benchmarks",
+          "text": ""
+        },
+        {
+          "heading": "2.3 Evaluation Metrics",
+          "text": ""
+        },
+        {
+          "heading": "3.1 Putnam-AXIOM Original Dataset",
+          "text": ""
+        },
+        {
+          "heading": "3.2 Putnam-AXIOM Variation Dataset",
+          "text": ""
+        },
+        {
+          "heading": "3.3 Model Evaluations",
+          "text": ""
+        },
+        {
+          "heading": "3.4 Fine-Tuning Experiments with Variations",
+          "text": ""
+        },
+        {
+          "heading": "3.5 Proxy Reasoning Metrics",
+          "text": ""
+        },
+        {
+          "heading": "4.1 Putnam-AXIOM Model Performance",
+          "text": ""
+        },
+        {
+          "heading": "4.2 LLM Error Analysis",
+          "text": ""
+        },
+        {
+          "heading": "4.3 Proxy Metrics",
+          "text": ""
+        },
+        {
+          "heading": "5 Limitations",
+          "text": ""
+        },
+        {
+          "heading": "Implications for model development and evaluation.",
+          "text": ""
+        },
+        {
+          "heading": "Guidance for benchmark designers.",
+          "text": ""
+        },
+        {
+          "heading": "Future work.",
+          "text": ""
+        },
+        {
+          "heading": "Acknowledgments",
+          "text": ""
+        },
+        {
+          "heading": "Impact Statement",
+          "text": ""
+        },
+        {
+          "heading": "References",
+          "text": ""
+        },
+        {
+          "heading": "Appendix A Legal Compliance",
+          "text": ""
+        },
+        {
+          "heading": "A.1 Full Table of Accuracies for Putnam-AXIOM Variation and corresponding Original questions",
+          "text": ""
+        },
+        {
+          "heading": "A.2 Proxy Metric Correlations With Boxed Accuracy",
+          "text": ""
+        },
+        {
+          "heading": "A.3 Model Analysis Examples",
+          "text": ""
+        },
+        {
+          "heading": "A.4 Binary and Complex Questions",
+          "text": ""
+        },
+        {
+          "heading": "A.5 Teacher-Forced Accuracy (TFA) Under Proprietary APIs",
+          "text": ""
+        },
+        {
+          "heading": "A.6 Equivalence Function",
+          "text": ""
+        },
+        {
+          "heading": "A.7 Model Prompts",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": "",
+      "revision": {
+        "previousVersion": 2,
+        "previousFingerprint": "ab80eb2df99a0a1d1960388f523e365296c17f91379134f8ec862ac19dbdc702",
+        "changedSections": [
+          "Putnam-AXIOM: A Functional & Static Benchmark for Measuring Higher Level Mathematical Reasoning in LLMs"
+        ],
+        "added": [],
+        "removed": []
+      }
+    },
+    "paperUrl": "https://arxiv.org/abs/2508.08292",
+    "githubUrl": "https://github.com/brando90/putnam-axiom.",
+    "authors": [
+      "Aryan Gulati",
+      "Brando Miranda",
+      "Eric Chen",
+      "Emily Xia",
+      "Kai Fronsdal",
+      "Bruno Dumont",
+      "Elyas Obbad",
+      "Sanmi Koyejo"
+    ],
+    "relatedWorks": [
+      {
+        "title": "Qwen2.5-Math Technical Report: Toward Mathematical Expert Model via Self-Improvement",
+        "url": "https://arxiv.org/abs/2409.12122",
+        "relation": "related"
+      },
+      {
+        "title": "PutnamBench: Evaluating Neural Theorem-Provers on the Putnam Mathematical Competition",
+        "url": "https://arxiv.org/abs/2407.11214",
+        "relation": "related"
+      },
+      {
+        "title": "Let's Verify Step by Step",
+        "url": "https://arxiv.org/abs/2305.20050",
+        "relation": "related"
+      }
+    ],
+    "isDemo": false,
+    "entities": {
+      "people": [
+        "Aryan Gulati",
+        "Brando Miranda",
+        "Eric Chen",
+        "Emily Xia",
+        "Kai Fronsdal",
+        "Bruno Dumont",
+        "Elyas Obbad",
+        "Sanmi Koyejo"
+      ],
+      "institutions": [
+        "Stanford University"
+      ],
+      "systems": [
+        "Putnam-AXIOM",
+        "Putnam-AXIOM Variation",
+        "o1-preview",
+        "GPT-4",
+        "Gemini Ultra",
+        "MATH",
+        "GSM8K",
+        "PutnamBench"
+      ]
+    },
+    "aiRole": {
+      "level": "assisted",
+      "description": "The source reports benchmark evaluation scores earned by LLMs, including o1-preview, on the Putnam-AXIOM problems and variants."
+    },
+    "humanContribution": "Humans curated the Putnam problems, built the functional variation protocol and evaluation pipeline, and conducted the fine-tuning experiments.",
+    "provenance": "automated",
+    "translations": {
+      "zh": {
+        "title": "Putnam-AXIOM：衡量大语言模型高层数学推理的功能性与静态基准",
+        "summary": "Putnam-AXIOM 基准包含 522 道大学级 William Lowell Putnam 数学竞赛题，以及 100 道通过程序化扰动生成的功能变体，构成抗数据污染的测试集。最强模型 o1-preview 在原始集上得 41.9%，在配对题目上准确率从 51% 降至 43%；其余十八个模型呈相同下降趋势。论文提出 Teacher-Forced Accuracy (TFA) 指标以评估推理过程。LoRA 微调实验显示模型在原题上准确率升至 80%，而变体仅升至 33%，提示记忆效应。局限包括题目覆盖受限、变体仅覆盖 19.2% 任务，以及 TFA 依赖参考解答。arXiv 修订更正了 o1-preview 的下降数值以与 Table 2 一致。",
+        "significance": "提供抗污染基准与新指标，揭示前沿大模型的 Putnam 成绩部分源于记忆而非真正推理，推动数学推理评测走向动态化。",
+        "aiRoleDescription": "该研究报告了包括 o1-preview 在内的大语言模型在 Putnam-AXIOM 题目与变体上取得的评测分数。",
+        "humanContribution": "人工整理 Putnam 题目、构建功能变体协议与评测流程，并开展微调实验。"
+      }
+    },
+    "lastSyncedAt": "2026-12-08T07:35:37.503Z",
+    "createdAt": "2026-12-08T07:35:37.503Z",
+    "updatedAt": "2026-12-08T07:35:37.503Z",
+    "evidenceLevel": "E1",
+    "publicationStatus": "preprint",
+    "sources": [
+      {
+        "url": "https://arxiv.org/abs/2508.08292",
+        "tier": "S0",
+        "publishedAt": "2026-12-07",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      },
+      {
+        "url": "https://github.com/brando90/putnam-axiom.",
+        "tier": "S0",
+        "publishedAt": "2026-12-07",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      },
+      {
+        "url": "https://arxiv.org/abs/2508.08292v3",
+        "tier": "S0",
+        "publishedAt": "2026-12-07",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      }
+    ],
+    "direction": "ai4math",
+    "tracking": {
+      "kind": "initial",
+      "relation": "independent",
+      "matchedBy": "heuristic",
+      "reason": "References multiple archived works as context; no single parent event or timeline update is asserted",
+      "eventId": "event-evt_arxiv-2508-08292v3"
+    }
+  },
+  {
+    "id": "evt_arxiv-2608.01014v4",
+    "title": "CSPO: Hidden-State Cloud Geometry for Semi-Supervised Preference Optimization in LLM Reasoning",
+    "slug": "cspo-hidden-state-cloud-geometry-for-semi-supervised-preference-optimization-in-llm-reasoning-1xy9v4",
+    "summary": "CSPO is a semi-supervised preference-optimization method for LLM mathematical reasoning that mines preference pairs from internal representation geometry instead of external reward models. Correct rollouts form denser hidden-state point clouds merging into connected components at smaller distance scales than incorrect ones. From a small labeled set, CSPO embeds rollouts as normalized means of final-layer response-token hidden states and builds reference clouds; unlabeled rollouts are scored by soft k-nearest-neighbor proximity to early connected components. Per-problem self-consistency sets the preference direction, cloud scores select trajectories within answer clusters, and pairs are ranked by self-consistency with cloud-score gap as secondary criterion. On GSM8K and MATH-Numeric across Llama-3-8B, Mistral-7B, and Qwen3-8B settings, CSPO beats semi-supervised baselines by up to 4.47 and 4.47 points while using far fewer pairs than reward-model selection. The v4 revision replaced majority voting with self-consistency-based direction and ranking, and reported 4.47 (previously 4.49) points on GSM8K; this is a textual/method change, not mathematical verification.",
+    "significance": "Shows a model's hidden-state geometry can substitute for costly external reward models in mining reliable preference pairs, improving math reasoning accuracy with far less supervision.",
+    "date": "2026-12-07",
+    "eventType": "Research",
+    "researchArea": "Mathematical Reasoning & LLMs",
+    "subArea": "Math-specialized models",
+    "sourceType": "arxiv",
+    "sourceTier": "S0",
+    "sourceUrl": "https://arxiv.org/abs/2608.01014v4",
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/2608.01014v4",
+      "version": 4,
+      "capturedAt": "2026-12-08T07:34:03.521Z",
+      "declaredRepositories": [],
+      "fingerprint": "259598f0b989cb9896f944f143e799f83b52b07e7ed278cebe4ecf8f395200b6",
+      "snapshotKey": "bde60487b84f48885a67ca6d93097664",
+      "totalCharacters": 68972,
+      "capturedCharacters": 68972,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "CSPO: Hidden-State Cloud Geometry for Semi-Supervised Preference Optimization in LLM Reasoning",
+          "text": ""
+        },
+        {
+          "heading": "Introduction",
+          "text": ""
+        },
+        {
+          "heading": "Related Work",
+          "text": ""
+        },
+        {
+          "heading": "Method",
+          "text": ""
+        },
+        {
+          "heading": "Problem Setup",
+          "text": ""
+        },
+        {
+          "heading": "Trajectory Representations and Reference Clouds",
+          "text": ""
+        },
+        {
+          "heading": "Topology-Guided Cloud Scoring",
+          "text": ""
+        },
+        {
+          "heading": "Preference Pair Construction",
+          "text": ""
+        },
+        {
+          "heading": "Preference Optimization",
+          "text": ""
+        },
+        {
+          "heading": "Experimental Setup",
+          "text": ""
+        },
+        {
+          "heading": "Results on GSM8K.",
+          "text": ""
+        },
+        {
+          "heading": "Results on MATH-Numeric.",
+          "text": ""
+        },
+        {
+          "heading": "Preference-Pair Quality Across Datasets.",
+          "text": ""
+        },
+        {
+          "heading": "Cloud-Gap Threshold Analysis.",
+          "text": ""
+        },
+        {
+          "heading": "Ablation Study.",
+          "text": ""
+        },
+        {
+          "heading": "Conclusion",
+          "text": ""
+        },
+        {
+          "heading": "References",
+          "text": ""
+        },
+        {
+          "heading": "Appendix A Appendix A: Topological Motivation and Representation Analysis",
+          "text": ""
+        },
+        {
+          "heading": "Appendix B Appendix B: Preference-Pair Construction Details",
+          "text": ""
+        },
+        {
+          "heading": "Appendix C Appendix C: Qualitative Preference-Pair Examples",
+          "text": ""
+        },
+        {
+          "heading": "Appendix D Appendix D: Prompt Templates and Response Diagnostics",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": "",
+      "revision": {
+        "previousVersion": 3,
+        "previousFingerprint": "83f6b10d8cc8f504b04dcf048fc6aec35630ca07341f7c75eb1a3e56d1509dfa",
+        "changedSections": [
+          "CSPO: Hidden-State Cloud Geometry for Semi-Supervised Preference Optimization in LLM Reasoning",
+          "Related Work",
+          "Method",
+          "Preference Pair Construction",
+          "Experimental Setup",
+          "Results on GSM8K.",
+          "Cloud-Gap Threshold Analysis.",
+          "Ablation Study.",
+          "Conclusion",
+          "References",
+          "Appendix B Appendix B: Preference-Pair Construction Details",
+          "Appendix C Appendix C: Qualitative Preference-Pair Examples"
+        ],
+        "added": [],
+        "removed": []
+      }
+    },
+    "paperUrl": "https://arxiv.org/abs/2608.01014",
+    "authors": [
+      "Yuzhou Liu",
+      "Xiyang Hu"
+    ],
+    "relatedWorks": [],
+    "isDemo": false,
+    "entities": {
+      "people": [
+        "Yuzhou Liu",
+        "Xiyang Hu"
+      ],
+      "systems": [
+        "CSPO",
+        "ScPO",
+        "Pure Cloud",
+        "IRPO-RM",
+        "GSM8K",
+        "MATH-Numeric",
+        "Llama-3-8B",
+        "Mistral-7B"
+      ]
+    },
+    "aiRole": {
+      "level": "assisted",
+      "description": "CSPO reports its own semi-supervised preference-optimization system mining preference pairs from LLM hidden-state geometry, evaluated through experiments on GSM8K and MATH-Numeric, with improved accuracy over baselines."
+    },
+    "humanContribution": "Researchers designed the cloud-geometry method, built the reference clouds from labeled data, ran the experiments, and analyzed the results.",
+    "provenance": "automated",
+    "translations": {
+      "zh": {
+        "title": "CSPO：面向大语言模型推理的半监督偏好优化隐藏状态点云几何",
+        "summary": "CSPO是一种面向大语言模型数学推理的半监督偏好优化方法，从模型内部表征几何而非外部奖励模型中挖掘偏好对。在不同数学问题上，正确推理轨迹在隐藏状态空间中形成更密集的点云，并在更小距离尺度上合并为连通分量（connected components）。方法将轨迹表示为末层响应词元隐藏状态的归一化均值，由少量标注数据构建参考点云，未标注轨迹通过软k近邻（k-nearest-neighbor）接近早期连通分量来评分；每个问题的答案级自洽性（self-consistency）决定偏好方向，点云分数在答案簇内选择轨迹，候选对以自洽性为主、点云差距为辅排序。在GSM8K和MATH-Numeric上四个模型设置中，CSPO较半监督基线最多提升4.47和4.19个百分点，且所需偏好对远少于外部奖励模型。v4版将多数投票改为自洽性判定与排序，并将GSM8K结果由4.49改为4.47，属方法与文本修订而非数学验证。",
+        "significance": "证明大语言模型隐藏状态几何可替代昂贵的外部奖励模型来挖掘可靠偏好对，以更少监督提升数学推理精度。",
+        "aiRoleDescription": "CSPO报告了其半监督偏好优化系统，利用大语言模型隐藏状态几何挖掘偏好对，并在GSM8K和MATH-Numeric上通过实验验证，精度优于基线。",
+        "humanContribution": "研究者设计了点云几何方法，基于标注数据构建参考点云，开展实验并分析结果。"
+      }
+    },
+    "lastSyncedAt": "2026-12-08T07:35:37.503Z",
+    "createdAt": "2026-12-08T07:35:37.503Z",
+    "updatedAt": "2026-12-08T07:35:37.503Z",
+    "evidenceLevel": "E2",
+    "publicationStatus": "preprint",
+    "sources": [
+      {
+        "url": "https://arxiv.org/abs/2608.01014",
+        "tier": "S0",
+        "publishedAt": "2026-12-07",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      },
+      {
+        "url": "https://arxiv.org/abs/2608.01014v4",
+        "tier": "S0",
+        "publishedAt": "2026-12-07",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      }
+    ],
+    "direction": "ai4math",
+    "tracking": {
+      "eventId": "event-evt_arxiv-2608-01014v3",
+      "kind": "followup",
+      "relation": "same-event",
+      "matchedBy": "heuristic",
+      "matchedToSlug": "cspo-hidden-state-cloud-geometry-for-semi-supervised-preference-optimization-in-llm-reasoning",
+      "reason": "arXiv v4 supersedes archived v3",
+      "evidence": {
+        "sourceUrl": "https://arxiv.org/abs/2608.01014v4",
+        "quote": "AAAI 2027"
+      }
+    }
+  },
+  {
+    "id": "evt_arxiv-2612.10430",
+    "title": "A Mahalanobis Margin Bound on Task Confusion in Pretrained Class-Incremental Learning: From Infeasibility to Exponential Attenuation",
+    "slug": "a-mahalanobis-margin-bound-on-task-confusion-in-pretrained-class-incremental-learning-from-infeasibility-to-exponential-attenuation",
+    "summary": "The paper studies class-incremental learning's structural task-confusion obstacle and shows that pretraining exponentially attenuates it: in the negligible-spread regime, the task-confusion gap of any catastrophic-forgetting-optimal prototype learner on a frozen pretrained backbone is bounded by exp(-γ_min/8), where γ_min is the worst-case Mahalanobis margin between task centroids, computable in one forward pass. This yields an excess-risk decomposition E_CF + E_TC with disjoint dependencies on optimization budget and backbone quality. Direct LDA verification on 12 (backbone, dataset) configurations (ViT-IN21K, DINOv2, CLIP) gives TC gaps below 1e-10; outside formal scope, on softmax cross-entropy heads, the measured slope of log TC gap vs γ_min is -0.012 (95% CI [-0.019, -0.004]) against the operational -1/8, with the spread condition failing (ratios 2.1-4.7 vs required 1/2), so the bound is reported with its measured exponent. A γ_min- and gradient-tail-derived training schedule is competitive with strong pretrained class-IL baselines on four benchmarks. Limitations: the theorem covers LDA/QDA heads only, E_TC is a very loose upper bound, and the Lipschitz treatment of self-attention is not global.",
+    "significance": "It reconciles the Infeasibility Theorem with the empirical success of pretrained class-IL methods by giving an exponential, one-pass-computable Mahalanobis-margin bound, plus a diagnostic decomposition separating forgetting from task confusion.",
+    "date": "2026-12-07",
+    "eventType": "Research",
+    "researchArea": "Benchmarks & Datasets",
+    "subArea": "Theorem & multimodal benchmarks",
+    "sourceType": "arxiv",
+    "sourceTier": "S0",
+    "sourceUrl": "https://arxiv.org/abs/2612.10430",
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/2612.10430v1",
+      "version": 1,
+      "capturedAt": "2026-12-08T07:34:05.876Z",
+      "declaredRepositories": [],
+      "fingerprint": "4dc20197e44d231f1a71a48f76b5259a1365b488c83f998a32ea0de8edc7c1f8",
+      "snapshotKey": "3e922d15673672d1bdd0b8907672c742",
+      "totalCharacters": 324738,
+      "capturedCharacters": 324738,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "A Mahalanobis Margin Bound on Task Confusion in Pretrained Class-Incremental Learning: From Infeasibility to Exponential Attenuation",
+          "text": ""
+        },
+        {
+          "heading": "1 Introduction",
+          "text": ""
+        },
+        {
+          "heading": "2 Preliminaries",
+          "text": ""
+        },
+        {
+          "heading": "3 Pretrained Representations and the Relaxed Infeasibility Theorem",
+          "text": ""
+        },
+        {
+          "heading": "4 Convergence Analysis",
+          "text": ""
+        },
+        {
+          "heading": "5 Experiments",
+          "text": ""
+        },
+        {
+          "heading": "6 Limitations and Conclusion",
+          "text": ""
+        },
+        {
+          "heading": "Broader impacts",
+          "text": ""
+        },
+        {
+          "heading": "Acknowledgments and Funding",
+          "text": ""
+        },
+        {
+          "heading": "Competing interests",
+          "text": ""
+        },
+        {
+          "heading": "Lay summary",
+          "text": ""
+        },
+        {
+          "heading": "References",
+          "text": ""
+        },
+        {
+          "heading": "Appendix A Heavy-Tailed Streaming Model (Full)",
+          "text": ""
+        },
+        {
+          "heading": "Appendix B Representation Drift Under Backbone Fine-Tuning (Full)",
+          "text": ""
+        },
+        {
+          "heading": "B.1 Representation drift and the critical horizon",
+          "text": ""
+        },
+        {
+          "heading": "Appendix C Notation Reference",
+          "text": ""
+        },
+        {
+          "heading": "Sets, spaces, and sample structure",
+          "text": ""
+        },
+        {
+          "heading": "Models and parameters",
+          "text": ""
+        },
+        {
+          "heading": "Loss matrix and risk decomposition (§ 2 )",
+          "text": ""
+        },
+        {
+          "heading": "Mahalanobis margin (§ 3 )",
+          "text": ""
+        },
+        {
+          "heading": "Cross-entropy and pairwise losses (§ O )",
+          "text": ""
+        },
+        {
+          "heading": "Heavy-tailed streaming model (§ 4 )",
+          "text": ""
+        },
+        {
+          "heading": "Convergence analysis (§ 4 )",
+          "text": ""
+        },
+        {
+          "heading": "Representation drift (§ 4 )",
+          "text": ""
+        },
+        {
+          "heading": "Experiments-only symbols (§ 5 )",
+          "text": ""
+        },
+        {
+          "heading": "Operators and conventions",
+          "text": ""
+        },
+        {
+          "heading": "Appendix D Extended Material for the Margin Bound (Section 3 )",
+          "text": ""
+        },
+        {
+          "heading": "E.1 Proof of Lemma 3.3 (Off-Diagonal Block Bound)",
+          "text": ""
+        },
+        {
+          "heading": "Step 1: Pairwise loss to Bayes-optimal misclassification probability",
+          "text": ""
+        },
+        {
+          "heading": "Step 2: Bayes-optimal pairwise error via Bhattacharyya",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": ""
+    },
+    "paperUrl": "https://arxiv.org/abs/2612.10430",
+    "authors": [
+      "Milad Khademi Nori",
+      "Guanghui Wang"
+    ],
+    "relatedWorks": [],
+    "isDemo": false,
+    "entities": {
+      "systems": [
+        "ViT-IN21K",
+        "DINOv2",
+        "CLIP"
+      ]
+    },
+    "aiRole": {
+      "level": "unclear",
+      "description": "The source presents theory and empirical verification but states nothing about an AI system producing the results or about human contributions."
+    },
+    "provenance": "automated",
+    "translations": {
+      "zh": {
+        "title": "预训练类增量学习中任务混淆的 Mahalanobis 间隔界：从不可行性到指数衰减",
+        "summary": "该文研究类增量学习（class-IL）中任务混淆（task confusion, TC）这一结构性障碍，证明预训练会指数级削弱该障碍：在可忽略类内散布情形下，冻结预训练骨干上任何灾难性遗忘（catastrophic forgetting, CF）最优的原型学习器，其 TC 差距不超过 exp(-γ_min/8)，其中 γ_min 为任务质心间最坏情形的 Mahalanobis 间隔（Mahalanobis margin），一次前向即可算出。由此得到超额风险分解 E_CF + E_TC，二者分别只依赖优化预算与骨干质量。在 12 个（骨干, 数据集）配置（ViT-IN21K、DINOv2、CLIP）上，LDA 直接验证的 TC 差距低于 1e-10；形式范围之外的 softmax 交叉熵头上实测斜率为 -0.012（95% CI [-0.019, -0.004]），类内散布条件不满足，故按实测指数报告。由 γ_min 与梯度噪声重尾指数导出的训练调度在四个标准基准上与强基线相当。局限：定理仅覆盖 LDA/QDA 头，E_TC 是远松于经验残差的上界，自注意力的 Lipschitz 假设非全局。",
+        "significance": "它用一个可一次前向计算的 Mahalanobis 指数界调和了 Infeasibility Theorem 与预训练类增量方法的经验成功，并给出区分遗忘与任务混淆的诊断分解。",
+        "aiRoleDescription": "原文呈现理论与实验验证，但未说明 AI 系统产出这些结果，也未说明人类贡献。"
+      }
+    },
+    "lastSyncedAt": "2026-12-08T07:35:37.503Z",
+    "createdAt": "2026-12-08T07:35:37.503Z",
+    "updatedAt": "2026-12-08T07:35:37.503Z",
+    "evidenceLevel": "E2",
+    "publicationStatus": "preprint",
+    "sources": [
+      {
+        "url": "https://arxiv.org/abs/2612.10430",
+        "tier": "S0",
+        "publishedAt": "2026-12-07",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      }
+    ],
+    "direction": "ai4math",
+    "tracking": {
+      "kind": "initial",
+      "relation": "independent",
+      "matchedBy": "seed",
+      "reason": "no rule or LLM verdict justified merging with curriculum-proof-repair-with-learned-counterexamples; stored as a standalone Event",
+      "eventId": "event-evt_arxiv-2612-10430"
+    }
+  },
+  {
+    "id": "evt_arxiv-2612.02997v2",
+    "title": "Guide as You Go: Experience-Driven Streaming Guidance for Mathematical Reasoning",
+    "slug": "guide-as-you-go-experience-driven-streaming-guidance-for-mathematical-reasoning-1k885g",
+    "summary": "The paper introduces E2SG (Experience to Streaming Guidance), a streaming guidance framework for multistep mathematical reasoning that builds an experience library from past solutions and corrections. A guidance agent monitors the solver's reasoning and, when a step resembles past trouble spots, prompts the solver to check it before continuing; completed answers are verified, corrected, and used to update the library, with no parameter updates. Evaluated on four LLMs (DeepSeek V4.1-Flash, DeepSeek V4-Pro-0813, Qwen3.6 35B-A3B-FP8, GPT-5.6 Luna) across five problem sets (AIME 2024, AIME 2025, BRUMO 2025, HMMT 2025, AMO-Bench), mean accuracy rises from 42.2% independent to 46.3% with initial guidance and 59.3% after verification and correction. Correction fixes 25.5% of incorrect initial answers while breaking 1.6% of correct ones. Comparison methods include Dynamic Cheatsheet, ACE, SC2SE, TrigReason, SpecReason, ConciseHint, Reflex, Self-Refine, Self-Reflection, CheckList, ProgCo, and Self-Consistency.",
+    "significance": "Shows experience-based streaming interventions during solving plus post-hoc correction substantially raise math accuracy (42.2% to 59.3%) without parameter updates, addressing error compounding in multistep reasoning.",
+    "date": "2026-12-07",
+    "eventType": "Research",
+    "researchArea": "Mathematical Reasoning & LLMs",
+    "subArea": "Math-specialized models",
+    "sourceType": "arxiv",
+    "sourceTier": "S0",
+    "sourceUrl": "https://arxiv.org/abs/2612.02997v2",
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/2612.02997v2",
+      "version": 2,
+      "capturedAt": "2026-12-08T07:34:05.167Z",
+      "declaredRepositories": [],
+      "fingerprint": "bc9ec101d4886b850f65db3dfc8be887b2f9dfa215fb9b7b1de62b7b071a5a9e",
+      "snapshotKey": "9b42cf07be2192de2722dbe0b4eb9046",
+      "totalCharacters": 99163,
+      "capturedCharacters": 99163,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "Guide as You Go: Experience-Driven Streaming Guidance for Mathematical Reasoning",
+          "text": ""
+        },
+        {
+          "heading": "1 Introduction",
+          "text": ""
+        },
+        {
+          "heading": "2 Related Work",
+          "text": ""
+        },
+        {
+          "heading": "Feedback and self-correction.",
+          "text": ""
+        },
+        {
+          "heading": "Accumulating and reusing experience.",
+          "text": ""
+        },
+        {
+          "heading": "Guidance and intervention during generation.",
+          "text": ""
+        },
+        {
+          "heading": "3 Method",
+          "text": ""
+        },
+        {
+          "heading": "3.1 Streaming Guidance During Problem Solving",
+          "text": ""
+        },
+        {
+          "heading": "3.2 Verification and Correction",
+          "text": ""
+        },
+        {
+          "heading": "3.3 Building and Maintaining the Experience Library",
+          "text": ""
+        },
+        {
+          "heading": "4 Experiments",
+          "text": ""
+        },
+        {
+          "heading": "Data and models.",
+          "text": ""
+        },
+        {
+          "heading": "Experience updates and answer stages.",
+          "text": ""
+        },
+        {
+          "heading": "Comparison methods.",
+          "text": ""
+        },
+        {
+          "heading": "Evaluation.",
+          "text": ""
+        },
+        {
+          "heading": "Correction and hint statistics.",
+          "text": ""
+        },
+        {
+          "heading": "Accuracy after experience-based streaming guidance.",
+          "text": ""
+        },
+        {
+          "heading": "Accuracy after verification and correction.",
+          "text": ""
+        },
+        {
+          "heading": "4.3 Stages and Components",
+          "text": ""
+        },
+        {
+          "heading": "Component comparison with a frozen library.",
+          "text": ""
+        },
+        {
+          "heading": "4.4 Answers Fixed and Errors Introduced During Correction",
+          "text": ""
+        },
+        {
+          "heading": "4.5 Hint Use",
+          "text": ""
+        },
+        {
+          "heading": "4.6 Accuracy Across Model Pairings",
+          "text": ""
+        },
+        {
+          "heading": "4.7 Streaming Guidance in Two Solutions",
+          "text": ""
+        },
+        {
+          "heading": "5 Conclusion",
+          "text": ""
+        },
+        {
+          "heading": "Ethics and Scope of Application",
+          "text": ""
+        },
+        {
+          "heading": "References",
+          "text": ""
+        },
+        {
+          "heading": "A.1 Data, Models, and Runs",
+          "text": ""
+        },
+        {
+          "heading": "A.2 Available Information and Internal Scoring",
+          "text": ""
+        },
+        {
+          "heading": "A.3 Routing at Boundaries and Resuming Generation",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": "",
+      "revision": {
+        "previousVersion": 1,
+        "previousFingerprint": "98acc5918026dc32301cda3623f5751ec2e3aee405dc248504dbfd5ae6956b42",
+        "changedSections": [
+          "Opening",
+          "Guide as You Go: Experience-Driven Streaming Guidance for Mathematical Reasoning",
+          "1 Introduction",
+          "Evaluation.",
+          "Component comparison with a frozen library.",
+          "4.6 Accuracy Across Model Pairings",
+          "A.1 Data, Models, and Runs",
+          "Budget and accuracy.",
+          "Appendix B Full Results and Additional Process Analyses",
+          "Confidence intervals and tests for gains over Base.",
+          "Statistics for the hint-use figure.",
+          "Experience use and hint delivery in the four-model main runs.",
+          "Exploratory association between hint count, reasoning length, and change in correctness.",
+          "Changing the guidance model.",
+          "Generation batches and scoring.",
+          "Sources and scope of interpretation.",
+          "Cross-model settings and comparability."
+        ],
+        "added": [],
+        "removed": []
+      }
+    },
+    "paperUrl": "https://arxiv.org/abs/2612.02997",
+    "authors": [
+      "Rui Zou"
+    ],
+    "relatedWorks": [],
+    "isDemo": false,
+    "entities": {
+      "people": [
+        "Rui Zou"
+      ],
+      "systems": [
+        "E2SG",
+        "DeepSeek V4.1-Flash",
+        "DeepSeek V4-Pro-0813",
+        "Qwen3.6 35B-A3B-FP8",
+        "GPT-5.6 Luna",
+        "Dynamic Cheatsheet",
+        "ACE",
+        "SC2SE"
+      ]
+    },
+    "aiRole": {
+      "level": "assisted",
+      "description": "The source reports E2SG, its own multi-agent framework, obtaining improved mathematical accuracy on five problem sets across four LLMs through experience-based guidance and verification-correction, without parameter updates."
+    },
+    "provenance": "automated",
+    "translations": {
+      "zh": {
+        "title": "边走边引导：面向数学推理的经验驱动流式引导",
+        "summary": "论文提出 E2SG（经验到流式引导，Experience to Streaming Guidance）框架，用于多步数学推理。系统从既往解题与纠错记录中构建经验库；引导智能体在求解过程中监测推理，遇到历史易错步骤时提示求解智能体自查；答题完成后进行验证与纠错并回填经验库，全程不更新模型参数。在四个大语言模型（DeepSeek V4.1-Flash、DeepSeek V4-Pro-0813、Qwen3.6 35B-A3B-FP8、GPT-5.6 Luna）和五套题集（AIME 2024、AIME 2025、BRUMO 2025、HMMT 2025、AMO-Bench）上评测：独立作答平均准确率 42.2%，加入经验引导的初始作答 46.3%，验证纠错后达 59.3%。纠错修复了 25.5% 的错误答案，仅使 1.6% 的正确答案变错。",
+        "significance": "表明在求解中进行经验流式引导并配合事后验证纠错，可在不更新参数的情况下将数学推理平均准确率从 42.2% 提升至 59.3%，缓解多步推理中的错误累积。",
+        "aiRoleDescription": "论文报告其自研 E2SG 多智能体框架通过经验引导与验证纠错，在五套题集、四个大语言模型上提升数学推理准确率，且不更新参数。"
+      }
+    },
+    "lastSyncedAt": "2026-12-08T07:35:37.503Z",
+    "createdAt": "2026-12-08T07:35:37.503Z",
+    "updatedAt": "2026-12-08T07:35:37.503Z",
+    "evidenceLevel": "E2",
+    "publicationStatus": "preprint",
+    "sources": [
+      {
+        "url": "https://arxiv.org/abs/2612.02997",
+        "tier": "S0",
+        "publishedAt": "2026-12-07",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      },
+      {
+        "url": "https://arxiv.org/abs/2612.02997v2",
+        "tier": "S0",
+        "publishedAt": "2026-12-07",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      }
+    ],
+    "direction": "ai4math",
+    "tracking": {
+      "eventId": "event-evt_arxiv-2612-02997",
+      "kind": "followup",
+      "relation": "same-event",
+      "matchedBy": "heuristic",
+      "matchedToSlug": "guide-as-you-go-experience-driven-streaming-guidance-for-mathematical-reasoning",
+      "reason": "arXiv v2 supersedes archived v1",
+      "evidence": {
+        "sourceUrl": "https://arxiv.org/abs/2612.02997v2"
+      }
+    }
+  },
+  {
+    "id": "evt_arxiv-2201.05900v2",
+    "title": "Noncommutative Geometry of Computational Models and Uniformization for Framed Quiver Varieties",
+    "slug": "noncommutative-geometry-of-computational-models-and-uniformization-for-framed-quiver-varieties",
+    "summary": "A theoretical paper formulating computational neural networks and quantum automata via noncommutative algebras and near-rings, studying moduli of framed quiver representations with Euclidean and non-compact types via uniformization. It constructs quiver near-rings, differential forms over near-rings inducing forms on moduli, and encodes cost functions. The v2 revision is Lean-verified: AI assisted formalization and manuscript revisions, most formalized statements verified as written (literature results not re-proved), with a crucial correction to the proof of Theorem 4.17 using Liouville flow.",
+    "significance": "Provides an algebraic-geometric framework linking neural networks, quantum automata and quiver moduli, and demonstrates AI-assisted Lean formalization that caught a flawed proof, illustrating how machine checking improves mathematical reliability.",
+    "date": "2026-12-06",
+    "eventType": "Research",
+    "researchArea": "Geometry",
+    "subArea": "Geometry problem solving",
+    "sourceType": "arxiv",
+    "sourceTier": "S0",
+    "sourceUrl": "https://arxiv.org/abs/2201.05900v2",
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/2201.05900v2",
+      "version": 2,
+      "capturedAt": "2026-12-08T07:34:06.678Z",
+      "declaredRepositories": [],
+      "fingerprint": "28c6697f1ed80ea58871d7b2b1789fc97ce62cf35b117375f2f28d7be4d21d86",
+      "snapshotKey": "96f70541fa8ef95245c7dba7344327f7",
+      "totalCharacters": 181093,
+      "capturedCharacters": 181093,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "Noncommutative Geometry of computational models and Uniformization for framed Quiver Varieties",
+          "text": ""
+        },
+        {
+          "heading": "1. Introduction",
+          "text": ""
+        },
+        {
+          "heading": "Summary of results",
+          "text": ""
+        },
+        {
+          "heading": "More detailed descriptions",
+          "text": ""
+        },
+        {
+          "heading": "Some related works",
+          "text": ""
+        },
+        {
+          "heading": "Organization of this paper",
+          "text": ""
+        },
+        {
+          "heading": "Acknowledgment",
+          "text": ""
+        },
+        {
+          "heading": "Declaration on the use of AI",
+          "text": ""
+        },
+        {
+          "heading": "2. A guiding example",
+          "text": ""
+        },
+        {
+          "heading": "3. An algebro-geometric formulation of computing machine",
+          "text": ""
+        },
+        {
+          "heading": "3.1. Intuitive construction",
+          "text": ""
+        },
+        {
+          "heading": "3.2. Construction over moduli spaces",
+          "text": ""
+        },
+        {
+          "heading": "3.3. Noncommutative geometry and machine learning",
+          "text": ""
+        },
+        {
+          "heading": "3.3.1. A quick review",
+          "text": ""
+        },
+        {
+          "heading": "3.3.2. Connection to linear machine learning",
+          "text": ""
+        },
+        {
+          "heading": "3.4. Differential forms for near-ring",
+          "text": ""
+        },
+        {
+          "heading": "3.4.1. Near-rings and their representations",
+          "text": ""
+        },
+        {
+          "heading": "3.4.2. Forms over near-ring",
+          "text": ""
+        },
+        {
+          "heading": "4. Uniformization",
+          "text": ""
+        },
+        {
+          "heading": "4.1. A quick review",
+          "text": ""
+        },
+        {
+          "heading": "4.2. The non-compact dual of framed quiver moduli",
+          "text": ""
+        },
+        {
+          "heading": "4.3. Euclidean Signature",
+          "text": ""
+        },
+        {
+          "heading": "4.4. Hyperbolic Activation Functions",
+          "text": ""
+        },
+        {
+          "heading": "4.5. Concrete implementation",
+          "text": ""
+        },
+        {
+          "heading": "References",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": "",
+      "revision": {
+        "previousVersion": 1,
+        "previousFingerprint": "6051c314da5a5634e0d790a95d2b7ebbcd170a79174d27fa43995f600517530f",
+        "changedSections": [
+          "1. Introduction",
+          "Some related works",
+          "Organization of this paper",
+          "2. An AG formulation of computing machine",
+          "2.1. Intuitive construction",
+          "2.2. Construction over moduli spaces",
+          "2.3. Noncommutative geometry and machine learning",
+          "2.3.1. A quick review",
+          "2.3.2. Application to linear machine learning",
+          "2.4. Differential forms for near-ring",
+          "2.4.1. Near-rings and their representations",
+          "2.4.2. Forms over near-ring",
+          "3. Uniformization",
+          "3.1. A quick review",
+          "3.2. Illustration by examples",
+          "3.3. The non-compact dual of framed quiver moduli",
+          "3.4. Euclidean Signature",
+          "3.5. Hyperbolic Activation Functions",
+          "References",
+          "Summary of results",
+          "More detailed descriptions",
+          "Acknowledgment",
+          "Declaration on the use of AI",
+          "2. A guiding example",
+          "3. An algebro-geometric formulation of computing machine",
+          "3.1. Intuitive construction",
+          "3.2. Construction over moduli spaces",
+          "3.3. Noncommutative geometry and machine learning",
+          "3.3.1. A quick review",
+          "3.3.2. Connection to linear machine learning",
+          "3.4. Differential forms for near-ring",
+          "3.4.1. Near-rings and their representations",
+          "3.4.2. Forms over near-ring",
+          "4. Uniformization",
+          "4.1. A quick review",
+          "4.2. The non-compact dual of framed quiver moduli",
+          "4.3. Euclidean Signature",
+          "4.4. Hyperbolic Activation Functions",
+          "4.5. Concrete implementation"
+        ],
+        "added": [],
+        "removed": []
+      }
+    },
+    "paperUrl": "https://arxiv.org/abs/2201.05900",
+    "authors": [
+      "George Jeffreys",
+      "Siu-Cheong Lau"
+    ],
+    "relatedWorks": [
+      {
+        "title": "Kähler Geometry of Quiver Varieties and Machine Learning",
+        "url": "http://arxiv.org/abs/2101.11487",
+        "relation": "related"
+      }
+    ],
+    "isDemo": false,
+    "entities": {
+      "people": [
+        "George Jeffreys",
+        "Siu-Cheong Lau",
+        "Bernd Henschenmacher"
+      ],
+      "institutions": [
+        "Boston University"
+      ],
+      "systems": [
+        "Lean",
+        "MNIST"
+      ]
+    },
+    "aiRole": {
+      "level": "assisted",
+      "description": "AI assisted with the formalization into Lean and the manuscript revisions; most statements in the formalized parts were verified as written."
+    },
+    "humanContribution": "The authors used AI to assist formalization and revisions, decided verification scope, corrected the proof of Theorem 4.17, and did not re-prove literature results.",
+    "provenance": "automated",
+    "translations": {
+      "zh": {
+        "title": "计算模型的非交换几何与标架箭图簇的单值化",
+        "summary": "本文以非交换代数与近环为计算神经网络建立数学框架（动机来自量子自动机），研究相应标架箭图表示的模空间，借助单值化得到欧氏型与非紧型模。主要成果包括：定义计算机器的代数模型、系统研究近环表示并构造箭图近环、构造近环上的微分形式并证明其在表示模上诱导各维微分形式（Theorem 1.2），零形式与一形式用于编码代价函数及其微分。v2为Lean验证版：AI辅助形式化与修订，形式化部分的多数陈述按原文通过验证（文献结果未重证），并修正Theorem 4.17的证明，改用Liouville流延拓局部等变Darboux映射。",
+        "significance": "给出连接神经网络、量子自动机与箭图模空间的代数几何框架，并展示AI辅助Lean形式化如何发现并修正证明漏洞，体现机器检验对数学可靠性的作用。",
+        "aiRoleDescription": "AI协助Lean形式化与稿件修订，形式化部分多数陈述按原文通过验证。",
+        "humanContribution": "作者用AI辅助形式化与修订，决定验证范围，修正Theorem 4.17的证明，且未重证文献结果。"
+      }
+    },
+    "lastSyncedAt": "2026-12-08T07:35:37.503Z",
+    "createdAt": "2026-12-08T07:35:37.503Z",
+    "updatedAt": "2026-12-08T07:35:37.503Z",
+    "evidenceLevel": "E2",
+    "publicationStatus": "preprint",
+    "sources": [
+      {
+        "url": "https://arxiv.org/abs/2201.05900",
+        "tier": "S0",
+        "publishedAt": "2026-12-06",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      },
+      {
+        "url": "https://arxiv.org/abs/2201.05900v2",
+        "tier": "S0",
+        "publishedAt": "2026-12-06",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      }
+    ],
+    "direction": "both",
+    "tracking": {
+      "kind": "initial",
+      "relation": "related-event",
+      "matchedBy": "heuristic",
+      "reason": "The paper explicitly cites the original artifact [citation:http://arxiv.org/abs/2101.11487; signal:arXiv:2101.11487]",
+      "eventId": "event-evt_arxiv-2201-05900v2",
+      "matchedToSlug": "k-hler-geometry-of-quiver-varieties-and-machine-learning",
+      "relatedTo": {
+        "eventId": "event-evt_arxiv-2101-11487v3",
+        "kind": "related",
+        "reason": "The paper explicitly cites the original artifact"
+      },
+      "evidence": {
+        "sourceUrl": "https://arxiv.org/abs/2201.05900v2",
+        "citedUrl": "http://arxiv.org/abs/2101.11487"
+      }
+    }
+  },
+  {
+    "id": "evt_arxiv-2612.03069v2",
+    "title": "Learning Reusable Skills from Self-Correction for Mathematical Reasoning",
+    "slug": "learning-reusable-skills-from-self-correction-for-mathematical-reasoning",
+    "summary": "SC2SE (Self-Correction to Self-Evolution) is an agentic test-time learning framework for mathematical reasoning that distills stepwise correction experience into a reusable external skill library using four collaborating agents (problem solving, stepwise correction, skill evolution, role calibration). Model parameters stay frozen and no ground-truth answers are needed as feedback. Evaluated on four LLMs (DeepSeek-V4.1-Flash, DeepSeek-V4-Pro, Qwen3.6-35B-A3B, GPT-5.6 Luna) and five public math datasets (AIME 2024, AIME 2025, BRUMO 2025, HMMT February 2025, AMO-Bench), learned skills raised mean initial-answer accuracy by 4.9 points over shared initial answers, and full SC2SE after correction exceeded the best baseline mean accuracy by 14.3 points. Bootstrap confidence intervals (50,000 replicates, seed 42) quantify sensitivity to test-problem sampling only. Component ablations, transition rates and case studies support complementary roles of correction and skill accumulation. Version changes are textual, not mathematical verification.",
+    "significance": "Shows that frozen LLMs can convert self-correction experience into a reusable skill library that measurably improves math accuracy at test time, without ground-truth feedback, and reports confidence intervals for the gains.",
+    "date": "2026-12-06",
+    "eventType": "Research",
+    "researchArea": "Mathematical Agents",
+    "subArea": "Engineering & tool agents",
+    "sourceType": "arxiv",
+    "sourceTier": "S0",
+    "sourceUrl": "https://arxiv.org/abs/2612.03069v2",
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/2612.03069v2",
+      "version": 2,
+      "capturedAt": "2026-12-08T07:34:06.931Z",
+      "declaredRepositories": [],
+      "fingerprint": "222c72b69e255571df9a27ed45ebd144bfbd57c6312a570cc5bb940e36437550",
+      "snapshotKey": "41b5a241d3cd59e5e67837307766cfef",
+      "totalCharacters": 108076,
+      "capturedCharacters": 108076,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "Learning Reusable Skills from Self-Correction for Mathematical Reasoning",
+          "text": ""
+        },
+        {
+          "heading": "1 Introduction",
+          "text": ""
+        },
+        {
+          "heading": "2 Related Work",
+          "text": ""
+        },
+        {
+          "heading": "3 Method",
+          "text": ""
+        },
+        {
+          "heading": "3.1 Correction and Experience Acquisition",
+          "text": ""
+        },
+        {
+          "heading": "3.2 Experience Transformation and Skill Optimization",
+          "text": ""
+        },
+        {
+          "heading": "3.3 Skill Application and Library Updates",
+          "text": ""
+        },
+        {
+          "heading": "4 Experiments",
+          "text": ""
+        },
+        {
+          "heading": "4.1 Experimental Setup",
+          "text": ""
+        },
+        {
+          "heading": "4.2 Main Results",
+          "text": ""
+        },
+        {
+          "heading": "4.3 Ablation Study",
+          "text": ""
+        },
+        {
+          "heading": "4.4 Skill Evolution and Experience Reuse",
+          "text": ""
+        },
+        {
+          "heading": "4.5 Error Repair and Correct-Answer Preservation",
+          "text": ""
+        },
+        {
+          "heading": "5 Conclusion",
+          "text": ""
+        },
+        {
+          "heading": "Statement on AI Use",
+          "text": ""
+        },
+        {
+          "heading": "Reproducibility Statement",
+          "text": ""
+        },
+        {
+          "heading": "References",
+          "text": ""
+        },
+        {
+          "heading": "Appendix: Supporting Evidence and Reproducibility Materials",
+          "text": ""
+        },
+        {
+          "heading": "Appendix A SC2SE Pseudocode",
+          "text": ""
+        },
+        {
+          "heading": "Appendix B Per-Dataset Results and Paired Method Comparisons",
+          "text": ""
+        },
+        {
+          "heading": "B.1 Per-Model Transition Rates for Method Comparisons",
+          "text": ""
+        },
+        {
+          "heading": "B.2 Cross-Dataset Skill Transfer",
+          "text": ""
+        },
+        {
+          "heading": "B.2.1 Transfer across years",
+          "text": ""
+        },
+        {
+          "heading": "B.3 Skill accumulation methods and role calibration",
+          "text": ""
+        },
+        {
+          "heading": "B.4 Paired confidence intervals for the main results and gains from skills",
+          "text": ""
+        },
+        {
+          "heading": "C.1 Data, Models, and Shared Initial Answers",
+          "text": ""
+        },
+        {
+          "heading": "C.2 Key Experimental Settings",
+          "text": ""
+        },
+        {
+          "heading": "C.3 Runtime Environment and Reproducibility Materials",
+          "text": ""
+        },
+        {
+          "heading": "Appendix D Skill Growth and Updates",
+          "text": ""
+        },
+        {
+          "heading": "D.1 Skill Growth and Differences across Datasets",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": "",
+      "revision": {
+        "previousVersion": 1,
+        "previousFingerprint": "2c32877f2aef4d3bc75b8fae252b3cacb9e7d8a8e1f78be9cc7cd8e4b465bbdf",
+        "changedSections": [
+          "From Self-Correction to Self-Evolution: Agentic Test-Time Learning for Mathematical Reasoning",
+          "1 Introduction",
+          "4.1 Experimental Setup",
+          "4.2 Main Results",
+          "4.3 Ablation Study",
+          "4.5 Error Repair and Correct-Answer Preservation",
+          "5 Conclusion",
+          "References",
+          "Appendix: Supporting Evidence and Reproducibility Materials",
+          "Appendix B Complete Main Results and Paired Method Comparisons",
+          "B.2 Cross-Dataset Skill Transfer",
+          "B.4 Paired confidence intervals for the main results and gains from skills",
+          "C.1 Data, Models, and Shared Initial Answers",
+          "C.3 Runtime Environment and Reproducibility Materials",
+          "D.2 Content Maintenance and Changes in Answer Correctness",
+          "E.3 Mean cost per problem by method",
+          "E.4 Accuracy under the same model-call and tool budgets",
+          "E.5 Gains from additional correction rounds",
+          "F.2 Evidence Chain from Correction to Reuse",
+          "F.3 Key Prompts for the Four Agents",
+          "Learning Reusable Skills from Self-Correction for Mathematical Reasoning",
+          "Appendix B Per-Dataset Results and Paired Method Comparisons"
+        ],
+        "added": [],
+        "removed": []
+      }
+    },
+    "paperUrl": "https://arxiv.org/abs/2612.03069",
+    "authors": [
+      "Rui Zou",
+      "Yutao Zhu",
+      "Mengqi Wei",
+      "Ji-Rong Wen"
+    ],
+    "relatedWorks": [],
+    "isDemo": false,
+    "entities": {
+      "institutions": [
+        "Gaoling School of Artificial Intelligence, Renmin University of China",
+        "National Engineering Research Center of Educational Big Data",
+        "Central China Normal University"
+      ],
+      "systems": [
+        "SC2SE",
+        "DeepSeek-V4.1-Flash",
+        "DeepSeek-V4-Pro",
+        "Qwen3.6-35B-A3B",
+        "GPT-5.6 Luna",
+        "AIME 2024",
+        "AIME 2025",
+        "BRUMO 2025"
+      ]
+    },
+    "aiRole": {
+      "level": "assisted",
+      "description": "SC2SE uses four collaborating agents to solve, correct, and distill mathematical problem-solving experience into skills, evaluated across four LLMs and five math datasets."
+    },
+    "humanContribution": "Humans built and steered the multi-agent framework, curated the math datasets and baselines, and ran the evaluations and ablations.",
+    "provenance": "automated",
+    "translations": {
+      "zh": {
+        "title": "从自我纠错中学习可复用技能以实现数学推理",
+        "summary": "SC2SE（Self-Correction to Self-Evolution，自我纠错到自我进化）是一个面向数学推理的智能体测试时学习框架，通过四个协作智能体（解题、逐步纠错、技能进化、角色校准）把纠错经验蒸馏为可复用的外部技能库；模型参数保持冻结，且无需标准答案作为反馈。在四个大语言模型（DeepSeek-V4.1-Flash、DeepSeek-V4-Pro、Qwen3.6-35B-A3B、GPT-5.6 Luna）和五个公开数学数据集（AIME 2024、AIME 2025、BRUMO 2025、HMMT February 2025、AMO-Bench）上，学到的技能使初始答案平均准确率提高4.9个百分点；纠错后完整SC2SE的平均准确率比最优基线高14.3个百分点。自助置信区间（50,000次重抽样，固定种子42）仅衡量对测试题目抽样的敏感性。消融、状态转移率与案例分析支持纠错与技能积累的互补作用。版本差异为文本改动，不等同于数学正确性验证。",
+        "significance": "表明冻结参数的大模型可在测试时把纠错经验转成可复用技能库，在无标准答案反馈下显著提升数学准确率，并给出增益的置信区间。",
+        "aiRoleDescription": "SC2SE 用四个协作智能体求解、纠错并把数学解题经验蒸馏为技能，在四个大模型与五个数学数据集上评测。",
+        "humanContribution": "人类构建并引导多智能体框架，整理数学数据集与基线，组织评测与消融实验。"
+      }
+    },
+    "lastSyncedAt": "2026-12-08T07:35:37.503Z",
+    "createdAt": "2026-12-08T07:35:37.503Z",
+    "updatedAt": "2026-12-08T07:35:37.503Z",
+    "evidenceLevel": "E2",
+    "publicationStatus": "preprint",
+    "sources": [
+      {
+        "url": "https://arxiv.org/abs/2612.03069",
+        "tier": "S0",
+        "publishedAt": "2026-12-06",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      },
+      {
+        "url": "https://arxiv.org/abs/2612.03069v2",
+        "tier": "S0",
+        "publishedAt": "2026-12-06",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      }
+    ],
+    "direction": "ai4math",
+    "tracking": {
+      "eventId": "event-evt_arxiv-2612-03069",
+      "kind": "followup",
+      "relation": "same-event",
+      "matchedBy": "heuristic",
+      "matchedToSlug": "from-self-correction-to-self-evolution-agentic-test-time-learning-for-mathematical-reasoning",
+      "reason": "arXiv v2 supersedes archived v1",
+      "evidence": {
+        "sourceUrl": "https://arxiv.org/abs/2612.03069v2",
+        "quote": "32 pages, 11 figures"
+      }
+    }
+  },
+  {
+    "id": "evt_arxiv-2612.09773",
+    "title": "Finite-Round Theory of Discrete Diffusion: Dependency Depth and Space-Time Information Bounds",
+    "slug": "finite-round-theory-of-discrete-diffusion-dependency-depth-and-space-time-information-bounds",
+    "summary": "The paper develops a finite-round theory for discrete diffusion language models, asking when parallel denoising truly reduces sequential generation depth. It separates continuous-time horizon, score evaluations, and sequential rounds, introducing dependency depth and cut capacity. Constructively, a layered DAG factorization with strictly positive conditionals admits an explicit coordinate-local continuous-time denoiser reaching small reverse KL in rounds linear in DAG depth and logarithmic in sequence length, minimum conditional mass, and accuracy (Theorem 1), with robustness to learned conditionals (Theorem 2). A space-time cut profile theorem shows propagation delay and bandwidth-limited transfer add, giving tight Θ(R+m/B) replication complexity on trees, matched by packet pipelining; a path simulation over 100 configurations validates the scaling. The framework is specialized to quantized diffusion Transformers via cross-cut attention packets and remasking transcripts (Theorem 4).",
+    "significance": "Provides the first tight round-complexity characterization—upper and lower bounds—of parallel discrete denoising, clarifying when diffusion's parallelism beats autoregressive depth and giving architects concrete capacity budgets.",
+    "date": "2026-12-06",
+    "eventType": "Research",
+    "researchArea": "Theorem Proving & Formal Mathematics",
+    "subArea": "Prover tooling & interaction",
+    "sourceType": "arxiv",
+    "sourceTier": "S0",
+    "sourceUrl": "https://arxiv.org/abs/2612.09773",
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/2612.09773v1",
+      "version": 1,
+      "capturedAt": "2026-12-08T07:34:07.923Z",
+      "declaredRepositories": [],
+      "fingerprint": "2bca2d3d12204a2ab2e643e956de6426a623022012e3114f874ed13fbea94f9c",
+      "snapshotKey": "39bf128358dd54d23e1c389cdbe165fe",
+      "totalCharacters": 133598,
+      "capturedCharacters": 133598,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "Finite-Round Theory of Discrete Diffusion: Dependency Depth and Space–Time Information Bounds",
+          "text": ""
+        },
+        {
+          "heading": "Introduction",
+          "text": ""
+        },
+        {
+          "heading": "Contributions.",
+          "text": ""
+        },
+        {
+          "heading": "Model and Three Notions of Step",
+          "text": ""
+        },
+        {
+          "heading": "Compatibility across round models.",
+          "text": ""
+        },
+        {
+          "heading": "Metrics and support.",
+          "text": ""
+        },
+        {
+          "heading": "Exact scores and programmed rates.",
+          "text": ""
+        },
+        {
+          "heading": "Dependency Depth Gives Constructive Upper Bounds",
+          "text": ""
+        },
+        {
+          "heading": "Proof sketch.",
+          "text": ""
+        },
+        {
+          "heading": "Robustness to learned conditionals",
+          "text": ""
+        },
+        {
+          "heading": "Proof sketch.",
+          "text": ""
+        },
+        {
+          "heading": "Examples and graph alignment.",
+          "text": ""
+        },
+        {
+          "heading": "Cut Capacity Gives Round Lower Bounds",
+          "text": ""
+        },
+        {
+          "heading": "A calculus for cut capacity",
+          "text": ""
+        },
+        {
+          "heading": "Proof sketch.",
+          "text": ""
+        },
+        {
+          "heading": "From Abstract Capacity to Architectures",
+          "text": ""
+        },
+        {
+          "heading": "Proof idea.",
+          "text": ""
+        },
+        {
+          "heading": "Space–Time Cut Profiles and Tight Laws",
+          "text": ""
+        },
+        {
+          "heading": "Proof sketch.",
+          "text": ""
+        },
+        {
+          "heading": "From single tokens to blocks.",
+          "text": ""
+        },
+        {
+          "heading": "A tight tree law",
+          "text": ""
+        },
+        {
+          "heading": "Proof sketch.",
+          "text": ""
+        },
+        {
+          "heading": "Path experiment.",
+          "text": ""
+        },
+        {
+          "heading": "Decodable broadcast-latent targets",
+          "text": ""
+        },
+        {
+          "heading": "Proof sketch.",
+          "text": ""
+        },
+        {
+          "heading": "Extensions and Scope",
+          "text": ""
+        },
+        {
+          "heading": "Computing a round budget.",
+          "text": ""
+        },
+        {
+          "heading": "Discrete diffusion and language modeling.",
+          "text": ""
+        },
+        {
+          "heading": "Convergence and inference complexity.",
+          "text": ""
+        },
+        {
+          "heading": "Iterative non-autoregressive and parallel limits.",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": ""
+    },
+    "paperUrl": "https://arxiv.org/abs/2612.09773",
+    "authors": [
+      "Zheng Chen",
+      "Bin Zheng",
+      "Haohao Huang",
+      "Anlong Chen"
+    ],
+    "relatedWorks": [],
+    "isDemo": false,
+    "entities": {
+      "people": [
+        "Zheng Chen",
+        "Bin Zheng",
+        "Haohao Huang",
+        "Anlong Chen"
+      ]
+    },
+    "provenance": "automated",
+    "translations": {
+      "zh": {
+        "title": "离散扩散的有限轮理论：依赖深度与时空信息界",
+        "summary": "本文为离散扩散语言模型建立有限轮理论，回答并行去噪何时真正降低串行生成深度。作者区分连续时间视野、分数评估与串行去噪轮数，用依赖深度（dependency depth）与割容量（cut capacity）刻画轮复杂度。构造方面，当目标分布具有严格正条件概率的分层有向无环分解时，显式坐标局部连续时间去噪器按层并行刷新，以轮数线性依赖DAG深度、对数依赖序列长度、最小条件质量与精度达到小反向KL散度（定理1），并对学习到的条件概率有定量稳健性（定理2）。时空割轮廓定理证明传播延迟与带宽受限的信息传输相加而非取最大值，得到紧的Θ(R+m/B)复制复杂度；树上分组流水线协议达到该界，路径模拟在100种配置下验证了该标度。框架特化到量化扩散Transformer，经跨割注意力包与重掩码转录给出割容量界（定理4）。",
+        "significance": "首次给出并行离散去噪轮复杂度的紧上下界，澄清扩散并行性何时优于自回归深度，并为架构设计提供具体的容量预算。"
+      }
+    },
+    "lastSyncedAt": "2026-12-08T07:35:37.503Z",
+    "createdAt": "2026-12-08T07:35:37.503Z",
+    "updatedAt": "2026-12-08T07:35:37.503Z",
+    "evidenceLevel": "E2",
+    "publicationStatus": "preprint",
+    "sources": [
+      {
+        "url": "https://arxiv.org/abs/2612.09773",
+        "tier": "S0",
+        "publishedAt": "2026-12-06",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      }
+    ],
+    "direction": "ai4math",
+    "tracking": {
+      "kind": "initial",
+      "relation": "independent",
+      "matchedBy": "seed",
+      "reason": "no rule or LLM verdict justified merging with a-conditional-no-hair-theorem-for-transformers-how-language-models-forget-their-prompt-klcivw; stored as a standalone Event",
+      "eventId": "event-evt_arxiv-2612-09773"
+    }
+  },
+  {
+    "id": "evt_arxiv-2609.35515v2",
+    "title": "MechBench: Can AI Scientific Agents Discover Mechanisms Beyond Phenomenal Laws?",
+    "slug": "mechbench-can-ai-scientific-agents-discover-mechanisms-beyond-phenomenal-laws-k7hxzw",
+    "summary": "MechBench is a benchmark that separates mechanism discovery from symbolic-regression phenomenal-law recovery. Tasks are defined by mechanistic models whose joint relations entail an observable law; agents see only observational data and context. Evaluation uses mechanism probes (internal consequences not inferable from the law), controlled mutations of canonical mechanisms to reduce textbook memorization, and screening for mechanistic indistinguishability. Results show a large gap: Codex with GPT-5.6-sol reaches 35.00% phenomenal-law accuracy but only 13.75% mechanism accuracy on the Core-set, with mechanism recovery failing in 64.29% of cases where the law is correct; the gap widens with mutation, and even given the correct law mechanism recovery stays below 50%.",
+    "significance": "Establishes mechanism discovery as a distinct, largely untested capability beyond phenomenal-law recovery, quantifying a substantial generalization gap in current scientific agents' mechanistic reasoning.",
+    "date": "2026-12-06",
+    "eventType": "Research",
+    "researchArea": "Mathematical Discovery & Symbolic Computation",
+    "subArea": "AI-proved results & conjectures",
+    "sourceType": "arxiv",
+    "sourceTier": "S0",
+    "sourceUrl": "https://arxiv.org/abs/2609.35515v2",
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/2609.35515v2",
+      "version": 2,
+      "capturedAt": "2026-12-08T07:34:09.718Z",
+      "declaredRepositories": [],
+      "fingerprint": "f2b6fb37712c1092a50ecaa111c86c0b2019706045a0a8b7e020ab74874dbaf6",
+      "snapshotKey": "4a59e4a71929f7c34d57e6d0e1c7db92",
+      "totalCharacters": 114722,
+      "capturedCharacters": 114722,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "MechBench: Can AI Scientific Agents Discover Mechanisms Beyond Phenomenal Laws?",
+          "text": ""
+        },
+        {
+          "heading": "1 Introduction",
+          "text": ""
+        },
+        {
+          "heading": "2 Related Work",
+          "text": ""
+        },
+        {
+          "heading": "3.1 Formalizing Mechanistic Discovery",
+          "text": ""
+        },
+        {
+          "heading": "3.2 Mechanism Probes",
+          "text": ""
+        },
+        {
+          "heading": "3.3 Mechanistic Indistinguishability",
+          "text": ""
+        },
+        {
+          "heading": "4 Benchmark Construction",
+          "text": ""
+        },
+        {
+          "heading": "4.1 Constructing Mechanism Variants",
+          "text": ""
+        },
+        {
+          "heading": "4.2 Constructing Benchmark Instances",
+          "text": ""
+        },
+        {
+          "heading": "4.3 Benchmark Evaluation Protocol",
+          "text": ""
+        },
+        {
+          "heading": "Benchmark and evaluated systems.",
+          "text": ""
+        },
+        {
+          "heading": "Gold- P P control.",
+          "text": ""
+        },
+        {
+          "heading": "Protocol and metrics.",
+          "text": ""
+        },
+        {
+          "heading": "5.2 The Phenomenal–Mechanism Recovery Gap",
+          "text": ""
+        },
+        {
+          "heading": "5.3 Oracle Control: Knowing the Law Is Not Enough",
+          "text": ""
+        },
+        {
+          "heading": "5.4 Comparisons Across Models, Harnesses, and Task Families",
+          "text": ""
+        },
+        {
+          "heading": "6 Conclusion",
+          "text": ""
+        },
+        {
+          "heading": "AI use statement",
+          "text": ""
+        },
+        {
+          "heading": "Ethics statement",
+          "text": ""
+        },
+        {
+          "heading": "Reproducibility statement",
+          "text": ""
+        },
+        {
+          "heading": "References",
+          "text": ""
+        },
+        {
+          "heading": "A.1 Task Families and Reference Mechanisms",
+          "text": ""
+        },
+        {
+          "heading": "Physics.",
+          "text": ""
+        },
+        {
+          "heading": "Chemistry.",
+          "text": ""
+        },
+        {
+          "heading": "Biology.",
+          "text": ""
+        },
+        {
+          "heading": "Materials science.",
+          "text": ""
+        },
+        {
+          "heading": "A.2 Full-set and Core-set Membership",
+          "text": ""
+        },
+        {
+          "heading": "A.3 Mechanism Mutations and Their Composition",
+          "text": ""
+        },
+        {
+          "heading": "Family-specific base mutations.",
+          "text": ""
+        },
+        {
+          "heading": "Composition rule.",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": "",
+      "revision": {
+        "previousVersion": 1,
+        "previousFingerprint": "ac49709ec1f9124a2850e52b140db0f60e5cadc6142f284fa525ed7598d9e6f6",
+        "changedSections": [
+          "2 Related Work",
+          "3.3 Mechanistic Indistinguishability",
+          "4.1 Constructing Mechanism Variants",
+          "4.2 Constructing Benchmark Instances",
+          "4.3 Benchmark Evaluation Protocol",
+          "Benchmark and evaluated systems.",
+          "Protocol and metrics.",
+          "5.2 The Phenomenal–Mechanism Recovery Gap",
+          "5.3 Oracle Control: Knowing the Law Is Not Enough",
+          "5.4 Comparisons Across Models, Harnesses, and Task Families",
+          "References",
+          "Composition example: Vacancy Diffusion.",
+          "Example.",
+          "Information exposed during discovery.",
+          "B.1 Evaluated Configurations",
+          "B.3 Evaluation Metrics",
+          "C.1 Complete Recovery and Numerical-Accuracy Results",
+          "C.2 Results by Mutation Count and Variant Subset",
+          "Base-model comparisons.",
+          "Base-model and harness comparisons.",
+          "Domain comparisons.",
+          "C.4 Alternative Probe Aggregation",
+          "C.5 Repeated-Run Results",
+          "C.6 Additional Symbolic-Regression Baselines"
+        ],
+        "added": [],
+        "removed": []
+      }
+    },
+    "paperUrl": "https://arxiv.org/abs/2609.35515",
+    "authors": [
+      "Zihan Yu",
+      "Jiadong Zhang",
+      "Jialin Cheng",
+      "Jingtao Ding",
+      "Yong Li"
+    ],
+    "relatedWorks": [],
+    "isDemo": false,
+    "entities": {
+      "people": [
+        "Zihan Yu",
+        "Jiadong Zhang",
+        "Jialin Cheng",
+        "Jingtao Ding",
+        "Yong Li"
+      ],
+      "institutions": [
+        "Tsinghua University",
+        "BNRist",
+        "Institute of Automation, Chinese Academy of Sciences",
+        "Beijing Zhongguancun Academy",
+        "Xi'an Jiaotong University"
+      ],
+      "systems": [
+        "MechBench",
+        "Codex",
+        "GPT-5.6-sol",
+        "GLM-5.3-flash"
+      ]
+    },
+    "aiRole": {
+      "level": "assisted",
+      "description": "The benchmark reports results from scientific agents (e.g., Codex with GPT-5.6-sol) recovering mechanisms and phenomenal laws; humans built the benchmark, mutations, probes, and screening."
+    },
+    "humanContribution": "Humans constructed the benchmark, controlled mechanism mutations, mechanism probes, indistinguishability screening, and evaluation protocol.",
+    "provenance": "automated",
+    "translations": {
+      "zh": {
+        "title": "MechBench：AI科学智能体能否发现超越现象定律的机制？",
+        "summary": "MechBench是一个把机制发现与符号回归中的现象定律恢复区分开的基准。每个任务由一个机制模型定义，其科学关系共同蕴含可观测的现象定律，而智能体只能获得观测数据与科学语境。评测采用机制探针（无法由现象定律推出的内部科学后果）、对经典机制的可控变异以减少教材记忆，并筛查机制不可区分性以排除歧义实例。结果显示巨大差距：Codex搭配GPT-5.6-sol在Core-set上现象定律准确率达35.00%，机制准确率仅13.75%，定律恢复正确时机制恢复仍失败64.29%；变异程度越大差距越大，即使给出正确定律机制恢复率仍低于50%。",
+        "significance": "将机制发现确立为超越现象定律恢复的独立挑战，并量化了当前科学智能体机制推理能力的显著泛化差距。",
+        "aiRoleDescription": "基准评测了科学智能体（如Codex搭配GPT-5.6-sol）恢复机制与现象定律的表现。",
+        "humanContribution": "人类构建了基准、受控机制变异、机制探针、不可区分性筛查与评测协议。"
+      }
+    },
+    "lastSyncedAt": "2026-12-08T07:35:37.503Z",
+    "createdAt": "2026-12-08T07:35:37.503Z",
+    "updatedAt": "2026-12-08T07:35:37.503Z",
+    "evidenceLevel": "E2",
+    "publicationStatus": "preprint",
+    "sources": [
+      {
+        "url": "https://arxiv.org/abs/2609.35515",
+        "tier": "S0",
+        "publishedAt": "2026-12-06",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      },
+      {
+        "url": "https://arxiv.org/abs/2609.35515v2",
+        "tier": "S0",
+        "publishedAt": "2026-12-06",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      }
+    ],
+    "direction": "ai4math",
+    "tracking": {
+      "eventId": "event-evt_arxiv-2609-35515",
+      "kind": "followup",
+      "relation": "same-event",
+      "matchedBy": "heuristic",
+      "matchedToSlug": "mechbench-can-ai-scientific-agents-discover-mechanisms-beyond-phenomenal-laws",
+      "reason": "arXiv v2 supersedes archived v1",
+      "evidence": {
+        "sourceUrl": "https://arxiv.org/abs/2609.35515v2"
+      }
+    }
+  },
+  {
+    "id": "evt_arxiv-1203.0389v7",
+    "title": "Denial Logic",
+    "slug": "denial-logic",
+    "summary": "Denial logic (DL) requires every justified belief to be false, unlike basic justification logic where a reason may support a false belief. The paper defines a signed calculus DL± with two term sorts (positive and negative) and, following Artemov's evidence semantics, gives a semantics where every member of a negative term's evidence set is false. It proves that DL± realizes the pushout fusion DL⊕_CPC LP of denial logic with the Logic of Proofs over classical propositional logic, yielding completeness. Applications include a model of a conscious machine that identifies its reason for believing it is unconscious, and a solution to Smullyan's Transylvania problem 176, where inhabitants believe exactly the truths or exactly the falsehoods.",
+    "significance": "Establishes a completeness result for the fusion of denial logic with the Logic of Proofs, extending justification logic with a formal account of agents whose justified beliefs are always false, and applies it to a philosophical model and a classic logic puzzle.",
+    "date": "2026-12-06",
+    "eventType": "Research",
+    "researchArea": "Mathematical Agents",
+    "subArea": "Engineering & tool agents",
+    "sourceType": "arxiv",
+    "sourceTier": "S0",
+    "sourceUrl": "https://arxiv.org/abs/1203.0389v7",
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/1203.0389v7",
+      "version": 7,
+      "capturedAt": "2026-12-08T07:34:08.611Z",
+      "declaredRepositories": [],
+      "fingerprint": "8299b1f4a23553b9c0b013efb9f41307ad6e3b6150080a14d842bad1787ac242",
+      "snapshotKey": "a32742b52b09f59c4bb3d72b50aa2d5e",
+      "totalCharacters": 15398,
+      "capturedCharacters": 15398,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "Denial Logic",
+          "text": ""
+        },
+        {
+          "heading": "Syntax.",
+          "text": ""
+        },
+        {
+          "heading": "Models.",
+          "text": ""
+        },
+        {
+          "heading": "Presentations and morphisms.",
+          "text": ""
+        },
+        {
+          "heading": "Fusion over classical propositional logic.",
+          "text": ""
+        },
+        {
+          "heading": "A conscious machine.",
+          "text": ""
+        },
+        {
+          "heading": "Smullyan’s problem 176.",
+          "text": ""
+        },
+        {
+          "heading": "References",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": "",
+      "revision": {
+        "previousVersion": 6,
+        "previousFingerprint": "371e902e7fb97da4f49fdd31866f834c651bfa853416155ffb1a1dd5a2481379",
+        "changedSections": [
+          "Denial Logic",
+          "Introduction",
+          "0.1. Related work",
+          "1. Denial Logic",
+          "1.1. Negative constant specifications",
+          "2. Natural semantics of DL {\\mathrm{DL}}",
+          "2.1. Soundness and completeness of DL {\\mathrm{DL}}",
+          "2.2. Inductive construction of models",
+          "2.3. Examples of modular models",
+          "3. Philosophical Interpretation of DL {\\mathrm{DL}}",
+          "3.1. Brains in vats under DL {\\mathrm{DL}}",
+          "4. Multi-modal denial logic",
+          "Syntax and semantics of DL ⊕ JL LP {\\mathrm{DL}}\\oplus_{{\\mathrm{JL}}}{\\mathrm{LP}}",
+          "4.1. Internalization in DL ⊕ JL LP {\\mathrm{DL}}\\oplus_{{\\mathrm{JL}}}{\\mathrm{LP}} .",
+          "5. Anthropogenic Global Warming Denial in DL ⊕ JL LP {\\mathrm{DL}}\\oplus_{{\\mathrm{JL}}}{\\mathrm{LP}}",
+          "6. Envatted brains under DL ⊕ JL LP {\\mathrm{DL}}\\oplus_{{\\mathrm{JL}}}{\\mathrm{LP}}",
+          "Acknowledgements",
+          "References",
+          "Syntax.",
+          "Models.",
+          "Presentations and morphisms.",
+          "Fusion over classical propositional logic.",
+          "A conscious machine.",
+          "Smullyan’s problem 176."
+        ],
+        "added": [],
+        "removed": []
+      }
+    },
+    "paperUrl": "https://arxiv.org/abs/1203.0389",
+    "authors": [
+      "Florian Lengyel",
+      "Benoit St-Pierre"
+    ],
+    "relatedWorks": [],
+    "isDemo": false,
+    "entities": {
+      "people": [
+        "Florian Lengyel",
+        "Benoit St-Pierre"
+      ]
+    },
+    "provenance": "automated",
+    "translations": {
+      "zh": {
+        "title": "否定逻辑（Denial Logic）",
+        "summary": "否定逻辑（Denial Logic, DL）要求每一个被证成的信念都是假的，区别于允许理由支撑假信念的基础证成逻辑（justification logic）。本文定义带符号演算 DL±，具有正负两类项，并在Artemov的证据语义下使负项的证据集成员均为假，证明 DL± 实现 DL 与证明逻辑（Logic of Proofs, LP）在经典命题逻辑（CPC）上的余积融合，从而得到完备性。应用包括：一台有意识机器在无意识证据下辨识出自身相信无意识的理由的模型，以及对Smullyan《这本书叫什么名字？》中Transylvania问题176的解答。",
+        "significance": "证明了否定逻辑与证明逻辑在经典命题逻辑上融合的完备性结果，为证成逻辑提供了形式化刻画“被证成信念恒为假”的智能体框架，并应用于哲学模型与经典逻辑谜题。"
+      }
+    },
+    "lastSyncedAt": "2026-12-08T07:35:37.503Z",
+    "createdAt": "2026-12-08T07:35:37.503Z",
+    "updatedAt": "2026-12-08T07:35:37.503Z",
+    "evidenceLevel": "E2",
+    "publicationStatus": "preprint",
+    "sources": [
+      {
+        "url": "https://arxiv.org/abs/1203.0389",
+        "tier": "S0",
+        "publishedAt": "2026-12-06",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      },
+      {
+        "url": "https://arxiv.org/abs/1203.0389v7",
+        "tier": "S0",
+        "publishedAt": "2026-12-06",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      }
+    ],
+    "tracking": {
+      "kind": "initial",
+      "relation": "independent",
+      "matchedBy": "seed",
+      "reason": "no rule or LLM verdict justified merging with beyond-benchmarks-matharena-as-an-evaluation-platform-for-mathematics-with-llms; stored as a standalone Event",
+      "eventId": "event-evt_arxiv-1203-0389v7"
+    }
+  },
+  {
+    "id": "evt_arxiv-2611.41820v2",
+    "title": "A Self-Hosted, Time-Budgeted Agent for Lean Proof Refactoring with an Open-Weight Model",
+    "slug": "a-self-hosted-time-budgeted-agent-for-lean-proof-refactoring-with-an-open-weight-model-1uqdud",
+    "summary": "An open-track entry to the Lean Refactor Arena: a general LLM agent harness (not a trained model) that refactors Lean 4 proofs from Mathlib-based projects without per-problem prompts. One unfine-tuned open-weight model (Qwen3.8-Flash-Next FP8) is served with vLLM on four A100 GPUs, driving one tool-calling agent per problem while CPUs compile and score. Two phases (discovery then refinement), checkpoint-based conversation rebuilds at 60k tokens with CPU KV offloading, model-free passes, and cross-version compilation. The submitted run (47.8 hours) scores 79.25 Combined (62.48% length, 76.96% heartbeat reduction, 98.3% zero-shot), all kernel-checked; development studies fix the model, structure and context settings.",
+    "significance": "Shows an open-weight model plus a carefully engineered, model-agnostic harness can achieve 79.25 Combined in the Lean Refactor Arena under a 48-hour budget, with all proofs kernel-checked; quantifies context-length trade-offs (throughput falling from ~1,700 to 530 tokens/s at 80k with 60 concurrent problems) that matter for self-hosted proof agents.",
+    "date": "2026-12-06",
+    "eventType": "Research",
+    "researchArea": "Theorem Proving & Formal Mathematics",
+    "subArea": "Prover tooling & interaction",
+    "sourceType": "arxiv",
+    "sourceTier": "S0",
+    "sourceUrl": "https://arxiv.org/abs/2611.41820v2",
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/2611.41820v2",
+      "version": 2,
+      "capturedAt": "2026-12-08T07:34:09.853Z",
+      "declaredRepositories": [],
+      "fingerprint": "9eda2efb7c58784f18dc8afc6e7da5801eb19bb3c85fe276fa6d3f96b9a6359d",
+      "snapshotKey": "f5a65f25a0ba64f621ab408a1244c3e2",
+      "totalCharacters": 66350,
+      "capturedCharacters": 66350,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "A Self-Hosted, Time-Budgeted Agent for Lean Proof Refactoring with an Open-Weight Model",
+          "text": ""
+        },
+        {
+          "heading": "1 Approach",
+          "text": ""
+        },
+        {
+          "heading": "1.1 Agent pipeline",
+          "text": ""
+        },
+        {
+          "heading": "Tools.",
+          "text": ""
+        },
+        {
+          "heading": "Two phases.",
+          "text": ""
+        },
+        {
+          "heading": "Prompts.",
+          "text": ""
+        },
+        {
+          "heading": "Context management.",
+          "text": ""
+        },
+        {
+          "heading": "Schedule and selection.",
+          "text": ""
+        },
+        {
+          "heading": "Proof validity.",
+          "text": ""
+        },
+        {
+          "heading": "1.2 Serving on four A100 GPUs",
+          "text": ""
+        },
+        {
+          "heading": "2 Models",
+          "text": ""
+        },
+        {
+          "heading": "3 Budget accounting",
+          "text": ""
+        },
+        {
+          "heading": "4 Reproduction",
+          "text": ""
+        },
+        {
+          "heading": "Lean environments.",
+          "text": ""
+        },
+        {
+          "heading": "Non-determinism.",
+          "text": ""
+        },
+        {
+          "heading": "Submitted run.",
+          "text": ""
+        },
+        {
+          "heading": "Changes after the benchmark release.",
+          "text": ""
+        },
+        {
+          "heading": "5 Development experiments",
+          "text": ""
+        },
+        {
+          "heading": "5.1 Choosing the strategy with API runs",
+          "text": ""
+        },
+        {
+          "heading": "1. Model.",
+          "text": ""
+        },
+        {
+          "heading": "2. One model or two.",
+          "text": ""
+        },
+        {
+          "heading": "3. Discovery, then refinement.",
+          "text": ""
+        },
+        {
+          "heading": "4. Prompts.",
+          "text": ""
+        },
+        {
+          "heading": "5. Request budget and context.",
+          "text": ""
+        },
+        {
+          "heading": "6. Model-free passes.",
+          "text": ""
+        },
+        {
+          "heading": "5.2 Self-hosted runs on four A100 GPUs",
+          "text": ""
+        },
+        {
+          "heading": "Self-hosted weights versus the API.",
+          "text": ""
+        },
+        {
+          "heading": "Context length and the prefix cache.",
+          "text": ""
+        },
+        {
+          "heading": "Acknowledgements",
+          "text": ""
+        },
+        {
+          "heading": "References",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": "",
+      "revision": {
+        "previousVersion": 1,
+        "previousFingerprint": "b4391b68a86689fc78b322f5da44981da1a3ce97d18b609851f008f5903b31de",
+        "changedSections": [
+          "3 Budget accounting",
+          "Lean environments.",
+          "Acknowledgments and Disclosure of Funding",
+          "Acknowledgements"
+        ],
+        "added": [],
+        "removed": []
+      }
+    },
+    "paperUrl": "https://arxiv.org/abs/2611.41820",
+    "githubUrl": "https://github.com/grenadeComing/lean-refactor-arena",
+    "authors": [
+      "Ke Zhang",
+      "Pengzhen Lin",
+      "Zhouxing Shi",
+      "Maziar Raissi"
+    ],
+    "relatedWorks": [],
+    "isDemo": false,
+    "entities": {
+      "people": [
+        "Ke Zhang",
+        "Pengzhen Lin",
+        "Zhouxing Shi",
+        "Maziar Raissi",
+        "Juepeng Cheng",
+        "Patricio Gallardo"
+      ],
+      "institutions": [
+        "University of California, Riverside",
+        "Sun Yat-sen University",
+        "RAI Lab, UCR",
+        "UCR High-Performance Computing Center",
+        "Alibaba Cloud Model Studio"
+      ],
+      "projects": [
+        "Lean Refactor Arena",
+        "MARS V research program"
+      ],
+      "systems": [
+        "Qwen3.8-Flash-Next",
+        "vLLM",
+        "Lean",
+        "Mathlib",
+        "LeanPool",
+        "Qwen Cloud",
+        "OpenRouter"
+      ]
+    },
+    "aiRole": {
+      "level": "assisted",
+      "description": "A single open-weight LLM (Qwen3.8-Flash-Next FP8) drives tool-calling agents that edit and score Lean proofs; humans built the harness, prompts, tools, checkpointing and serving configuration, and selected settings via development experiments."
+    },
+    "humanContribution": "Humans designed the agent pipeline, tools, prompts, checkpoint rebuilds and serving setup, and chose model and settings through development experiments on 15 warm-up problems.",
+    "provenance": "automated",
+    "translations": {
+      "zh": {
+        "title": "一个用于 Lean 证明重构的自托管、时间预算化智能体与开放权重模型",
+        "summary": "本文介绍 Lean Refactor Arena 开放赛道的参赛作品：一个通用 LLM 智能体框架（而非训练出的模型），可在基于 Mathlib 的项目中重构 Lean 4 证明，提示词不含任何针对具体问题的内容。单个未经微调的开放权重模型 Qwen3.8-Flash-Next（FP8）由 vLLM 在四块 A100 GPU 上提供服务，每个问题运行一个工具调用智能体，CPU 负责编译与评分。系统分发现与精炼两个阶段，按 60k 词元阈值以检查点重建对话并使用 CPU KV 卸载，配合无模型优化遍历与跨版本编译。提交运行耗时 47.8 小时，获得 79.25 Combined 分数（长度缩减 62.48%、heartbeat 缩减 76.96%、零样本 98.3%），所有证明均经 Lean 内核检验。",
+        "significance": "表明开放权重模型配合通用框架可在 48 小时限制内取得 79.25 Combined 成绩且证明全部通过内核检验，并量化了自托管证明智能体的上下文长度权衡（60 并发下 80k 时吞吐从约 1,700 降至 530 词元/秒）。",
+        "aiRoleDescription": "单个开放权重模型 Qwen3.8-Flash-Next (FP8) 驱动工具调用智能体，编辑并评分 Lean 证明；人类构建了框架、提示词、工具、检查点机制与服务配置。",
+        "humanContribution": "人类设计了智能体流程、工具、提示词、检查点重建与服务配置，并在 15 个热身问题上通过开发实验选定模型与设置。"
+      }
+    },
+    "lastSyncedAt": "2026-12-08T07:35:37.503Z",
+    "createdAt": "2026-12-08T07:35:37.503Z",
+    "updatedAt": "2026-12-08T07:35:37.503Z",
+    "evidenceLevel": "E1",
+    "publicationStatus": "preprint",
+    "sources": [
+      {
+        "url": "https://arxiv.org/abs/2611.41820",
+        "tier": "S0",
+        "publishedAt": "2026-12-06",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      },
+      {
+        "url": "https://github.com/grenadeComing/lean-refactor-arena",
+        "tier": "S0",
+        "publishedAt": "2026-12-06",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      },
+      {
+        "url": "https://arxiv.org/abs/2611.41820v2",
+        "tier": "S0",
+        "publishedAt": "2026-12-06",
+        "collectedAt": "2026-12-08T07:35:37.503Z"
+      }
+    ],
+    "direction": "ai4math",
+    "tracking": {
+      "eventId": "event-evt_arxiv-2611-41820",
+      "kind": "followup",
+      "relation": "same-event",
+      "matchedBy": "heuristic",
+      "matchedToSlug": "a-self-hosted-time-budgeted-agent-for-lean-proof-refactoring-with-an-open-weight-model",
+      "reason": "arXiv v2 supersedes archived v1",
+      "evidence": {
+        "sourceUrl": "https://arxiv.org/abs/2611.41820v2",
+        "quote": "Minor revisions"
+      }
+    }
+  },
+  {
+    "id": "evt_arxiv-2611.10537v2",
+    "title": "Formal Proof of an Anisotropic Calderón Uniqueness Theorem",
+    "slug": "formal-proof-of-an-anisotropic-calder-n-uniqueness-theorem-3pz2zy",
+    "summary": "Cătălin I. Cârstea and Lauri Oksanen announce a Lean 4 formal proof of a special case of the smooth anisotropic Calderón uniqueness theorem (released by OpenAI on October 6, 2026), covering smooth Riemannian metrics on the unit ball in dimension n≥3 with full boundary measurements and Euclidean extensions outside the ball. OpenAI's release included no Lean proof, so the authors formalized a restricted statement rather than translating the manuscript step by step. The development uses Mathlib and Tau Ceti, was submitted as a solution to a Lean comparator challenge permitting only standard Lean axioms, proves OAI.AnisotropicCalderonN.main for all n≥3 (deducing the original 3D challenge theorem), and also formalizes the full uniqueness theorem from one boundary patch. Checking is reproducible via Lake's comparator in a sandbox. The v2 update broadened the statement from dimension 3 to general n≥3 and added reference to the formalization of the original OpenAI result.",
+    "significance": "Provides a machine-checked Lean proof, verified with only standard axioms, of an inverse-problem uniqueness theorem that OpenAI released without formal verification, and extends it to all n≥3.",
+    "date": "2026-12-07",
+    "eventType": "Research",
+    "researchArea": "Theorem Proving & Formal Mathematics",
+    "subArea": "Prover tooling & interaction",
+    "sourceType": "arxiv",
+    "sourceTier": "S0",
+    "sourceUrl": "https://arxiv.org/abs/2611.10537v2",
+    "reading": {
+      "status": "read",
+      "format": "html",
+      "url": "https://arxiv.org/html/2611.10537v2",
+      "version": 2,
+      "capturedAt": "2026-12-08T07:41:44.618Z",
+      "declaredRepositories": [],
+      "fingerprint": "2c47227020e8f78517309542e15cff03f608fe6b1e33a66892a19b3804567ab8",
+      "snapshotKey": "cc52be20c87a77e60bbbc5775d631a81",
+      "totalCharacters": 19594,
+      "capturedCharacters": 19594,
+      "scope": "selected-sections",
+      "truncated": false,
+      "sections": [
+        {
+          "heading": "Formal Proof of an Anisotropic Calderón Uniqueness Theorem",
+          "text": ""
+        },
+        {
+          "heading": "1. Introduction",
+          "text": ""
+        },
+        {
+          "heading": "2. The theorem",
+          "text": ""
+        },
+        {
+          "heading": "3. Formalization",
+          "text": ""
+        },
+        {
+          "heading": "4. Related work",
+          "text": ""
+        },
+        {
+          "heading": "5. Checking the proof",
+          "text": ""
+        },
+        {
+          "heading": "Acknowledgements",
+          "text": ""
+        },
+        {
+          "heading": "References",
+          "text": ""
+        }
+      ],
+      "citations": [],
+      "selectedText": "",
+      "revision": {
+        "previousVersion": 1,
+        "previousFingerprint": "d4114b5bf6f5b5999ad52d37441eeb9ad17c4511cc819b40b240be4e938a55be",
+        "changedSections": [
+          "Formal Proof of an Anisotropic Calderón Uniqueness Theorem",
+          "1. Introduction",
+          "2. The theorem",
+          "3. Formalization",
+          "4. Related work",
+          "5. Checking the proof",
+          "References"
+        ],
+        "added": [],
+        "removed": []
+      }
+    },
+    "paperUrl": "https://arxiv.org/abs/2611.10537",
+    "authors": [
+      "Cătălin I. Cârstea",
+      "Lauri Oksanen"
+    ],
+    "relatedWorks": [],
+    "isDemo": false,
+    "entities": {
+      "people": [
+        "Cătălin I. Cârstea",
+        "Lauri Oksanen",
+        "Joris Roos",
+        "Juan J. Manfredi",
+        "Ruiz Chen",
+        "LUOLINGc325",
+        "Alex Kontorovich",
+        "A. Bastounis"
+      ],
+      "institutions": [
+        "National Yang Ming Chiao Tung University",
+        "University of Helsinki",
+        "OpenAI",
+        "European Research Council",
+        "National Science and Technology Council of Taiwan",
+        "Research Council of Finland"
+      ],
+      "projects": [
+        "Anisotropic Calderón problem: Lean comparator challenge",
+        "LoCal"
+      ],
+      "systems": [
+        "Lean 4",
+        "Mathlib",
+        "Tau Ceti",
+        "OpenAI Codex",
+        "Claude Code",
+        "TNLean",
+        "Lake",
+        "Palomar"
+      ]
+    },
+    "aiRole": {
+      "level": "assisted",
+      "description": "The authors used OpenAI Codex, and to a lesser extent Claude Code, in developing the Lean proof."
+    },
+    "humanContribution": "Humans formulated the comparator challenge and specification, steered the autoformalization, and checked the proof via the comparator sandbox.",
+    "provenance": "automated",
+    "translations": {
+      "zh": {
+        "title": "各向异性Calderón唯一性定理的形式化证明",
+        "summary": "Cătălin I. Cârstea 与 Lauri Oksanen 宣布了光滑各向异性Calderón唯一性定理（anisotropic Calderón uniqueness theorem）一个特例的 Lean 4 形式化证明，该定理由 OpenAI 于2026年10月6日发布。考虑单位球上的光滑Riemannian度量，维数 n≥3，具有全边界测量并在球外作欧氏延拓。由于 OpenAI 的发布未包含 Lean 证明，作者形式化的是受限陈述而非逐行翻译原稿。开发使用 Mathlib 与 Tau Ceti，作为 Lean comparator challenge 的解答提交，仅允许标准公理，建立了适用于所有 n≥3 的 OAI.AnisotropicCalderonN.main，并形式化了由单个边界片得到的完整唯一性定理。v2 更新将维数由3推广到一般 n≥3。",
+        "significance": "给出经机器检验、仅用标准公理的 Lean 证明，验证了 OpenAI 未附形式化证明的反问题唯一性定理，并推广到所有 n≥3。",
+        "aiRoleDescription": "作者在开发 Lean 证明时使用了 OpenAI Codex，以及在较小程度上使用了 Claude Code。",
+        "humanContribution": "人类构建了 comparator challenge 与形式化规范，引导自动形式化过程，并通过 comparator 沙箱检验了证明。"
+      }
+    },
+    "lastSyncedAt": "2026-12-08T07:42:09.085Z",
+    "createdAt": "2026-12-08T07:42:09.085Z",
+    "updatedAt": "2026-12-08T07:42:09.085Z",
+    "evidenceLevel": "E2",
+    "publicationStatus": "preprint",
+    "sources": [
+      {
+        "url": "https://arxiv.org/abs/2611.10537",
+        "tier": "S0",
+        "publishedAt": "2026-12-07",
+        "collectedAt": "2026-12-08T07:42:09.085Z"
+      },
+      {
+        "url": "https://arxiv.org/abs/2611.10537v2",
+        "tier": "S0",
+        "publishedAt": "2026-12-07",
+        "collectedAt": "2026-12-08T07:42:09.085Z"
+      }
+    ],
+    "direction": "ai4math",
+    "tracking": {
+      "eventId": "event-evt_arxiv-2611-10537",
+      "kind": "followup",
+      "relation": "same-event",
+      "matchedBy": "heuristic",
+      "matchedToSlug": "formal-proof-of-an-anisotropic-calder-n-uniqueness-theorem",
+      "reason": "arXiv v2 supersedes archived v1",
+      "evidence": {
+        "sourceUrl": "https://arxiv.org/abs/2611.10537v2",
+        "quote": "updated to also reference the formalization of the original OpenAI result"
+      }
+    }
   }
 ]

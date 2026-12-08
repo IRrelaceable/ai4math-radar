@@ -3,18 +3,17 @@
 import { useEffect, useState } from "react";
 import type { StaticDataset } from "@/types";
 import { SITE_LANG } from "@/lib/site";
-import { querySQLite } from './sqliteClient';
+import { loadDataset } from './datasetClient';
 
 /**
- * One SQLite worker connection per browser session. The projection promise is
- * shared so /latest, /timeline and /search do not each download it again.
+ * One JSON download per browser language, shared by all list surfaces.
  */
 let cached: StaticDataset | null = null;
 let pending: Promise<StaticDataset> | null = null;
 
 function load(): Promise<StaticDataset> {
   if (cached) return Promise.resolve(cached);
-  pending ??= querySQLite<StaticDataset>({kind: 'dataset', lang: SITE_LANG})
+  pending ??= loadDataset(SITE_LANG)
     .then((data) => {
       cached = data;
       return data;
