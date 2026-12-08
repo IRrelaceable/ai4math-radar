@@ -122,8 +122,9 @@ jobs:
           retention-days: 30
 
       - name: Persist SQLite checkpoint
-        # Save completed progress and retry queues even if some sources failed.
-        if: always() && steps.database.outcome == 'success' && github.ref == 'refs/heads/main'
+        # Full operational archives contain source snapshots and retry state.
+        # Public Release uploads require a separate, explicit repository opt-in.
+        if: always() && vars.PUBLISH_SQLITE_CHECKPOINT == 'true' && steps.database.outcome == 'success' && github.ref == 'refs/heads/main'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/sqlite-checkpoint.mjs save

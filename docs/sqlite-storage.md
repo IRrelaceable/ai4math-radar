@@ -70,9 +70,11 @@ To restore manually, stop local collection/dev processes, preserve the current d
 
 ## GitHub workflow
 
-The workflow restores the most recently published checkpoint, then runs explicit migration/validation. On the first run with no checkpoint, complete legacy inputs can bootstrap it. For this project's first cloud handoff, publish a verified snapshot of the current migrated archive so that uncommitted historical materials cannot be omitted by a fresh checkout.
+Full operational archive uploads are disabled by default. The current master remains local; publishing it requires a separate explicit decision and repository variable `PUBLISH_SQLITE_CHECKPOINT=true`. This is distinct from the whitelisted public database served to browsers.
 
-After collection, it persists a validated checkpoint even when some sources failed. A new prerelease starts as a draft; the database and checksum are uploaded before publication. Incomplete drafts are never selected for restore. A restore failure or checksum/schema mismatch stops the job. A matching unchanged checkpoint is not republished.
+The workflow can restore the most recently published checkpoint, then runs explicit migration/validation. With no checkpoint, committed legacy inputs bootstrap a build; they may lag the current local archive. A code-only synchronization therefore does not imply that the deployed site contains every local update. The current synchronization skips automatic publication.
+
+When full-archive publishing is explicitly enabled, completed progress can be persisted even when some sources failed. A new prerelease starts as a draft; the database and checksum are uploaded before publication. Incomplete drafts are never selected for restore. A restore failure or checksum/schema mismatch stops the job. A matching unchanged checkpoint is not republished.
 
 The existing workflow concurrency group serializes writers; only main persists authoritative checkpoints. Data checkpoints use the GitHub Release API, so collection does not commit or push data changes to `main`. Code updates no longer race with a bot `git push`. Health/shadow reports remain disposable workflow artifacts, not the authoritative database.
 

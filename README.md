@@ -136,7 +136,7 @@ npm run audit:sqlite
 npm run db:backup
 ```
 
-GitHub Actions 从 Release 恢复主库并保存有效进度，不再把采集结果提交回代码分支。当前定时触发保持关闭。迁移、首次云端交接及恢复操作见 [SQLite 存储说明](docs/sqlite-storage.md)。
+GitHub Actions 可以从已有 Release 恢复检查点，不再把采集结果提交回代码分支。主库上传默认关闭，仅在仓库变量 `PUBLISH_SQLITE_CHECKPOINT=true` 明确启用后才会上传完整主库；当前主库保留在本地，定时触发保持关闭。迁移及恢复操作见 [SQLite 存储说明](docs/sqlite-storage.md)。
 
 ## 参与贡献
 

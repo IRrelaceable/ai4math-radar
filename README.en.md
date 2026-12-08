@@ -146,4 +146,4 @@ reserved; please contact the author before reuse.
 
 ## SQLite storage
 
-Collection persists events, source snapshots, fingerprints and retry state in SQLite. The static site queries a generated public SQLite database with sql.js in a Web Worker. GitHub Actions restores and saves operational checkpoints through Releases; it no longer commits collected data to the code branch. Scheduled collection remains disabled. See [storage, migration and recovery](docs/sqlite-storage.md).
+Collection persists events, source snapshots, fingerprints and retry state in SQLite. The static site queries a generated public SQLite database with sql.js in a Web Worker. GitHub Actions can restore existing Release checkpoints; full operational archive uploads are disabled unless the repository explicitly sets `PUBLISH_SQLITE_CHECKPOINT=true`. The current master database stays local. Collected data is no longer committed automatically, and scheduled collection remains disabled. See [storage, migration and recovery](docs/sqlite-storage.md).
