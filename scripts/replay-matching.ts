@@ -36,7 +36,7 @@ const TRUTH: { slug: string; role: string }[] = [
   { slug: "openai-math-first-corrections-722-to-719", role: "correction" },
   { slug: "sharing-ai-progress-in-mathematics", role: "report" },
   { slug: "mechalign-evaluating-semantic-alignment-at-the-project-level-in-mathematical-formalization", role: "verification" },
-  { slug: "working-with-academic-communities-to-build-scientific-understanding", role: "followup" },
+  { slug: "working-with-academic-communities-to-build-scientific-understanding", role: "related" },
   { slug: "ahm-statement-openai-math-release", role: "related" },
   { slug: "statement-from-ini-director-on-722-openai-results", role: "related" },
   { slug: "updates-sharing-ai-progress-on-mathematics-amazing-and-my-lecture-plans", role: "related" },

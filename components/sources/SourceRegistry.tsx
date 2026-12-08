@@ -19,7 +19,9 @@ export function SourceRegistry({
   boards: CategoryBoard[];
   labels: Labels;
 }) {
-  const allSources = boards.flatMap((b) => b.sources);
+  // One source can feed several event classes, so board membership is not
+  // unique. The headline total counts distinct channels, not board rows.
+  const allSources = [...new Map(boards.flatMap((b) => b.sources).map((s) => [s.id, s])).values()];
 
   return (
     <div>

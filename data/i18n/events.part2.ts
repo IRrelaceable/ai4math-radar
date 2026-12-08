@@ -80,6 +80,21 @@ export const eventsPart2: Record<string, EventZh> = {
       "结果由 AxiomProver 自动形式化为 Lean",
     ],
   },
+  "levent-alpoge-announces-claimed-lean-proof-riemann-hypothesis": {
+    title: "Levent Alpöge 公布与 Claude 合作完成的黎曼猜想候选证明",
+    summary: "Alpöge 在个人说明中称，他与 Claude 找到了黎曼猜想的证明，方法还可推广到狄利克雷 L 函数的广义黎曼猜想。他公开了 Lean 证明档案，并表示仍需整理成可读的文字论证。",
+    significance: "个人说明和公开档案让外部研究者能检查主张的具体范围，以及 Lean 形式化覆盖了哪些结论。",
+  },
+  "ahm-responds-to-announced-riemann-hypothesis-proof": {
+    title: "Association for Human Mathematics 回应黎曼猜想候选证明",
+    summary: "AHM 的传播工作组回应了 11 月 20 日公开的 Lean 证明，关注材料是否易读、由谁为证明负责，以及数学家如何审查和理解论证。",
+    significance: "声明记录了数学共同体成员对这次发布及其呈现方式的看法。",
+  },
+  "deepseek-prover-v2-subgoal-decomposition": {
+    title: "DeepSeek-Prover-V2 用子目标分解推进 Lean 定理证明",
+    summary: "DeepSeek 先用 DeepSeek-V3 分解复杂问题，再合成子目标的 Lean 证明来初始化强化学习。作者报告，671B 模型在 MiniF2F-test 上的通过比例为 88.9%，并解决了 PutnamBench 的 658 道题中的 49 道。",
+    significance: "这一版本提供了可与早期 DeepSeek-Prover 的证明搜索和强化学习方法对照的子目标训练方案。",
+  },
   "ahm-statement-openai-math-release": {
     title: "Association for Human Mathematics 呼吁数学家终止与 OpenAI 的合作",
     summary: "2026-10-07，Association for Human Mathematics（Communications Working Group）针对 OpenAI 于 2026-10-06 发布的数学手稿代码仓库发表声明，并于同日由 Terence Tao 的博客转载。声明认为数学家并没有要求这项工作，OpenAI 忽视了 Advisory Group on Mathematics and Artificial Intelligence 的核心前提（前沿 AI 公司不应在其内部模型上测试高难度数学问题），并称 “一次发布 700 多个文件不是学术的展示，而是权力的展示”。声明呼吁数学家与公众以应有的审慎看待这种发布模式，并终止他们与 OpenAI 的合作。",
@@ -101,6 +116,26 @@ export const eventsPart2: Record<string, EventZh> = {
       "手稿同时附带 Lean 形式化材料，供公众检查",
       "为检查、比较与质疑所声称的结果提供了可检查的公开记录",
     ],
+  },
+  "agmai-response-to-openai-math-release": {
+    title: "数学与人工智能咨询组回应 OpenAI 的十月数学成果发布",
+    summary: "数学与人工智能咨询组（AGMAI）就 OpenAI 10 月 6 日公开的数学成果合集发表声明。咨询组将公开材料视为理解这些成果的第一步，并重申了负责任发布的建议。",
+    significance: "声明记录了咨询组对这次发布的看法，并说明数学共同体在后续审查中的作用。",
+  },
+  "mathvet-review-of-openai-math-lean-statement-fidelity": {
+    title: "MathVet 对照 OpenAI Math 的 Lean 陈述与原稿主张",
+    summary: "MathVet 的 11 月 1 日快照审查了截至 10 月 29 日的 openai/math，对照了 245 个带 Lean 形式化的成果族。审查把其中 152 个归为完整覆盖主要主张，另外 93 个属于较窄陈述、部分覆盖或仅证明辅助结论。评级仍处于正式评审前阶段。",
+    significance: "这份审查逐项说明 Lean 陈述覆盖了哪些主张，并公开了对照依据与人工复核范围。",
+  },
+  "hirose-alternative-proof-of-deligne-drinfeld-conjecture": {
+    title: "Minoru Hirose 给出 Deligne–Drinfeld 猜想的另一种证明",
+    summary: "Hirose 利用合流关系与 Hoffman 基导出 Deligne–Drinfeld 猜想的另一种证明。论文明确引用了 OpenAI Math 中 9 月 23 日的对应手稿，并讨论了两篇论证都使用的模 2 约化。",
+    significance: "这篇论文给出了同一猜想的另一套论证，并明确标出与之比较的早期手稿。",
+  },
+  "openai-withdraws-three-preprints-a-day-after-releasing-722-manuscripts-on-unsolved-math-problems": {
+    title: "Retraction Watch 报道 OpenAI 从 722 篇手稿中撤回三篇",
+    summary: "Retraction Watch 报道了三篇手稿的撤回，并链接到 OpenAI 的官方修订日志。",
+    significance: "这份注明日期的日志写明了错误出在哪里，以及哪些手稿依赖受影响的结果。",
   },
   "openai-math-first-corrections-722-to-719": {
     title: "openai/math 记录首轮纠错：三篇撤回、14 篇修补（722 → 719）",

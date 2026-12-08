@@ -31,6 +31,37 @@ function ev(
 }
 
 describe("identity extraction", () => {
+  it("allows a new independent work returned by response search to leave the pending queue", async () => {
+    const event = ev("new-result", "new-result", "2026-11-24", {
+      title: "A new neural theorem prover", summary: "We introduce a new independent Lean proof search method.",
+    });
+    const held: unknown[] = [];
+    const [linked] = await linkIncomingEvents([event], [], {
+      materials: new Map([[event.slug, {
+        id: event.id, title: event.title, abstract: event.summary, source: "arXiv",
+        sourceId: "event-response-search", url: event.sourceUrl,
+      }]]),
+      defer: (_, review) => { held.push(review); },
+    });
+    expect(held).toEqual([]);
+    expect(linked.tracking).toMatchObject({ kind: "initial", relation: "independent" });
+  });
+  it("keeps a borrowed benchmark repository from identifying an unrelated result", () => {
+    const benchmark = ev("bench", "formal-conjectures", "2026-01-01", {
+      title: "Formal Conjectures: a discovery benchmark",
+      githubUrl: "https://github.com/google-deepmind/formal-conjectures",
+    });
+    const unrelated = ev("other", "gradient-method", "2026-01-02", {
+      title: "A convergence theorem for gradient descent",
+      githubUrl: benchmark.githubUrl,
+    });
+    const citing = ev("new", "new-result", "2026-02-01", {
+      relatedWorks: [{ title: "Benchmark", url: benchmark.githubUrl, relation: "related" }],
+    });
+    const found = findIdentityCandidates(citing, [unrelated, benchmark]);
+    expect(found.find((candidate) => candidate.event.slug === benchmark.slug)?.signals).toContain("repo:google-deepmind/formal-conjectures");
+    expect(found.find((candidate) => candidate.event.slug === unrelated.slug)?.signals).not.toContain("repo:google-deepmind/formal-conjectures");
+  });
   it("normalizes arXiv ids across abs/pdf and version suffixes", () => {
     const keys = extractIdentityKeys(
       ev("e", "x", "2026-01-01", {
@@ -158,6 +189,7 @@ describe("cross-source candidate retrieval", () => {
   it("ranks a directly cited source ahead of candidates that only share a background citation", () => {
     const prior = ev("evt_original", "original", "2026-01-01", {
       githubUrl: "https://github.com/lab/result",
+      sources: [{ url: "https://github.com/lab/result", tier: "S0", role: "original-artifact" }],
     });
     const reference = { title: "Common background", url: "https://arxiv.org/abs/2501.12345", relation: "related" } as const;
     const other = ev("evt_other", "other", "2026-01-02", { relatedWorks: [reference] });
@@ -184,6 +216,74 @@ describe("cross-source candidate retrieval", () => {
     expect(hits[0].event.slug).toBe(canonical.slug);
     expect(hits[0].signals).toContain("collection:github.com/openai/math");
     expect(hits.slice(1).every((candidate) => !candidate.signals?.some((signal) => signal.startsWith("collection:")))).toBe(true);
+  });
+
+  it.each([
+    ["citation form", 'Boundedness follows a barrier construction attributed to "OpenAI (2026)".', "collection-hint"],
+    ["cohort wording", "The five cohorts include manuscripts released by OpenAI and AI-generated papers.", "collection-hint"],
+    ["partitive reference", "A method for analyzing large collections of formally verified proofs, such as OpenAI's.", "collection-hint"],
+    ["news phrasing", "In October 2026 a single laboratory released more than 700 AI-generated mathematics manuscripts.", "collection"],
+  ])("recalls the release with the appropriate evidence strength (%s)", (_label, summary, signal) => {
+    const incoming = ev("evt_prose", "prose", "2026-11-09", { summary });
+    const hits = findIdentityCandidates(incoming, [canonical], 3);
+    expect(hits[0]?.event.slug).toBe(canonical.slug);
+    expect(hits[0]?.signals).toContain(`${signal}:github.com/openai/math`);
+  });
+
+  it("keeps a generic GPT-4 citation out of the 722 event line", async () => {
+    const incoming = ev("evt_gpt4", "theorem-proving-gpt4-baseline", "2026-11-10", {
+      title: "Formal theorem proving with feedback on MiniF2F",
+      summary: "We train Lean provers and compare against GPT-4 described in OpenAI (2023).",
+    });
+    const [linked] = await linkIncomingEvents([incoming], [canonical]);
+    expect(linked.tracking?.relation).toBe("independent");
+  });
+
+  it("holds a plausible citation and resolves it when the original text names the release", async () => {
+    const incoming = ev("evt_scope", "paper-with-ambiguous-release", "2026-11-10", {
+      title: "Proof extraction from mathematical manuscripts",
+      summary: "A model-written summary incorrectly claims the 722 OpenAI manuscripts.",
+    });
+    const item = { id: "scope", title: incoming.title, source: "fixture", abstract: "We study manuscripts released by OpenAI." };
+    const reviews: string[] = [];
+    const options = {
+      materials: new Map([[incoming.slug, item]]),
+      defer: (event: ResearchEvent, review: { candidates: { slug: string }[] }) =>
+        reviews.push(`${event.slug} → ${review.candidates[0]?.slug}`),
+    };
+    expect(await linkIncomingEvents([incoming], [canonical], options)).toEqual([]);
+    expect(reviews).toEqual([`${incoming.slug} → ${canonical.slug}`]);
+    item.abstract = "We study proof patterns in the 722 OpenAI manuscripts.";
+    const [resolved] = await linkIncomingEvents([incoming], [canonical], options);
+    expect(resolved.tracking?.relatedTo?.eventId).toBe(defaultEventId(canonical));
+  });
+
+  it("retains the specific fourfold manuscript when linking an independent formalization", async () => {
+    const citedUrl = "https://github.com/openai/math/tree/main/preprints/termination-for-log-canonical-fourfolds";
+    const incoming = ev("evt_formalization", "fourfold-formalization", "2026-11-17", {
+      title: "Axiom releases a Lean formalization of the Minimal Model Program",
+      sourceType: "news", sourceUrl: "https://example.org/minimal-model-program",
+    });
+    const [linked] = await linkIncomingEvents([incoming], [canonical], { materials: new Map([[incoming.slug, {
+      id: incoming.id, title: incoming.title, source: "Axiom",
+      abstract: "For the four-dimensional theorem, the repository cites the OpenAI collection paper on termination for log canonical fourfolds.",
+      referenceUrls: [citedUrl],
+    }]]) });
+    expect(linked.tracking).toMatchObject({ eventId: defaultEventId(incoming), relation: "related-event",
+      relatedTo: { eventId: defaultEventId(canonical) }, evidence: { sourceUrl: incoming.sourceUrl, citedUrl } });
+  });
+
+  it("does not fire the prose aliases for a same-domain record that never names the release", () => {
+    const incoming = ev("evt_domain", "domain", "2026-11-09", {
+      title: "Bounded Compiler-Guided Repair in Lean 4",
+      summary:
+        "Evaluation on six datasets (minif2f, fimo, proofnet, lean-workbook, openai/math, mathlib) " +
+        "reports aggregate pass rates.",
+    });
+    const hits = findIdentityCandidates(incoming, [canonical], 3);
+    for (const hit of hits) {
+      expect(hit.signals?.some((signal) => signal.startsWith("collection:")) ?? false).toBe(false);
+    }
   });
 
   it("does NOT merge a same-institution but unrelated result (negative control)", () => {
@@ -300,8 +400,8 @@ describe("cross-source candidate retrieval", () => {
  * a paper that merely USES openai/math as one dataset among several must not
  * be auto-merged as a follow-up, and generic audit vocabulary ("check",
  * "evaluation") must not produce a fake `matchedBy: "llm"` verification.
- * These assert the WRITE path (linkIncomingEvents), which is deliberately
- * kept on the legacy matcher while identity retrieval stays candidate-only.
+ * These assert the write path (linkIncomingEvents) after candidate retrieval
+ * and relation classification.
  */
 describe("no false merges into the 722 event line (write path)", () => {
   const release = ev("evt_release", "release", "2026-10-06", {

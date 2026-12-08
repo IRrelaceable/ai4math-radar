@@ -1,0 +1,53 @@
+[
+  {
+    "key": "812cd24d3d140fc038383d063c44ff50d5b50f5e9f388febf8137272500efed4",
+    "item": {
+      "id": "ahm:https://www.ahmath.org/statements#:~:text=AHM%20Statement%20on%20the%20Announced%20Proof%20of%20the%20Riemann%20Hypothesis",
+      "title": "AHM Statement on the Announced Proof of the Riemann Hypothesis",
+      "abstract": "Today, November 20, 2026, a mathematician at Anthropic announced the existence of an AI-generated Lean program confirming the Riemann Hypothesis, long a guiding open problem in mathematics. This announcement is a major departure from traditional methods in mathematical research, representing a new value system put forward by AI corporations that foregrounds technical validity of logical statements over accountability, clarity, accessibility, and understanding. At this time, no human being can reasonably claim to be responsible for, or even to understand, such a document. Neither can any mathematician confirm with full certainty that the proof is correct. Worse, this corporate model of proof production seems designed to excuse humans from responsibility for scientific work. Instead, this model asks scientists to entrust their research to machines that AI corporations control. Autonomous computer programs that investigate deep mathematical questions are now instruments of power in scientific research, and scientific power enables other types of power that can directly threaten human lives. This power is now concentrated in the hands of AI companies that seem increasingly untethered from the interests of human society. We believe that AI corporations urgently require democratic oversight. Milestones such as the Riemann Hypothesis are used by AI companies as little more than publicity for the superintelligence that they wish to build. We are gravely concerned that this uncontrolled growth poses a threat to society writ large. Mathematicians have seen their world inverted by AI disruption in the last several months, and we have experienced firsthand how AI impacts human communities in practice. AI corporations hold an impoverished view of intelligence and human achievement. As a model for scientific research, the overproduction of unreadable mathematical documents pales in comparison to the richness of the mathematical dialogue that humans have conducted for millennia. What makes the Riemann Hypothesis valuable is its role in guiding the development of large areas of modern mathematics. Today’s announcement builds upon over a century of human work, but fails to advance mathematical understanding in the same way. Rather than accepting this model, we urge mathematicians to build a future where our research is free from dependence on AI models and their corporate owners. Association for Human Mathematics Communications Working Group",
+      "url": "https://www.ahmath.org/statements#:~:text=AHM%20Statement%20on%20the%20Announced%20Proof%20of%20the%20Riemann%20Hypothesis",
+      "publishedAt": "2026-11-20",
+      "source": "Association for Human Mathematics",
+      "sourceType": "policy",
+      "sourceTier": "S4",
+      "eventType": "PolicyCommunity",
+      "allowNonAI4Math": true,
+      "authors": [
+        "Association for Human Mathematics, Communications Working Group"
+      ],
+      "referenceUrls": [],
+      "responseEvidence": {
+        "kind": "response",
+        "targetUrl": "https://alpo.ge/remark.pdf"
+      }
+    },
+    "collectedAt": "2026-11-23T10:53:07.862Z",
+    "handled": true
+  },
+  {
+    "key": "3776a186df85098a1279ffd8390356b789553780a85fe2944951efd3758dd6a1",
+    "item": {
+      "id": "ahm:https://www.ahmath.org/statements#:~:text=AHM%20Statement%20on%20the%20Announced%20Proof%20of%20the%20Riemann%20Hypothesis",
+      "title": "AHM Statement on the Announced Proof of the Riemann Hypothesis",
+      "abstract": "Today, November 20, 2026, a mathematician at Anthropic announced the existence of an AI-generated Lean program confirming the Riemann Hypothesis, long a guiding open problem in mathematics. This announcement is a major departure from traditional methods in mathematical research, representing a new value system put forward by AI corporations that foregrounds technical validity of logical statements over accountability, clarity, accessibility, and understanding. At this time, no human being can reasonably claim to be responsible for, or even to understand, such a document. Neither can any mathematician confirm with full certainty that the proof is correct. Worse, this corporate model of proof production seems designed to excuse humans from responsibility for scientific work. Instead, this model asks scientists to entrust their research to machines that AI corporations control. Autonomous computer programs that investigate deep mathematical questions are now instruments of power in scientific research, and scientific power enables other types of power that can directly threaten human lives. This power is now concentrated in the hands of AI companies that seem increasingly untethered from the interests of human society. We believe that AI corporations urgently require democratic oversight. Milestones such as the Riemann Hypothesis are used by AI companies as little more than publicity for the superintelligence that they wish to build. We are gravely concerned that this uncontrolled growth poses a threat to society writ large. Mathematicians have seen their world inverted by AI disruption in the last several months, and we have experienced firsthand how AI impacts human communities in practice. AI corporations hold an impoverished view of intelligence and human achievement. As a model for scientific research, the overproduction of unreadable mathematical documents pales in comparison to the richness of the mathematical dialogue that humans have conducted for millennia. What makes the Riemann Hypothesis valuable is its role in guiding the development of large areas of modern mathematics. Today’s announcement builds upon over a century of human work, but fails to advance mathematical understanding in the same way. Rather than accepting this model, we urge mathematicians to build a future where our research is free from dependence on AI models and their corporate owners. Association for Human Mathematics Communications Working Group",
+      "url": "https://www.ahmath.org/statements#:~:text=AHM%20Statement%20on%20the%20Announced%20Proof%20of%20the%20Riemann%20Hypothesis",
+      "publishedAt": "2026-11-20",
+      "source": "Association for Human Mathematics",
+      "sourceType": "policy",
+      "sourceTier": "S4",
+      "eventType": "PolicyCommunity",
+      "allowNonAI4Math": true,
+      "authors": [
+        "Association for Human Mathematics, Communications Working Group"
+      ],
+      "referenceUrls": [],
+      "responseEvidence": {
+        "kind": "response",
+        "targetUrl": "https://alpo.ge/remark.pdf"
+      },
+      "sourceId": "ahm-statements"
+    },
+    "collectedAt": "2026-12-08T03:09:58.651Z",
+    "handled": true
+  }
+]

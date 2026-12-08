@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { getLang } from "@/lib/i18n/server";
 import { dict } from "@/lib/i18n/dict";
 import { fill, pagesDict } from "@/lib/i18n/dict.pages";
+import { isEventRecord } from "@/lib/event-id";
 
 /** Scatter explorer plus an exact two-dimensional count matrix. */
 export async function generateMetadata() {
@@ -18,7 +19,7 @@ export default async function GraphPage() {
   const lang = getLang();
   const p = pagesDict[lang];
   const d = dict[lang];
-  const all = await getStore().listEvents();
+  const all = (await getStore().listEvents()).filter(isEventRecord);
   const matrix = buildGraphMatrix(all);
   const scatter = buildScatterData(all, lang);
   const activePairs = matrix.rows.reduce(

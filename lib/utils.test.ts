@@ -12,6 +12,7 @@ import {
   sourceHost,
   sortEvents,
   truncateText,
+  promptAbstract,
   yearOf,
 } from "@/lib/utils";
 import type { ResearchEvent } from "@/types";
@@ -134,6 +135,25 @@ describe("truncateText", () => {
   it("cuts CJK text without spaces", () => {
     const out = truncateText("定理证明中的形式化方法", 5);
     expect(out).toBe("定理证明中…");
+  });
+});
+
+describe("promptAbstract", () => {
+  it("passes ordinary sources through untouched", () => {
+    const text = "A".repeat(1900);
+    expect(promptAbstract(text)).toBe(text);
+    expect(promptAbstract(undefined)).toBe("(none)");
+    expect(promptAbstract("  spaced  ")).toBe("spaced");
+  });
+
+  it("clips the multi-ten-thousand-character tail that caused 3000-token replies", () => {
+    const words = Array.from({ length: 4000 }, (_, i) => `word${i}`).join(" ");
+    const out = promptAbstract(words, 6000);
+    expect(out.length).toBeLessThanOrEqual(6000 + 15);
+    expect(out).toContain("[truncated]");
+    expect(out).not.toContain("word3999");
+    // Word boundary: no mid-word cut at the end.
+    expect(out.slice(0, out.indexOf("…")).trimEnd()).toMatch(/word\d+$/);
   });
 });
 

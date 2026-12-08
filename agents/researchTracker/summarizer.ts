@@ -1,5 +1,7 @@
 import type { RawResearchItem } from "@/types";
 import { getLLMProvider, type LLMProvider } from "@/lib/llm/provider";
+import { promptAbstract } from "@/lib/utils";
+import { materialText } from '@/lib/documents/reader';
 import type { Classification } from "./classifier";
 
 export interface GeneratedText {
@@ -62,9 +64,9 @@ export async function summarize(
   if (provider.id !== "mock") {
     try {
       const prompt =
-        `Title: ${item.title}\n\nAbstract: ${item.abstract ?? "(none)"}\n\n` +
+        `Title: ${item.title}\n\nSource material: ${promptAbstract(materialText(item), 18000)}\n\n` +
         `Classification: ${classification.researchArea ?? "ecosystem event"} (${classification.subArea ?? "-"}).`;
-      const out = await provider.complete(prompt, { system: SUMMARIZER_SYSTEM, maxTokens: 1400 });
+      const out = await provider.complete(prompt, { system: SUMMARIZER_SYSTEM, maxTokens: 1400, thinking: 'disabled' });
       const sections = parseSections(out);
       const text: GeneratedText = {
         summary: clean(sections.SUMMARY) || fallbackSummary,
@@ -100,27 +102,31 @@ export async function summarize(
 /** Translate an already-written event into display Chinese (used for backfills). */
 export async function translateToChinese(
   input: { title: string; summary: string; significance?: string },
-  provider: LLMProvider = getLLMProvider()
+  provider: LLMProvider = getLLMProvider(),
+  fields: string[] = ["title", "summary"]
 ): Promise<{ title?: string; summary?: string; significance?: string }> {
   if (provider.id === "mock") return {};
   const prompt =
     `TITLE: ${input.title}\n\nSUMMARY: ${input.summary}\n\n` +
-    `WHY IT MATTERS: ${input.significance ?? ""}`;
+    `WHY IT MATTERS: ${input.significance ?? ""}\n\n` +
+    `Translate only these missing fields: ${fields.join(", ")}. Omit other output sections.`;
   // Long, LaTeX-heavy summaries occasionally truncate before the last label;
   // one retry keeps the backfill moving without re-translating everything.
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const out = await provider.complete(prompt, {
       system: TRANSLATE_SYSTEM,
       maxTokens: 1600,
+      thinking: 'disabled',
     });
     const sections = parseSections(out);
     const title = clean(sections.TITLE_ZH) || undefined;
     const summary = clean(sections.SUMMARY_ZH) || undefined;
-    if (title && summary) {
+    const significance = clean(sections["WHY IT MATTERS_ZH"]) || undefined;
+    if (fields.every((field) => ({ title, summary, significance })[field as "title" | "summary" | "significance"])) {
       return {
         title,
         summary,
-        significance: clean(sections["WHY IT MATTERS_ZH"]) || undefined,
+        significance,
       };
     }
   }

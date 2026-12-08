@@ -1,0 +1,21 @@
+[
+  {
+    "key": "a90e647a59e139e256bde78d4c9554fdb9f8e765dff844a5ab77cf0bd2219a5d",
+    "item": {
+      "id": "simons-ai-math-funding:https://www.simonsfoundation.org/news/simons-foundation-launches-15m-effort-to-help-mathematicians-navigate-ai-era/",
+      "externalId": "https://www.simonsfoundation.org/news/simons-foundation-launches-15m-effort-to-help-mathematicians-navigate-ai-era/",
+      "sourceId": "simons-ai-math-funding",
+      "title": "Simons Foundation Launches $15M Effort To Help Mathematicians Navigate AI Era – Simons Foundation",
+      "abstract": "The Simons Foundation today announced a new set of initiatives that will help the mathematics community navigate the rapid rise of artificial intelligence in…",
+      "url": "https://www.simonsfoundation.org/news/simons-foundation-launches-15m-effort-to-help-mathematicians-navigate-ai-era/",
+      "source": "Simons Foundation AI-era mathematics effort",
+      "sourceType": "funding",
+      "sourceTier": "S1",
+      "eventType": "Funding",
+      "allowNonAI4Math": true,
+      "publishedAt": "2026-10-15"
+    },
+    "collectedAt": "2026-11-23T10:40:36.025Z",
+    "handled": true
+  }
+]

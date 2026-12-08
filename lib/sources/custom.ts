@@ -39,7 +39,20 @@ export type CustomSourceInput = Pick<
   SourceDefinition,
   "id" | "label" | "mode" | "url" | "sourceType" | "sourceTier"
 > &
-  Partial<Pick<SourceDefinition, "defaultEventType" | "defaultResearchArea" | "allowNonAI4Math">>;
+  Partial<
+    Pick<
+      SourceDefinition,
+      | "defaultEventType"
+      | "defaultResearchArea"
+      | "allowNonAI4Math"
+      | "includeKeywords"
+      | "requireKeywords"
+      | "excludeKeywords"
+      | "matchTitleOnly"
+      | "eventTypeRules"
+      | "timeoutMs"
+    >
+  >;
 
 export function readCustomSources(): SourceDefinition[] {
   try {
@@ -68,6 +81,18 @@ export function registerCustomSource(input: CustomSourceInput): SourceDefinition
   if (input.allowNonAI4Math !== undefined && typeof input.allowNonAI4Math !== "boolean") {
     throw new Error("allowNonAI4Math must be a boolean");
   }
+  if (input.matchTitleOnly !== undefined && typeof input.matchTitleOnly !== "boolean") {
+    throw new Error("matchTitleOnly must be a boolean");
+  }
+  for (const field of ["includeKeywords", "requireKeywords", "excludeKeywords"] as const) {
+    const value = input[field];
+    if (value !== undefined && (!Array.isArray(value) || value.some((term) => typeof term !== "string"))) {
+      throw new Error(`${field} must be an array of strings`);
+    }
+  }
+  if (input.timeoutMs !== undefined && (typeof input.timeoutMs !== "number" || input.timeoutMs <= 0)) {
+    throw new Error("timeoutMs must be a positive number");
+  }
   let url: URL;
   try {
     url = new URL(input.url);
@@ -90,7 +115,7 @@ export function registerCustomSource(input: CustomSourceInput): SourceDefinition
   return next;
 }
 
-export function createCustomSources(): ResearchSource[] {
+export function createCustomSources(fetchFn?: typeof fetch): ResearchSource[] {
   return readCustomSources().map((definition) =>
     definition.mode === "rss"
       ? createRssSource({
@@ -102,6 +127,13 @@ export function createCustomSources(): ResearchSource[] {
           defaultResearchArea: definition.defaultResearchArea,
           sourceTier: definition.sourceTier,
           allowNonAI4Math: definition.allowNonAI4Math,
+          includeKeywords: definition.includeKeywords,
+          requireKeywords: definition.requireKeywords,
+          excludeKeywords: definition.excludeKeywords,
+          matchTitleOnly: definition.matchTitleOnly,
+          eventTypeRules: definition.eventTypeRules,
+          timeoutMs: definition.timeoutMs,
+          fetchFn,
         })
       : createPageSource({
           id: definition.id,

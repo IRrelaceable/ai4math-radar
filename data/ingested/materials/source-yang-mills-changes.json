@@ -1,0 +1,22 @@
+[
+  {
+    "key": "149ccac41a924d3454479afa2ed86e056685777c0c91304bfb655511f9771d65",
+    "item": {
+      "id": "yang-mills-changes:https://mgubi.org/yang-mills-informalization/CHANGELOG.html",
+      "sourceId": "yang-mills-changes",
+      "title": "Changes – Yang–Mills informalization — 2026-11-13",
+      "abstract": "Third draft of the manuscript (278 pages). An exposition pass on the second draft, driven by a handoff from reading experiments with readers new to the construction. Part I now says on its first page what kind of object the result is and states plainly what is not proved (a unique zero-energy vector does not give a spectral gap); it defines gauge changes, curvature, jets and the stress tensor by operations a reader can perform, with a pure-gauge example, the block step as a joint probability law, what a tag records, and the Gaussian comparison by its covariance. Part II gained worked paths and tables at the passages readers found hardest: from one protected sector to uniform closure of the induction, the exterior angular estimate, the weighted Ward-transfer error and the signed contact induction; also the identity behind compression and products, figures for the four-word exchange and the Hilbert spaces of reconstruction, and the variables and windows of the block integral. The effective-density constant formerly called the \"vacuum scalar\" is now the scalar normalization \\(v_{\\text{sc}}\\); \"vacuum\" refers only to the reconstructed state. No statement changed. Every change was reviewed against the Lean by a second model family.",
+      "url": "https://mgubi.org/yang-mills-informalization/CHANGELOG.html",
+      "publishedAt": "2026-11-13",
+      "source": "Yang–Mills informalization changes",
+      "sourceType": "blog",
+      "sourceTier": "S1",
+      "eventType": "Research",
+      "allowNonAI4Math": true,
+      "researchArea": "Theorem Proving & Formal Mathematics"
+    },
+    "collectedAt": "2026-11-30T02:54:18.082Z",
+    "attempts": 2,
+    "handled": true
+  }
+]

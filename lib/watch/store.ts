@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import type { WatchState, WatchTarget } from "@/lib/watch";
+import { readState, writeState } from '@/lib/db/state';
 
 const WATCH_DIR = path.join(process.cwd(), "data", "watch");
 export const WATCH_TARGETS_FILE = path.join(WATCH_DIR, "targets.json");
@@ -30,7 +31,7 @@ export function readWatchTargets(): WatchTarget[] {
           typeof value.eventId === "string" &&
           typeof value.fetchUrl === "string" &&
           typeof value.sourceUrl === "string" &&
-          value.enabled === true
+          typeof value.enabled === "boolean"
       );
     });
   } catch {
@@ -40,7 +41,7 @@ export function readWatchTargets(): WatchTarget[] {
 
 export function readWatchState(): WatchState {
   try {
-    const parsed = JSON.parse(fs.readFileSync(WATCH_STATE_FILE, "utf8")) as unknown;
+    const parsed: unknown = readState(WATCH_STATE_FILE, {});
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       return parsed as WatchState;
     }
@@ -52,12 +53,5 @@ export function readWatchState(): WatchState {
 }
 
 export function writeWatchState(state: WatchState): void {
-  fs.mkdirSync(path.dirname(WATCH_STATE_FILE), { recursive: true });
-  const tempFile = `${WATCH_STATE_FILE}.${randomUUID()}.tmp`;
-  try {
-    fs.writeFileSync(tempFile, JSON.stringify(state, null, 2) + "\n", "utf8");
-    fs.renameSync(tempFile, WATCH_STATE_FILE);
-  } finally {
-    fs.rmSync(tempFile, { force: true });
-  }
+  writeState(WATCH_STATE_FILE, state);
 }

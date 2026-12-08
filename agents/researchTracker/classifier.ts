@@ -195,6 +195,9 @@ const LEAN_NAME = /(?<![A-Za-z])(?:Lean|lean)(?![a-z])/;
 /** Word-start anchored match: "lean" must not match "clean". */
 function hasSignal(text: string, signal: string, original?: string): boolean {
   if (signal === "lean") return LEAN_NAME.test(original ?? text);
+  // Segmentation/document proofreading is not mathematical proof research.
+  // Whole words retain "proof", "proofs" and hyphenated proof-search terms.
+  if (signal === 'proof') return /\bproofs?\b/i.test(text);
   return new RegExp(`\\b${escapeRegExp(signal)}`, "i").test(text);
 }
 
@@ -206,7 +209,9 @@ function matchedKeywords(rule: Rule, text: string, original?: string): string[] 
 export function classifyItem(item: RawResearchItem): Classification {
   // "proof of concept" in security/systems papers is not a mathematical
   // proof — strip it so it cannot satisfy the decisive "proof" signal.
-  const raw = `${item.title}\n${item.abstract ?? ""}`;
+  const raw = `${item.title}\n${item.abstract ?? ""}`
+    .replace(/\blean(?:ing)?\s+(?:left|right)\b/gi, "")
+    .replace(/\b(?:liberal|conservative)\s+lean\b/gi, "");
   const text = raw
     .toLowerCase()
     .replace(/proof[\s-]of[\s-]concept/g, " ");
@@ -229,7 +234,10 @@ export function classifyItem(item: RawResearchItem): Classification {
     return { isAI4Math: false, reasons };
   }
 
-  if (!AI_SIGNALS.some((signal) => hasSignal(text, signal, raw))) {
+  const academicDiscovery = item.sourceId === 'event-news-search' && item.sourceType === 'blog' && item.sourceTier === 'S2';
+  const aiSignals = academicDiscovery ? AI_SIGNALS.filter((signal) =>
+    !['trained', 'training', 'prompt', 'reinforcement', 'transformer', 'agent', 'agentic', 'reward model'].includes(signal)) : AI_SIGNALS;
+  if (!aiSignals.some((signal) => hasSignal(text, signal, raw))) {
     reasons.push("no AI/ML component detected (plain mathematics is out of scope)");
     return { isAI4Math: false, reasons };
   }

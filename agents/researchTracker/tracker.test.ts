@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { eventSlug, paperUrlFor } from "./tracker";
+import { describe, expect, it, vi } from "vitest";
+import { eventSlug, paperUrlFor, runPipeline } from "./tracker";
 
 describe("paperUrlFor", () => {
   it("keeps the link for paper venues", () => {
@@ -49,5 +49,22 @@ describe("eventSlug", () => {
   it("reuses the slug for the same URL", () => {
     const taken = new Map([["same-headline", "https://a.example/x"]]);
     expect(eventSlug({ title: "Same Headline", url: "https://a.example/x" }, taken)).toBe("same-headline");
+  });
+});
+
+describe("release-cited follow-ups", () => {
+  it("accepts a plain abstract when full-text evidence cited the release", async () => {
+    vi.stubEnv("LLM_PROVIDER", "mock");
+    const result = await runPipeline([{
+      id: "crossing", title: "Crossing Numbers of Complete Graphs: the independent odd crossing number",
+      abstract: "We show that two bounds on crossing numbers, both recently established by OpenAI, also hold for the independent odd crossing number.",
+      source: "arXiv", sourceType: "arxiv", sourceTier: "S0", publishedAt: "2026-11-16",
+      url: "https://arxiv.org/abs/2611.21516", sourceId: "event-response-search",
+      researchArea: "Mathematical Discovery & Symbolic Computation",
+      referenceUrls: ["https://github.com/openai/math/tree/main/preprints/The-crossing-number-of-complete-graphs-September-23-2026"],
+    }], []);
+    expect(result.rejected).toHaveLength(0);
+    expect(result.accepted).toHaveLength(1);
+    expect(result.accepted[0].researchArea).toBe("Mathematical Discovery & Symbolic Computation");
   });
 });

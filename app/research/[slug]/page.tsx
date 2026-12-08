@@ -24,7 +24,9 @@ import { pagesDict } from "@/lib/i18n/dict.pages";
 import { buildTrackedEvents, eventLinkOf, updatesOf } from "@/lib/tracking";
 import { projectById } from "@/data/seed/projects";
 import { DimensionChips } from "@/components/research/DimensionChips";
-import type { EventTrackingNote, TrackedEvent } from "@/types";
+import { displayedSource } from "@/lib/sourceLink";
+import { isExternalResponse } from "@/lib/event-id";
+import type { EventRelationEdge, EventTrackingEvidence, EventTrackingNote, TrackedEvent } from "@/types";
 
 // Module-level cache: every detail page calls listEvents() to build entity
 // threads. The store content is identical across all ~685 renders in a single
@@ -115,7 +117,9 @@ export default async function ResearchDetailPage({
   }));
   const papers = event.papers ?? [];
   /** The one action a reader most likely wants: open the paper/source. */
-  const primaryUrl = event.paperUrl ?? papers[0]?.url ?? event.sourceUrl;
+  const displayed = displayedSource(event);
+  const primaryUrl = displayed.kind === "source" ? event.paperUrl ?? papers[0]?.url ?? displayed.url : displayed.url;
+  const primaryLabel = displayed.kind === "report" ? d.detail.readReport : d.detail.readOriginal;
   const isResearch = event.eventType === undefined || event.eventType === "Research";
   // When the paper list already links to the same URL as the header action,
   // repeating it at the bottom of the card adds nothing. Without a paper list
@@ -189,8 +193,8 @@ export default async function ResearchDetailPage({
     if (!work.url?.startsWith("/research/")) continue;
     const slug = work.url.replace(/^\/research\//, "").replace(/\/$/, "");
     const target = eventBySlug.get(slug);
-    const original = target?.paperUrl ?? target?.sourceUrl;
-    if (original) sourceUrlBySlug[slug] = original;
+    const source = target && displayedSource(target);
+    if (source?.url && source.kind !== "report") sourceUrlBySlug[slug] = source.url;
   }
 
   // The lineage diagram lives inside the thread section, so it only earns its
@@ -372,7 +376,7 @@ export default async function ResearchDetailPage({
                 rel="noopener noreferrer"
                 className="btn-primary"
               >
-                {d.detail.readOriginal} ↗
+                {primaryLabel} ↗
               </a>
             )}
             {event.githubUrl && event.githubUrl !== primaryUrl && (
@@ -478,7 +482,7 @@ export default async function ResearchDetailPage({
                   </div>
                 </div>
               ))}
-              {event.sourceUrl && !sourceLinkIsPrimary && (
+              {event.sourceUrl && !sourceLinkIsPrimary && !event.sources?.some((source) => source.url === event.sourceUrl) && (
                 <div className="px-4 py-3">
                   <a
                     href={event.sourceUrl}
@@ -486,7 +490,7 @@ export default async function ResearchDetailPage({
                     rel="noopener noreferrer"
                     className="text-sm font-medium text-accent-700 hover:underline"
                   >
-                    {d.detail.readOriginal} →
+                    {event.sourceTier === "S3" ? d.detail.readReport : d.detail.readOriginal} →
                   </a>
                 </div>
               )}
@@ -498,6 +502,8 @@ export default async function ResearchDetailPage({
                     rel="noopener noreferrer"
                     className="text-sm font-medium hover:text-accent-700"
                   >
+                    {source.url === event.originalSource?.url && `${d.common.originalSource} · `}
+                    {source.url === event.sourceUrl && event.sourceTier === "S3" && `${d.common.reportSource} · `}
                     {source.title || sourceHost(source.url) || source.url}
                   </a>
                   <SourceTierPill tier={source.tier} />
@@ -901,18 +907,43 @@ function TrackingSection({
 }: {
   tracked: TrackedEvent;
   slugByEventId: Map<string, string>;
-  titleBySlug: Map<string, { title: string }>;
+  titleBySlug: Map<string, ResearchEvent>;
 }) {
   const lang = getLang();
   const p = pagesDict[lang].events;
+  const { originalSource } = t(lang).common;
   const updates = updatesOf(tracked);
   const initialCount = updates.filter((step) => step.kind === "initial").length;
   const changeCount = updates.filter((step) =>
     step.kind === "followup" || step.kind === "correction" || step.kind === "retraction"
   ).length;
   const verificationCount = updates.filter((step) => step.kind === "verification").length;
+  const firstVerification = updates.find((step) => step.kind === "verification");
   const reports = tracked.progress.filter((step) => step.kind === "report");
+  const responses = tracked.relations.filter((edge) => isExternalResponse(edge, tracked.id));
+  const related = tracked.relations.filter((edge) => !isExternalResponse(edge, tracked.id));
   const project = tracked.projectId ? projectById(tracked.projectId) : undefined;
+
+  function renderRelation(edge: EventRelationEdge, response: boolean) {
+    const otherEventId = edge.fromEventId === tracked.id ? edge.toEventId : edge.fromEventId;
+    const slug = slugByEventId.get(otherEventId);
+    const record = slug ? titleBySlug.get(slug) : undefined;
+    return (
+      <li key={`${edge.fromEventId}:${edge.toEventId}:${edge.kind}`} className={response ? "rounded border border-ink-200 px-3 py-2.5 text-sm" : "text-sm"}>
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <span className="chip text-[11px]">{p.relationKinds[edge.kind]}</span>
+          {response && record && <time dateTime={record.date} className="text-xs text-ink-500">{formatDate(record.date, lang)}</time>}
+          {slug ? <Link href={`/research/${slug}`} className="link-quiet">{record?.title ?? slug}</Link>
+            : <span className="text-ink-500">{otherEventId}</span>}
+        </div>
+        {edge.note && <TrackingNote note={edge.note} lang={lang} />}
+        {!edge.note && edge.evidence && <TrackingEvidence evidence={edge.evidence} lang={lang} />}
+        {response && !edge.note && !edge.evidence && record && record.sourceTier !== "S3" && /^https?:\/\//i.test(record.sourceUrl) && (
+          <a className="link-quiet mt-1 inline-block text-xs" href={record.sourceUrl} target="_blank" rel="noopener noreferrer">{originalSource} ↗</a>
+        )}
+      </li>
+    );
+  }
 
   return (
     <section id="tracking" className="mt-7 scroll-mt-24">
@@ -934,21 +965,22 @@ function TrackingSection({
         {changeCount > 0 && <span>
           <strong className="font-semibold text-ink-900">{changeCount}</strong> {p.changesUnit}
         </span>}
-        {verificationCount > 0 && <span>
+        {firstVerification && <a href={`#tracking-${firstVerification.eventSlug}`} className="link-quiet">
           <strong className="font-semibold text-ink-900">{verificationCount}</strong> {p.verificationUnit}
-        </span>}
+        </a>}
+        {responses.length > 0 && <a href="#tracking-responses" className="link-quiet">{p.responseCount.replace("{n}", String(responses.length))}</a>}
         <span>
           <strong className="font-semibold text-ink-900">{reports.length}</strong> {p.sourcesUnit}
         </span>
         <span>
-          <strong className="font-semibold text-ink-900">{tracked.relations.length}</strong>{" "}
+          <strong className="font-semibold text-ink-900">{related.length}</strong>{" "}
           {p.relationsUnit}
         </span>
       </div>
       {updates.length >= 2 && (
         <ol className="mt-4 border-l-2 border-ink-200 pl-5">
           {updates.map((step) => (
-            <li key={step.id} className="relative pb-4 last:pb-0">
+            <li key={step.id} id={`tracking-${step.eventSlug}`} className="relative scroll-mt-24 pb-4 last:pb-0">
               <span className="absolute -left-[1.84rem] top-2 h-2 w-2 rounded-full bg-accent-500" />
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <time dateTime={step.date} className="font-mono text-xs text-ink-500">
@@ -963,6 +995,7 @@ function TrackingSection({
                 {titleBySlug.get(step.eventSlug)?.title ?? step.title}
               </Link>
               {step.note && <TrackingNote note={step.note} lang={lang} />}
+              {!step.note && step.evidence && <TrackingEvidence evidence={step.evidence} lang={lang} />}
             </li>
           ))}
         </ol>
@@ -972,45 +1005,58 @@ function TrackingSection({
           <div className="mono-label mb-1">{p.sourcesTitle}</div>
           <p className="text-xs text-ink-500">{p.sourcesHint}</p>
           <ul className="mt-2 space-y-1">
-            {reports.map((step) => (
-              <li key={step.id}>
-                <Link className="link-quiet text-sm" href={`/research/${step.eventSlug}`}>
-                  {titleBySlug.get(step.eventSlug)?.title ?? step.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {tracked.relations.length > 0 && (
-        <div className="mt-4">
-          <div className="mono-label mb-1">{p.relationsTitle}</div>
-          <ul className="mt-2 space-y-2">
-            {tracked.relations.map((edge) => {
-              // An edge is stored on the Event that points outward. On the
-              // target page it appears as an incoming edge, so resolve the
-              // "other" Event from the direction instead of always toEventId.
-              const incoming = edge.fromEventId !== tracked.id;
-              const otherEventId = incoming ? edge.fromEventId : edge.toEventId;
-              const slug = slugByEventId.get(otherEventId);
+            {reports.map((step) => {
+              const report = titleBySlug.get(step.eventSlug);
               return (
-                <li key={`${edge.fromEventId}:${edge.toEventId}:${edge.kind}`} className="text-sm">
-                  <span className="chip text-[11px]">{p.relationKinds[edge.kind]}</span>{" "}
-                  {slug ? (
-                    <Link href={`/research/${slug}`} className="link-quiet">
-                      {titleBySlug.get(slug)?.title ?? slug}
-                    </Link>
-                  ) : (
-                    <span className="text-ink-500">{otherEventId}</span>
+                <li key={step.id} className="flex flex-wrap items-baseline gap-x-3">
+                  <Link className="link-quiet text-sm" href={`/research/${step.eventSlug}`}>
+                    {report?.title ?? step.title}
+                  </Link>
+                  {report?.originalSource && (
+                    <a className="link-quiet text-xs" href={report.originalSource.url} target="_blank" rel="noopener noreferrer">
+                      {originalSource} ↗
+                    </a>
                   )}
-                  {edge.note && <TrackingNote note={edge.note} lang={lang} />}
                 </li>
               );
             })}
           </ul>
         </div>
       )}
+      {responses.length > 0 && (
+        <section id="tracking-responses" className="mt-5 scroll-mt-24" aria-label={p.responsesTitle}>
+          <h3 className="text-sm font-semibold text-ink-900">{p.responsesTitle}</h3>
+          <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+            {responses.map((edge) => renderRelation(edge, true))}
+          </ul>
+        </section>
+      )}
+      {related.length > 0 && (
+        <div className="mt-4">
+          <div className="mono-label mb-1">{p.relationsTitle}</div>
+          <ul className="mt-2 space-y-2">
+            {related.map((edge) => renderRelation(edge, false))}
+          </ul>
+        </div>
+      )}
     </section>
+  );
+}
+
+function TrackingEvidence({ evidence, lang }: { evidence: EventTrackingEvidence; lang: "zh" | "en" }) {
+  const safeLink = (url: string | undefined) => url && /^https?:\/\//i.test(url) ? url : undefined;
+  return (
+    <div className="mt-1.5 max-w-prose text-sm text-ink-600">
+      {evidence.quote && <q className="block break-words leading-relaxed">{evidence.quote}</q>}
+      <div className="mt-1 flex flex-wrap gap-4">
+        {safeLink(evidence.sourceUrl) && <a className="link-quiet text-xs" href={evidence.sourceUrl}>
+          {lang === "zh" ? "证据出处" : "Evidence source"}
+        </a>}
+        {safeLink(evidence.citedUrl) && <a className="link-quiet text-xs" href={evidence.citedUrl}>
+          {lang === "zh" ? "引用的具体成果" : "Cited artifact"}
+        </a>}
+      </div>
+    </div>
   );
 }
 

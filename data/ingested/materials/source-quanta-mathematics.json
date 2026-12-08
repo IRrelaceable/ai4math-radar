@@ -1,0 +1,27 @@
+[
+  {
+    "key": "97b40246d9b90e068d8aa051c62060bda614f183d4f7ca9865fe926f61fb653e",
+    "item": {
+      "id": "https://www.quantamagazine.org/?p=167980",
+      "externalId": "https://www.quantamagazine.org/?p=167980",
+      "sourceId": "quanta-mathematics",
+      "title": "AI Proved the Quasi-Riemann Hypothesis. What Happens Now?",
+      "abstract": "Among the 377 results that OpenAI announced on October 6, 2026, one stood out. It claimed to settle the “quasi-Riemann hypothesis” — a weaker version of the Riemann hypothesis, which is arguably the biggest open question in math. The new proof is, as Jared Duker Lichtman of Stanford University put it, “the most significant AI-for-math achievement so far, by quite a margin. Source",
+      "referenceUrls": [
+        "https://www.quantamagazine.org/ai-proved-the-quasi-riemann-hypothesis-what-happens-now-20261019/"
+      ],
+      "url": "https://www.quantamagazine.org/ai-proved-the-quasi-riemann-hypothesis-what-happens-now-20261019/",
+      "source": "Quanta Magazine — Mathematics",
+      "sourceType": "blog",
+      "sourceTier": "S3",
+      "eventType": "People",
+      "allowNonAI4Math": true,
+      "publishedAt": "2026-10-19",
+      "authors": [
+        "Konstantin Kakaes"
+      ]
+    },
+    "collectedAt": "2026-11-23T10:52:17.767Z",
+    "handled": true
+  }
+]

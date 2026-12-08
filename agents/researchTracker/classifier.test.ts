@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { classifyItem } from "./classifier";
+
+it('does not treat human training or prompt journal decisions as evidence of AI research', () => {
+  for (const abstract of ['Students are trained to draw geometry diagrams.', 'A geometry journal offers prompt evaluation of papers.']) {
+    expect(classifyItem({id:'academic-old',title:'A mathematics article',abstract,source:'timothy-gowers-blog',
+      sourceId:'event-news-search',sourceType:'blog',sourceTier:'S2'}).isAI4Math).toBe(false);
+  }
+});
 import type { RawResearchItem } from "@/types";
 
 const item = (title: string, abstract = "A language model proposes tactics."): RawResearchItem => ({
@@ -11,6 +18,15 @@ const item = (title: string, abstract = "A language model proposes tactics."): R
 });
 
 describe("classifyItem", () => {
+  it('rejects connectome or document proofreading without a mathematical task', () => {
+    for (const title of [
+      'Rethinking Connectome Proofreading: An Evidence-Gathering Vision-Language Agent Surpasses Trained Detectors',
+      'Language models for document proofreading',
+    ]) {
+      expect(classifyItem(item(title, 'A neural agent detects segmentation or spelling errors with machine learning.')).isAI4Math).toBe(false);
+    }
+    expect(classifyItem(item('AI proofreading of mathematical proofs', 'A language model checks formal proofs in Lean.')).isAI4Math).toBe(true);
+  });
   it("accepts the Lean proof assistant", () => {
     for (const title of [
       "LeanDojo: Retrieval-Augmented Proving",

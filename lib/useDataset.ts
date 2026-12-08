@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import type { StaticDataset } from "@/types";
-import { SITE_LANG, assetUrl } from "@/lib/site";
+import { SITE_LANG } from "@/lib/site";
+import { querySQLite } from './sqliteClient';
 
 /**
- * One fetch per browser session for the build-time dataset. The promise is
+ * One SQLite worker connection per browser session. The projection promise is
  * shared so /latest, /timeline and /search do not each download it again.
  */
 let cached: StaticDataset | null = null;
@@ -13,10 +14,8 @@ let pending: Promise<StaticDataset> | null = null;
 
 function load(): Promise<StaticDataset> {
   if (cached) return Promise.resolve(cached);
-  pending ??= fetch(assetUrl(`/data/${SITE_LANG}.json`))
-    .then(async (response) => {
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = (await response.json()) as StaticDataset;
+  pending ??= querySQLite<StaticDataset>({kind: 'dataset', lang: SITE_LANG})
+    .then((data) => {
       cached = data;
       return data;
     })

@@ -18,6 +18,9 @@ build
 prisma/dev.db
 prisma/*.db
 
+# Operational SQLite checkpoints are persisted by the Actions release workflow.
+data/runtime/
+
 # debug / logs
 npm-debug.log*
 *.log
@@ -35,6 +38,7 @@ next-env.d.ts.bak
 
 # generated client dataset (npm run data / prebuild)
 public/data/
+public/sqlite/
 
 # derived inputs for the i18n translation pipeline (regenerable via extract.mjs)
 .i18n-src/
@@ -51,5 +55,5 @@ public/data/
 # local agent working notes
 .workbuddy/
 
-# NOTE: data/ingested/*.json IS committed — the scheduled GitHub Actions job
-# stores what it ingested and must resume from it on the next run.
+# Legacy data/ingested JSON files remain as migration and offline-test inputs.
+# Live collection writes SQLite; operational progress is saved in Release checkpoints.

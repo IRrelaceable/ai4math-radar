@@ -3,6 +3,8 @@ import type { ListEvent } from "@/types";
 import { formatDate } from "@/lib/utils";
 import { SITE_LANG } from "@/lib/site";
 import { dict } from "@/lib/i18n/dict";
+import { pagesDict } from "@/lib/i18n/dict.pages";
+import { latestActivityDate } from "@/lib/feedEvents";
 import { MATH_TOPICS, facetLabel } from "@/lib/dimensions";
 
 /**
@@ -16,21 +18,21 @@ export function EventRow({ event }: { event: ListEvent }) {
   const lang = SITE_LANG;
   const t = dict[lang];
   const { math } = event.facets;
-  const context = [event.eventType ? t.trust.type[event.eventType] : "", event.summary]
+  const context = [event.eventType ? t.trust.type[event.eventType] : "", event.latestUpdate?.title ?? event.summary]
     .filter(Boolean)
     .join(" · ");
 
   return (
     <Link
-      href={`/research/${event.slug}`}
+      href={`/research/${event.slug}${event.latestUpdate ? `#tracking-${event.latestUpdate.slug}` : ""}`}
       className="feed-row group"
       data-type={event.eventType ?? ""}
     >
       <time
-        dateTime={event.date}
+        dateTime={latestActivityDate(event)}
         className="w-[5.5rem] shrink-0 pt-0.5 font-mono text-[10px] leading-5 text-ink-400"
       >
-        {formatDate(event.date, lang)}
+        {formatDate(latestActivityDate(event), lang)}
       </time>
 
       <span
@@ -53,7 +55,9 @@ export function EventRow({ event }: { event: ListEvent }) {
               {facetLabel(MATH_TOPICS, id, lang)}
             </span>
           ))}
-          {event.trackingSummary.count > 1 && (
+          {event.latestUpdate ? (
+            <span className="shrink-0 whitespace-nowrap text-accent-700">{pagesDict[lang].events.latestUpdate}</span>
+          ) : event.trackingSummary.count > 1 && (
             <span className="shrink-0 whitespace-nowrap text-ink-400">
               {t.common.lineRecords.replace("{n}", String(event.trackingSummary.count))}
             </span>

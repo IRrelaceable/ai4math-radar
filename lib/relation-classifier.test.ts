@@ -9,6 +9,7 @@ import { classifyRelation, decisionToLink, type RelationKind } from "@/lib/relat
 import { SeedStore } from "@/lib/db/seedStore";
 import type { LLMProvider } from "@/lib/llm/provider";
 import type { EventCandidate } from "@/lib/event-id";
+import { eventIdOf } from "@/lib/event-id";
 import type { ResearchEvent } from "@/types";
 
 let cache: ResearchEvent[] | null = null;
@@ -28,6 +29,7 @@ const WATCH = "watch-openai-math-history-96c4bb80a9f96ff7";
 const MECHALIGN = "mechalign-evaluating-semantic-alignment-at-the-project-level-in-mathematical-formalization";
 const NAVIER = "navier-stokes-lost-in-translation-lean-mismatch";
 const XENA = "and-the-proof-is-checked-in-lean";
+const TURING = "turing-agent-agentic-formal-verification-for-mathematical-research";
 const SHARING = "sharing-ai-progress-in-mathematics";
 const WORKING = "working-with-academic-communities-to-build-scientific-understanding";
 
@@ -35,7 +37,51 @@ function candidate(event: ResearchEvent, signals: string[] = [], score = 0.8): E
   return { event, score, entityOverlap: 0, peopleOverlap: 0, keywordOverlap: 0, signals };
 }
 
+it('publishes a new work citing several results without selecting a single parent event', async () => {
+  const root = bySlug(await all(), CANON);
+  const a = { ...root, id: 'first-context', slug: 'first-context', sourceType: 'arxiv' as const,
+    sourceUrl: 'https://arxiv.org/abs/2610.98001', paperUrl: 'https://arxiv.org/abs/2610.98001', githubUrl: undefined,
+    title: 'First reference work', lab: undefined, authors: ['Original team'], entities: {}, relatedWorks: [], tracking: undefined };
+  const b = { ...a, id: 'second-context', slug: 'second-context', title: 'Second reference work',
+    sourceUrl: 'https://arxiv.org/abs/2610.98002', paperUrl: 'https://arxiv.org/abs/2610.98002' };
+  const incoming = { ...a, id: 'own-work', slug: 'own-work', sourceUrl: 'https://arxiv.org/abs/2611.98003',
+    title: 'A new mathematical discovery system', summary: 'We introduce a new language-model system.', authors: ['Independent team'],
+    relatedWorks: [a,b].map(x=>({title:x.title,url:x.sourceUrl,relation:'related' as const})) };
+  const candidates = [candidate(a,['arXiv:2610.98001']),candidate(b,['arXiv:2610.98002'])];
+  const decision = await classifyRelation(incoming,candidates,{rulesOnly:true});
+  expect(decision).toMatchObject({kind:'independent',relation:'independent'});
+  expect(decision.ambiguous).not.toBe(true);
+  const audit = { ...incoming, sourceTier: 'S0' as const, significance: '', reading: {status:'read' as const,format:'html' as const,url:incoming.sourceUrl,
+    capturedAt:'2026-11-30T00:00:00Z',totalCharacters:300,capturedCharacters:300,scope:'selected-sections' as const,
+    truncated:false,sections:[],selectedText:'',citations:[a,b].map(x=>({url:x.sourceUrl,
+      context:'We independently audit the original study and found a mismatch in Lemma 4.'}))} };
+  const disputed = await classifyRelation(audit,candidates,{rulesOnly:true});
+  expect(disputed.ambiguous).toBe(true);
+});
+
 describe("relation classifier — 722 acceptance cases", () => {
+  it('keeps a distinct discovery announcement separate from the prior release whose process it cites', async () => {
+    const rows = await all();
+    const record = bySlug(rows, WORKING);
+    const decision = await classifyRelation({ ...record, slug: 'fresh-three-discoveries', tracking: undefined,
+      summary: 'We are announcing three new discoveries in mathematics, computer science, and physics. We follow the release strategy of OpenAI’s October 6, 2026 release.',
+    }, [candidate(bySlug(rows, CANON), ['repo:openai/math', 'collection:github.com/openai/math'])], { rulesOnly: true });
+    expect(decision.relation).toBe('related-event');
+    expect(decision.updateKind).toBe('initial');
+  });
+
+  it('uses the publisher’s explicit repository announcement instead of a background article citation', async () => {
+    const rows = await all();
+    const record = bySlug(rows, SHARING);
+    const root = bySlug(rows, CANON);
+    const navier = bySlug(rows, 'openai-navier-stokes-finite-time-blow-up');
+    const decision = await classifyRelation({ ...record, slug: 'fresh-announcement', tracking: undefined,
+      summary: 'We’re releasing a broad range of new mathematical results produced by an internal frontier model.',
+      relatedWorks: [ { title: 'View on GitHub', url: root.sourceUrl, relation: 'related' },
+        { title: 'Earlier result', url: navier.sourceUrl, relation: 'related' } ],
+    }, [candidate(root, ['repo:openai/math']), candidate(navier, [`url:${navier.sourceUrl}`])], { rulesOnly: true });
+    expect(decision).toMatchObject({ kind: 'report', targetEventId: eventIdOf(root) });
+  });
   it.each([
     [RELEASE, "followup", "correction"],
     [WATCH, "followup", "correction"],
@@ -52,6 +98,30 @@ describe("relation classifier — 722 acceptance cases", () => {
     expect(d.decidedBy).toBe("rule");
   });
 
+  it("keeps an S3 report that quotes a verification remark as coverage, not an audit", async () => {
+    const rows = await all();
+    const record = bySlug(rows, "openai-withdraws-three-preprints-a-day-after-releasing-722-manuscripts-on-unsolved-math-problems");
+    const root = bySlug(rows, CANON);
+    const decision = await classifyRelation({ ...record, slug: "test-s3-report", tracking: undefined,
+      summary: 'Retraction Watch reports three withdrawals from OpenAI’s 722 manuscripts. “OpenAI should have announced the manuscripts that were lean verified first,” Townsend told us.',
+      relatedWorks: [{ title: "Repository", url: "https://github.com/openai/math", relation: "related" }],
+    }, [candidate(root, ["repo:openai/math", "collection:github.com/openai/math"])], { rulesOnly: true });
+    expect(decision).toMatchObject({ kind: "report", relation: "same-event", targetEventId: eventIdOf(root) });
+  });
+
+  it("does not turn a correction to a different repository into a release update", async () => {
+    const rows = await all();
+    const correction = bySlug(rows, WATCH);
+    const otherRepo = {
+      ...correction,
+      slug: "other-repository-correction",
+      sourceUrl: "https://github.com/another-lab/math/blob/main/history.md",
+      tracking: undefined,
+    };
+    const decision = await classifyRelation(otherRepo, [candidate(bySlug(rows, CANON), ["repo:openai/math"])]);
+    expect(decision.relation).toBe("independent");
+  });
+
   it.each([MECHALIGN, NAVIER])("independent audit (%s) is a verification Update", async (slug) => {
     const rows = await all();
     const e = bySlug(rows, slug);
@@ -61,6 +131,20 @@ describe("relation classifier — 722 acceptance cases", () => {
       [candidate(bySlug(rows, CANON), sig)]
     );
     expect(d.kind).toBe<RelationKind>("verification");
+    expect(d.relation).toBe("same-event");
+    expect(d.decidedBy).toBe("rule");
+  });
+
+  it("formal verification of tasks from the named October collection is a verification Update", async () => {
+    const rows = await all();
+    const e = bySlug(rows, TURING);
+    const d = await classifyRelation(
+      { ...e, slug: `__t_${TURING}`, tracking: undefined },
+      [candidate(bySlug(rows, CANON), ["collection:github.com/openai/math"])],
+      { rulesOnly: true }
+    );
+    expect(d.kind).toBe<RelationKind>("verification");
+    expect(d.updateKind).toBe("verification");
     expect(d.relation).toBe("same-event");
     expect(d.decidedBy).toBe("rule");
   });
@@ -93,7 +177,8 @@ describe("relation classifier — 722 acceptance cases", () => {
     const rows = await all();
     const e = bySlug(rows, WORKING);
     const d = await classifyRelation(
-      { ...e, slug: `__t_${WORKING}`, tracking: undefined },
+      { ...e, slug: `__t_${WORKING}`, tracking: undefined,
+        summary: 'Two new mathematical manuscripts were added to the public repository. The collection now includes additional formal proofs.' },
       [candidate(bySlug(rows, CANON), ["host:openai.com"])]
     );
     expect(d.kind).toBe<RelationKind>("followup");
@@ -165,6 +250,57 @@ describe("relation classifier — P1 false-merge regressions", () => {
     const d = await classifyRelation({ ...e, slug: "__t_none", tracking: undefined }, []);
     expect(d.kind).toBe<RelationKind>("independent");
     expect(d.decidedBy).toBe("default");
+  });
+});
+
+describe("relation classifier — named-release reference (rule 7)", () => {
+  it("a prose reference with no related cue still earns a related edge", async () => {
+    const rows = await all();
+    // trust-but-verify names the release only as background ("more than 700
+    // manuscripts") — no commentary cue fires, but the audited collection
+    // alias proves the record talks ABOUT this Event.
+    const e = bySlug(rows, "trust-but-verify-audit-and-attribute-a-human-in-the-loop-framework-for-checking-ai-produced-research-results");
+    const d = await classifyRelation(
+      { ...e, slug: "__t_named_release", tracking: undefined },
+      [candidate(bySlug(rows, CANON), ["collection:github.com/openai/math"])]
+    );
+    expect(d.kind).toBe<RelationKind>("related");
+    expect(d.relation).toBe("related-event");
+    expect(d.decidedBy).toBe("rule");
+    expect(d.targetEventId).toBe(eventIdOf(bySlug(rows, CANON)));
+  });
+
+  it("keeps a record WITHOUT the collection alias independent", async () => {
+    const rows = await all();
+    const neutral: ResearchEvent = {
+      ...bySlug(rows, MECHALIGN),
+      id: "evt_no_alias",
+      slug: "no-alias-standalone",
+      title: "A study of proof-search heuristics",
+      summary: "We study heuristic search over Lean tactics and report aggregate scores.",
+      paperUrl: "https://arxiv.org/abs/2611.00031",
+      sourceUrl: "https://arxiv.org/abs/2611.00031",
+      significance: "",
+      tracking: undefined,
+    };
+    // Weak host overlap alone must not promote a standalone record.
+    const d = await classifyRelation(neutral, [candidate(bySlug(rows, CANON), ["host:openai.com"])]);
+    expect(d.kind).toBe<RelationKind>("independent");
+    expect(d.relation).toBe("independent");
+  });
+
+  it("still lets an earlier same-event rule win over the named-release fallback", async () => {
+    const rows = await all();
+    // The correction carries the collection alias too, but rule 1 (publisher
+    // correction) runs first and must produce the correction Update.
+    const e = bySlug(rows, RELEASE);
+    const d = await classifyRelation(
+      { ...e, slug: "__t_order", tracking: undefined },
+      [candidate(bySlug(rows, CANON), ["repo:openai/math", "collection:github.com/openai/math"])]
+    );
+    expect(d.kind).toBe<RelationKind>("followup");
+    expect(d.updateKind).toBe("correction");
+    expect(d.relation).toBe("same-event");
   });
 });
 
@@ -316,7 +452,6 @@ describe("relation classifier — evidence-sentence gate (same-day / denied audi
       [MECHALIGN, ["alias:openai math"], "manuscript"],
       [NAVIER, ["arXiv:2610.08144"], "natural-language proof"],
       [SHARING, ["host:openai.com"], "results on open problems in mathematics"],
-      [WORKING, ["host:openai.com"], "public repository"],
     ];
     for (const [slug, signals, fragment] of cases) {
       const e = bySlug(rows, slug);
@@ -402,4 +537,20 @@ describe("relation classifier — strict LLM label parsing", () => {
     expect(d.kind).toBe<RelationKind>("related");
     expect(d.decidedBy).toBe("llm");
   });
+});
+
+it("distinguishes a Lean limitation from an author's refusal to review a release", async () => {
+  const rows = await all();
+  const original = bySlug(rows, CANON);
+  const incoming = {
+    ...bySlug(rows, MECHALIGN), slug: "mechalign-raw-abstract", tracking: undefined,
+    summary: "Lean verifies a stated proposition, but does not check whether it expresses the manuscript. " +
+      "We conduct an independent semantic alignment review of 201 main results from 173 OpenAI Math projects.",
+    significance: "",
+  };
+  const candidates = [candidate(original, ["repo:openai/math"])];
+  expect((await classifyRelation(incoming, candidates, { rulesOnly: true })).kind).toBe("verification");
+  expect((await classifyRelation({
+    ...incoming, summary: incoming.summary + " We did not audit the corpus."
+  }, candidates, { rulesOnly: true })).kind).not.toBe("verification");
 });

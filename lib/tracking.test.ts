@@ -29,6 +29,26 @@ function event(overrides: Partial<ResearchEvent> & Pick<ResearchEvent, "id" | "s
 }
 
 describe("tracked events", () => {
+  it('retains several cited works as context without merging the new research into either event', async () => {
+    const a=event({id:'2601.99001',slug:'context-a',date:'2026-01-01'});
+    const b=event({id:'2601.99002',slug:'context-b',date:'2026-01-01'});
+    const incoming=event({id:'2611.99003',slug:'new-discovery',date:'2026-11-01',title:'A new discovery system',summary:'We introduce a new language model method.'});
+    const [linked]=await linkIncomingEvents([incoming],[a,b],{materials:new Map([[incoming.slug,{
+      id:'new',title:incoming.title,source:'arXiv',url:incoming.sourceUrl,abstract:incoming.summary,referenceUrls:[a.sourceUrl,b.sourceUrl],
+    }]])});
+    expect(linked.tracking).toMatchObject({kind:'initial',relation:'independent'});
+    expect(linked.relatedWorks.map(x=>x.url).sort()).toEqual([a.sourceUrl,b.sourceUrl].sort());
+    expect(buildTrackedEvents([a,b,linked])).toHaveLength(3);
+  });
+  it('keeps a duplicate canonical announcement out of the progress count', async () => {
+    const original=event({id:'canonical-news',slug:'canonical-news',date:'2026-10-06',sourceType:'news',
+      sourceUrl:'https://institution.example/result',sourceTier:'S1'});
+    const duplicate=event({id:'second-slug',slug:'second-slug',date:'2026-09-08',sourceType:'news',
+      sourceUrl:'https://institution.example/result/',sourceTier:'S1'});
+    const [linked]=await linkIncomingEvents([duplicate],[original]);
+    expect(linked.tracking).toMatchObject({kind:'report',relation:'same-event',eventId:defaultEventId(original)});
+    expect(updatesOf(buildTrackedEvents([original,linked])[0])).toHaveLength(1);
+  });
   it("keeps an unlinked historical source as a deterministic singleton event", () => {
     const source = event({ id: "evt_one", slug: "one", date: "2026-01-01" });
     const [tracked] = buildTrackedEvents([source]);
@@ -69,6 +89,18 @@ describe("tracked events", () => {
     expect(tracked.progress).toHaveLength(2);
   });
 
+  it("appends an official archived-paper withdrawal as a dated step", async () => {
+    const url = "https://arxiv.org/abs/2610.00001";
+    const first = event({ id: "evt_one", slug: "one", date: "2026-10-01", sourceType: "conference",
+      paperUrl: "https://doi.org/10.48550/arXiv.2610.00001", sourceUrl: "https://doi.org/10.48550/arXiv.2610.00001" });
+    const withdrawn = event({ id: "evt_v2", slug: "withdrawal", date: "2026-11-01", paperUrl: url, sourceUrl: `${url}v2` });
+    const [linked] = await linkIncomingEvents([withdrawn], [first], { materials: new Map([[withdrawn.slug, {
+      id: withdrawn.id, source: "arXiv", title: withdrawn.title, abstract: "arXiv comment: This paper has been withdrawn by the authors.",
+    }]]) });
+    expect(linked.tracking).toMatchObject({ eventId: defaultEventId(first), kind: "retraction", relation: "same-event" });
+    expect(updatesOf(buildTrackedEvents([first, linked])[0]).map((step) => step.kind)).toEqual(["retraction", "initial"]);
+  });
+
   it("appends a numbered series episode even when the host is not extracted", async () => {
     const part1 = event({
       id: "evt_p1",
@@ -94,10 +126,11 @@ describe("tracked events", () => {
       title: "Podcasts about the Topic: Part III with Someone New",
       entities: { people: ["Guest Z"] },
     });
-    const linked = await linkIncomingEvents([part2, part3], [part1]);
+    const linked = await linkIncomingEvents([part3, part2, part1], []);
+    expect(linked.map((item) => item.slug)).toEqual([part3.slug, part2.slug, part1.slug]);
     expect(linked[0].tracking).toMatchObject({ kind: "followup", relation: "same-event" });
     expect(linked[1].tracking).toMatchObject({ kind: "followup", relation: "same-event" });
-    const [tracked] = buildTrackedEvents([part1, ...linked]);
+    const [tracked] = buildTrackedEvents(linked);
     expect(updatesOf(tracked)).toHaveLength(3);
   });
 
@@ -110,6 +143,9 @@ describe("tracked events", () => {
     });
     const [linked] = await linkIncomingEvents([assigned], []);
     expect(linked.tracking).toEqual(assigned.tracking);
+    const [refreshed] = await linkIncomingEvents([{ ...assigned, summary: "Updated source", tracking: undefined }], [assigned]);
+    expect(refreshed.summary).toBe("Updated source");
+    expect(refreshed.tracking).toEqual(assigned.tracking);
   });
 
   it("publishes only events with updates, a project or a relation", () => {

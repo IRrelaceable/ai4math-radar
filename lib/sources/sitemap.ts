@@ -1,7 +1,8 @@
 import type { EventType, Lab, RawResearchItem, ResearchArea, SourceType, SourceTier } from "@/types";
 import type { ResearchSource } from "./index";
 import { sourceFetch } from "./http";
-import { mentionsKeyword } from "./rss";
+import { articleReferenceUrls, mentionsKeyword } from "./rss";
+import { articleEvidence } from './evidence';
 
 export interface SitemapSourceOptions {
   id: string;
@@ -87,8 +88,8 @@ function excerpt(html: string, description?: string): string | undefined {
     description && !text.toLowerCase().startsWith(description.slice(0, 40).toLowerCase())
       ? `${description} ${text}`
       : text;
-  if (combined.length <= 800) return combined;
-  const cut = combined.slice(0, 800);
+  if (combined.length <= 12000) return combined;
+  const cut = combined.slice(0, 12000);
   const end = cut.lastIndexOf(". ");
   return (end > 200 ? cut.slice(0, end + 1) : cut).trim();
 }
@@ -103,7 +104,9 @@ function published(html: string, lastmod?: string): string | undefined {
   const candidates = [
     meta(html, ["article:published_time", "datepublished"]),
     region ? /<time\b[^>]*datetime=["']([^"']+)["']/i.exec(region)?.[1] : undefined,
+    region ? /\b(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}\b/.exec(stripTags(region).slice(0, 600))?.[0] : undefined,
     /<time\b[^>]*datetime=["']([^"']+)["']/i.exec(html)?.[1],
+    /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?"datePublished"\s*:\s*"([^"]+)"/i.exec(html)?.[1],
     lastmod,
   ];
   for (const value of candidates) {
@@ -206,7 +209,11 @@ export function createSitemapSource(options: SitemapSourceOptions): ResearchSour
         // A sitemap without lastmod cannot be date-filtered; it is bounded by
         // maxPages instead, and the fingerprint store dedupes the repeats.
         .filter((entry) => !(since && entry.lastmod && entry.lastmod.slice(0, 10) < since))
-        .sort((a, b) => (b.lastmod ?? "").localeCompare(a.lastmod ?? ""))
+        .sort((a, b) => {
+          const named = (entry: SitemapEntry) => Number(Boolean(includeKeywords?.some((keyword) =>
+            new URL(entry.loc).pathname.toLowerCase().includes(keyword.toLowerCase().replace(/\s+/g, '-')))));
+          return named(b) - named(a) || (b.lastmod ?? "").localeCompare(a.lastmod ?? "");
+        })
         .slice(0, Math.min(maxPages, limit));
 
       const items: RawResearchItem[] = [];
@@ -246,6 +253,7 @@ export function createSitemapSource(options: SitemapSourceOptions): ResearchSour
           sourceId: id,
           title,
           abstract,
+          referenceUrls: articleEvidence(html, entry.loc).references,
           url: entry.loc,
           source: label,
           sourceType,

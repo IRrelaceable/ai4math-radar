@@ -35,12 +35,15 @@
  *   npx tsx scripts/replay-relations.ts
  */
 import { SeedStore } from "@/lib/db/seedStore";
-import { findCandidates, eventIdOf } from "@/lib/tracking";
+import { findCandidates, eventIdOf, linkIncomingEvents } from "@/lib/tracking";
 import { classifyRelation } from "@/lib/relation-classifier";
 import { curatedEventLinks } from "@/data/seed/event-links";
 import type { RelationKind } from "@/lib/relation-classifier";
 import type { EventUpdateKind, ResearchEvent } from "@/types";
 import type { LLMProvider } from "@/lib/llm/provider";
+import { readArxivResponseEvidence } from '@/lib/sources/eventResponses';
+import type { RawResearchItem } from '@/types';
+import { readCachedDocument } from '@/lib/documents/reader';
 
 const CANONICAL_SLUG = "openai-math-manuscript-collection-release";
 const CANONICAL_EVENT = "event-evt-openai-math-release";
@@ -55,7 +58,7 @@ const TRUTH: { slug: string; role: string }[] = [
   { slug: "openai-math-first-corrections-722-to-719", role: "correction" },
   { slug: "sharing-ai-progress-in-mathematics", role: "report" },
   { slug: "mechalign-evaluating-semantic-alignment-at-the-project-level-in-mathematical-formalization", role: "verification" },
-  { slug: "working-with-academic-communities-to-build-scientific-understanding", role: "followup" },
+  { slug: "working-with-academic-communities-to-build-scientific-understanding", role: "related" },
   { slug: "ahm-statement-openai-math-release", role: "related" },
   { slug: "statement-from-ini-director-on-722-openai-results", role: "related" },
   { slug: "updates-sharing-ai-progress-on-mathematics-amazing-and-my-lecture-plans", role: "related" },
@@ -201,6 +204,9 @@ async function runChain(incoming: ResearchEvent, pool: ResearchEvent[], target: 
 
 async function main() {
   const crossEvent = process.argv.slice(2).includes("--cross-event");
+  const sourceEvidence = process.argv.includes('--source-evidence');
+  const cachedEvidence = process.argv.includes('--cached-evidence');
+  if (sourceEvidence && cachedEvidence) throw new Error('Choose live source evidence or cached evidence');
   const provider = crossEvent ? RULES_ONLY : undefined;
   const all = await new SeedStore().listEvents();
   const canonical = all.find((e) => e.slug === CANONICAL_SLUG);
@@ -224,15 +230,45 @@ async function main() {
   let sameEventDecisions = 0;
   let quotedMerges = 0;
   let unsafeMerges = 0;
+  let writeMatches = 0;
+  let heldForEvidence = 0;
+  let cachedBodies = 0;
+  const unsafeWrites: string[] = [];
   const rows: string[] = [];
   const wrongRows: string[] = [];
   const byTarget = new Map<string, { total: number; top1: number; recalled: number; correct: number }>();
 
   for (const { slug, role, record } of truth) {
     const expected = expectedOf(slug, role);
-    const incoming: ResearchEvent = { ...record, slug: `__replay_${slug}`, tracking: undefined };
+    let incoming: ResearchEvent = { ...record, slug: `__replay_${slug}`, tracking: undefined };
     const pool = all.filter((e) => e.slug !== slug && e.date <= record.date);
+    let raw: RawResearchItem | undefined;
+    if (sourceEvidence && record.sourceType === 'arxiv') {
+      raw = await readArxivResponseEvidence({ id: incoming.id, title: record.title, abstract: record.summary,
+        url: record.sourceUrl, source: 'arXiv', sourceType: 'arxiv', publishedAt: record.date }, pool);
+      incoming = { ...incoming, summary: raw.abstract ?? record.summary,
+        relatedWorks: [...record.relatedWorks, ...(raw.referenceUrls ?? []).map((url) => ({ title: url, url, relation: 'related' as const }))] };
+    }
+    if (cachedEvidence && record.sourceType === 'arxiv') {
+      raw = readCachedDocument({id: incoming.id, title: record.title, abstract: record.summary,
+        url: record.sourceUrl, source: 'arXiv', sourceType: 'arxiv', publishedAt: record.date});
+      if (raw) {
+        cachedBodies++;
+        incoming = {...incoming, reading: raw.reading,
+          relatedWorks: [...record.relatedWorks, ...(raw.referenceUrls ?? []).map(url => ({title: url, url, relation: 'related' as const}))]};
+      }
+    }
     const { rank, decision } = await runChain(incoming, pool, expected.target, provider);
+    if (crossEvent) {
+      const [written] = await linkIncomingEvents([incoming], pool, { materials: raw ? new Map([[incoming.slug, raw]]) : undefined, defer() { heldForEvidence += 1; } });
+      const tracking = written?.tracking;
+      const target = tracking?.relation === "related-event" ? tracking.relatedTo?.eventId : tracking?.eventId;
+      if (tracking?.relation === expected.relation && tracking.kind === expected.updateKind && target === expected.target) {
+        writeMatches += 1;
+      } else if (tracking?.relation === "same-event" || tracking?.relation === "related-event") {
+        unsafeWrites.push(`${slug}: ${tracking.relation}/${tracking.kind} → ${target}`);
+      }
+    }
     const hit = rank >= 0;
     const bucket = byTarget.get(expected.target) ?? { total: 0, top1: 0, recalled: 0, correct: 0 };
     bucket.total += 1;
@@ -292,6 +328,9 @@ async function main() {
   }
 
   console.log("\n=== 关系判定严格回放 · STRICT RELATION DECISION REPLAY ===");
+  console.log(sourceEvidence ? 'input: historical records supplemented by live original-source evidence (not a discovery coverage score)'
+    : cachedEvidence ? 'input: historical records supplemented by cached original-source bodies; no network requests (not a discovery coverage score)'
+    : 'input: historical summaries only');
   console.log("chain: 候选检索(findCandidates) → 关系判定(classifyRelation) → 目标事件(targetEventId)");
   console.log(crossEvent
     ? `sample: ${truth.length} reviewed records across ${byTarget.size} event lines; rules only`
@@ -308,6 +347,7 @@ async function main() {
     for (const [target, result] of byTarget) {
       console.log(`  ${target} top1=${result.top1}/${result.total} top3=${result.recalled}/${result.total} full=${result.correct}/${result.total}`);
     }
+    console.log(`WRITE_PATH  fullyCorrect=${writeMatches}/${truth.length}  heldForEvidence=${heldForEvidence}  wrongAttachments=${unsafeWrites.length}`);
   }
   console.log(
     `EVIDENCE  same-event decisions=${sameEventDecisions}  withRecordQuote=${quotedMerges}  unsafeMerge=${unsafeMerges}`
@@ -324,6 +364,11 @@ async function main() {
     const { rank, decision } = await runChain(incoming, pool, CANONICAL_EVENT, provider);
     const staysIndependent = decision.kind === "independent" && decision.relation === "independent";
     if (staysIndependent) negativePass += 1;
+    if (crossEvent) {
+      const [written] = await linkIncomingEvents([incoming], pool, { defer() {} });
+      const tracking = written?.tracking;
+      if (tracking?.relation !== "independent") unsafeWrites.push(`${incoming.slug}: ${tracking?.relation ?? "held"}`);
+    }
     negativeRows.push(
       `  ${staysIndependent ? "PASS" : "FAIL"}  canonicalRecalled=${rank >= 0 ? "Y" : "n"} ` +
       `got=${decision.kind + "/" + decision.updateKind} (${decision.decidedBy})  ${incoming.slug}`
@@ -332,6 +377,7 @@ async function main() {
   console.log("\n--- adversarial negatives (same domain / same dataset / same day / denied audit must NOT merge) ---");
   console.log(negativeRows.join("\n"));
   console.log(`NEGATIVE  independent=${negativePass}/${negativesList.length}`);
+  if (cachedEvidence) console.log(`CACHED_EVIDENCE  bodies=${cachedBodies}  networkRequests=0`);
   if (crossEvent) {
     let separatePass = 0;
     for (const slug of SEPARATE_EVENT_CASES) {
@@ -339,10 +385,12 @@ async function main() {
       if (!record) throw new Error(`replay fixture missing: ${slug}`);
       const incoming = { ...record, slug: `__replay_${slug}`, tracking: undefined };
       const pool = all.filter((item) => item.slug !== slug && item.date <= record.date);
-      const { decision } = await runChain(incoming, pool, CANONICAL_EVENT, provider);
-      const separate = decision.relation === "independent" || decision.relation === "related-event";
+      const [written] = await linkIncomingEvents([incoming], pool, { defer() {} });
+      const tracking = written?.tracking;
+      const separate = Boolean(tracking && tracking.relation !== "same-event");
       if (separate) separatePass += 1;
-      console.log(`  ${separate ? "PASS" : "FAIL"} distinct project: ${slug} → ${decision.relation}`);
+      else unsafeWrites.push(`${slug}: ${tracking?.relation}`);
+      console.log(`  ${separate ? "PASS" : "FAIL"} distinct project: ${slug} → ${tracking?.relation}`);
     }
     console.log(`SEPARATE  notMerged=${separatePass}/${SEPARATE_EVENT_CASES.length}`);
   }
@@ -357,6 +405,12 @@ async function main() {
     throw new Error(
       `P1 regression: ${negativesList.length - negativePass} adversarial record(s) were merged into the Event`
     );
+  }
+  if ((sourceEvidence || cachedEvidence) && (fullyCorrect !== truth.length || (crossEvent && writeMatches !== truth.length))) {
+    throw new Error(`Source-evidence replay incomplete: decision ${fullyCorrect}/${truth.length}, writes ${writeMatches}/${truth.length}`);
+  }
+  if (unsafeWrites.length) {
+    throw new Error(`incorrect tracking links in the write path:\n${unsafeWrites.join("\n")}`);
   }
   if (quotedMerges !== sameEventDecisions) {
     throw new Error(

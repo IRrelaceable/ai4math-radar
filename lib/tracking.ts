@@ -3,21 +3,28 @@ import type {
   EventLink,
   EventRelationEdge,
   EventUpdateKind,
+  RawResearchItem,
   RelatedKind,
   ResearchEvent,
   TrackedEvent,
 } from "@/types";
 import { EVENT_RELATIONS, EVENT_UPDATE_KINDS } from "@/types";
-import { getLLMProvider, type LLMProvider } from "@/lib/llm/provider";
+import { classifyRelation, decisionToLink } from "@/lib/relation-classifier";
 import { mentionedProject } from "@/data/seed/projects";
 import {
   EVENT_MATCH_LOOKBACK_DAYS,
   defaultEventId,
   eventIdOf,
   eventLinkOf,
+  isExternalResponse,
+  primaryArtifactUrls,
   type EventCandidate,
 } from "@/lib/event-id";
 import { findIdentityCandidates } from "@/lib/event-identity";
+import { sourceLinkKey } from "@/lib/sourceLink";
+import { arxivVersionOf } from "@/lib/utils";
+import { paperDois } from "@/lib/doi";
+import { needsOriginalSource } from '@/lib/sourceProvenance';
 
 // Re-exported so existing callers keep a single import surface.
 export { EVENT_MATCH_LOOKBACK_DAYS, defaultEventId, eventIdOf, eventLinkOf } from "@/lib/event-id";
@@ -55,6 +62,7 @@ export function buildTrackedEvents(events: ResearchEvent[]): TrackedEvent[] {
       evidenceLevel: event.evidenceLevel,
       publicationStatus: event.publicationStatus,
       ...(link?.note && !link.relatedTo && { note: link.note }),
+      ...(link?.evidence && !link.relatedTo && { evidence: link.evidence }),
     } as const;
     const existing = tracked.get(id);
     const relation =
@@ -65,6 +73,7 @@ export function buildTrackedEvents(events: ResearchEvent[]): TrackedEvent[] {
         kind: link.relatedTo.kind,
         reason: link.relatedTo.reason,
         ...(link.note && { note: link.note }),
+        ...(link.evidence && { evidence: link.evidence }),
       } satisfies EventRelationEdge);
     if (!existing) {
       tracked.set(id, {
@@ -88,7 +97,10 @@ export function buildTrackedEvents(events: ResearchEvent[]): TrackedEvent[] {
     if (relation) {
       const current = existing.relations.find((edge) => edge.toEventId === relation.toEventId && edge.kind === relation.kind);
       if (!current) existing.relations.push(relation);
-      else if (relation.note) current.note ??= relation.note;
+      else {
+        current.note ??= relation.note;
+        current.evidence ??= relation.evidence;
+      }
     }
     // A re-report adds a Source but never moves dates. Audits/corrections are
     // real progress points, so they advance the dates, but they never compete
@@ -184,7 +196,8 @@ export function trackingSummaryBySlug(
 ): Map<string, { eventId: string; count: number }> {
   const index = new Map<string, { eventId: string; count: number }>();
   for (const tracked of buildTrackedEvents(events)) {
-    const summary = { eventId: tracked.id, count: tracked.progress.length };
+    const responseCount = tracked.relations.filter((edge) => isExternalResponse(edge, tracked.id)).length;
+    const summary = { eventId: tracked.id, count: tracked.progress.length, ...(responseCount && { responseCount }) };
     for (const step of tracked.progress) index.set(step.eventSlug, summary);
   }
   return index;
@@ -320,12 +333,6 @@ export function dedupeByEventId(candidates: EventCandidate[], limit: number): Ev
  * pipeline stage decides what a candidate means (follow-up / verification /
  * related / independent); retrieval must not pre-empt that decision.
  *
- * NOTE: linkIncomingEvents() deliberately still uses findEventCandidates() for
- * its write decisions. Its `score === 1` means "paperUrl string identical", a
- * different semantics from the identity score; feeding identity candidates
- * into it caused papers that merely mention openai/math to be merged as
- * follow-ups. Keep the two layers separate until step 2 lands.
- *
  * Both retrieval paths are MERGED, never substituted: a paper may quote an
  * identity anchor (so identity retrieval fires) while its own author/title
  * still identifies a different, correct Event. Returning identity hits alone
@@ -377,10 +384,12 @@ const SERIES_PART = /\bpart\s+([0-9]+|[ivx]+)\b/i;
 function seriesContinuation(a: ResearchEvent, b: ResearchEvent): boolean {
   const ma = a.title.match(SERIES_PART);
   const mb = b.title.match(SERIES_PART);
-  if (!ma || !mb || ma[1].toLowerCase() === mb[1].toLowerCase()) return false;
-  const stem = (title: string, at: number) =>
+  if (!ma || ma[1].toLowerCase() === mb?.[1].toLowerCase()) return false;
+  if (!mb && !/^(2|ii)$/i.test(ma[1])) return false;
+  const stem = (title: string, at?: number) =>
     title.slice(0, at).toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
-  return stem(a.title, ma.index!) === stem(b.title, mb.index!);
+  const subject = stem(a.title, ma.index);
+  return subject.length > 0 && subject === stem(b.title, mb?.index);
 }
 
 const RELATED_CUE =
@@ -418,32 +427,232 @@ function link(
   return { eventId, kind, relation, matchedBy, ...extra };
 }
 
-async function judgeCandidate(
-  incoming: ResearchEvent,
-  candidate: EventCandidate,
-  provider: LLMProvider
-): Promise<"followup" | "related" | undefined> {
-  if (provider.id === "mock") return undefined;
-  const prompt = [
-    "Decide how the incoming source record relates to the candidate event.",
-    "Reply with exactly FOLLOWUP, RELATED or SEPARATE.",
-    "FOLLOWUP only when the source explicitly concerns the same named result, release, project or claim.",
-    "RELATED when it is an independent reproduction, critique or overturning of the candidate's result.",
-    "Shared field, institution or benchmark alone is SEPARATE.",
-    `INCOMING TITLE: ${incoming.title}`,
-    `INCOMING SUMMARY: ${incoming.summary}`,
-    `CANDIDATE TITLE: ${candidate.event.title}`,
-    `CANDIDATE SUMMARY: ${candidate.event.summary}`,
-  ].join("\n\n");
-  try {
-    const answer = (await provider.complete(prompt, { maxTokens: 12 })).trim().toUpperCase();
-    if (answer.startsWith("FOLLOWUP")) return "followup";
-    if (answer.startsWith("RELATED")) return "related";
-    return undefined;
-  } catch (error) {
-    console.warn("[ai4math] event match judgement failed; keeping a separate event.", error);
-    return undefined;
+function uniqueEvent(records: ResearchEvent[]): ResearchEvent | undefined {
+  const first = records[0];
+  return first && records.every((record) => eventIdOf(record) === eventIdOf(first)) ? first : undefined;
+}
+
+export interface TrackingReview {
+  reason: string;
+  candidates: { eventId: string; slug: string; signals: string[] }[];
+}
+
+interface LinkOptions {
+  materials?: ReadonlyMap<string, RawResearchItem>;
+  unpublished?: ResearchEvent[];
+  defer?: (event: ResearchEvent, review: TrackingReview) => void;
+}
+
+export function recordForMatching(event: ResearchEvent, material?: RawResearchItem): ResearchEvent {
+  if (!material) return event;
+  return {
+    ...event,
+    summary: material.abstract ?? "",
+    reading: material.reading ?? event.reading,
+    significance: "",
+    relatedWorks: (material.referenceUrls ?? []).map((url) => ({ title: url, url, relation: "related" })),
+  };
+}
+
+function traceReport(event: ResearchEvent, known: ResearchEvent[]) {
+  const original = event.originalSource;
+  if (event.sourceTier !== "S3" || !original) return undefined;
+  const key = sourceLinkKey(original.url);
+  if (!key) return undefined;
+  const analysis = /\b(?:analysis|commentary|opinion|interview|editorial|critique|criticism|reaction|response|q\s*&\s*a)\b/i.test(event.title);
+  // An unanchored repository or change log may describe many different releases.
+  const mutable = /^github\.com\/[^/]+\/[^/]+(?:\/(?:blob|tree)\/[^/]+\/[^/]+\.md)?$/i.test(key)
+    && !new URL(original.url).hash;
+  const logRepository = /^(github\.com\/[^/]+\/[^/]+)\/blob\/[^/]+\/(?:history|changes|changelog)\.md$/i.exec(key)?.[1];
+  const matches = known.filter((record) => record.sourceTier !== "S3" &&
+    (analysis || !mutable || daysApart(event.date, record.date) <= 7) && ([...primaryArtifactUrls(record),
+    ...(eventLinkOf(record)?.note?.references.map(({ url }) => url) ?? []),
+  ].some((url) => sourceLinkKey(url) === key) || Boolean(logRepository &&
+    primaryArtifactUrls(record).some((url) => sourceLinkKey(url) === logRepository))));
+  const target = uniqueEvent(matches);
+  if (!target) {
+    return {
+      tracking: link(defaultEventId(event), "initial", "independent", "seed"),
+      review: {
+        reason: matches.length ? "The original source matches multiple event lines" : "The original source has no matching archived event yet",
+        candidates: matches.map((record) => ({ eventId: eventIdOf(record), slug: record.slug, signals: [`original:${original.url}`] })),
+      },
+    };
   }
+  const evidence = { sourceUrl: original.url };
+  if (analysis) {
+    return { tracking: link(defaultEventId(event), "initial", "related-event", "heuristic", {
+      matchedToSlug: target.slug, evidence,
+      relatedTo: { eventId: eventIdOf(target), kind: "commentary", reason: "Media analysis cites the original source" },
+    }) };
+  }
+  return { tracking: link(eventIdOf(target), "report", "same-event", "heuristic", {
+    matchedToSlug: target.slug, evidence,
+    reason: "Reporting links directly to the archived original source",
+  }) };
+}
+
+async function matchIncomingEvent(event: ResearchEvent, context: ResearchEvent[], material?: RawResearchItem) {
+  const known = context.filter((record) => record.slug !== event.slug && record.date <= event.date);
+  if (material?.publicationUpdate) {
+    const { kind, targetDois } = material.publicationUpdate;
+    const candidates = known.filter((record) => record.sourceTier !== "S3" && eventLinkOf(record)?.kind !== "report" &&
+      paperDois(record).some((doi) => targetDois.includes(doi)));
+    const target = uniqueEvent(candidates);
+    if (!target) {
+      return {
+        tracking: link(defaultEventId(event), "initial", "independent", "seed"),
+        review: { reason: "The publisher notice refers to zero or multiple archived event lines",
+          candidates: candidates.map((record) => ({ eventId: eventIdOf(record), slug: record.slug, signals: targetDois.map((doi) => `doi:${doi}`) })) },
+      };
+    }
+    const updatedDoi = paperDois(target).find((doi) => targetDois.includes(doi));
+    return { tracking: link(eventIdOf(target), kind, "same-event", "heuristic", {
+      matchedToSlug: target.slug,
+      reason: `Crossref registers an editorial ${kind} of ${updatedDoi}`,
+      evidence: { sourceUrl: event.sourceUrl, citedUrl: updatedDoi ? `https://doi.org/${updatedDoi}` : undefined },
+    }) };
+  }
+  if (material?.responseEvidence) {
+    const { kind, targetUrl } = material.responseEvidence;
+    const key = sourceLinkKey(targetUrl);
+    const candidates = known.filter((record) => key && record.sourceTier !== "S3" &&
+      (eventLinkOf(record)?.kind ?? "initial") === "initial" && primaryArtifactUrls(record)
+        .some((url) => sourceLinkKey(url) === key));
+    const target = uniqueEvent(candidates);
+    if (!target) {
+      return {
+        tracking: link(defaultEventId(event), "initial", "independent", "seed"),
+        review: { reason: "The cited release does not resolve to one archived event",
+          candidates: candidates.map((record) => ({ eventId: eventIdOf(record), slug: record.slug, signals: [`cites:${targetUrl}`] })) },
+      };
+    }
+    const citedUrl = kind === "verification" ? material.referenceUrls?.[0] ?? targetUrl : kind === "followup" ? material.githubUrl ?? targetUrl : targetUrl;
+    const evidence = { sourceUrl: event.sourceUrl, citedUrl };
+    if (kind !== "response") {
+      return { tracking: link(eventIdOf(target), kind, "same-event", "heuristic", { matchedToSlug: target.slug, evidence }) };
+    }
+    return { tracking: link(defaultEventId(event), "initial", "related-event", "heuristic", {
+      matchedToSlug: target.slug,
+      relatedTo: { eventId: eventIdOf(target), kind: "response" },
+      evidence,
+    }) };
+  }
+  const report = traceReport(event, known);
+  if (report) return report;
+  const primaryKey = sourceLinkKey(event.sourceUrl);
+  const sameSource = !['arxiv', 'conference', 'github'].includes(event.sourceType) && primaryKey &&
+    uniqueEvent(context.filter((record) => record.slug !== event.slug && sourceLinkKey(record.sourceUrl) === primaryKey));
+  if (sameSource) return { tracking: link(eventIdOf(sameSource), 'report', 'same-event', 'heuristic', {
+    matchedToSlug: sameSource.slug, reason: 'The canonical source URL is already archived; supplementary source only',
+    evidence: { sourceUrl: event.sourceUrl, citedUrl: sameSource.sourceUrl },
+  }) };
+  const incomingArxiv = event.sourceType === "arxiv" ? arxivVersionOf(event.sourceUrl) : undefined;
+  const papers = event.paperUrl ? known.filter((record) => record.paperUrl === event.paperUrl || (
+    incomingArxiv && record.sourceTier !== "S3" && eventLinkOf(record)?.kind !== "report" &&
+    [record.paperUrl, record.sourceUrl].some((url) => arxivVersionOf(url)?.id === incomingArxiv.id)
+  )) : [];
+  const samePaper = uniqueEvent(papers);
+  if (samePaper) {
+    const version = incomingArxiv?.version ?? 1;
+    const previous = Math.max(...papers.flatMap((record) => [record.sourceUrl, record.paperUrl].map(arxivVersionOf)
+      .flatMap((work) => work && work.id === incomingArxiv?.id ? [work.version] : [])), 0);
+    if (material && previous > 0 && version > previous) {
+      const comment = material.abstract?.split("arXiv comment: ").at(1);
+      const withdrawn = /\b(?:this\s+(?:paper|submission|article)\s+(?:has been|is|was)\s+withdrawn|withdrawn by (?:the )?authors)\b/i
+        .test(comment ?? material.abstract ?? "");
+      return { tracking: link(eventIdOf(samePaper), withdrawn ? "retraction" : "followup", "same-event", "heuristic", {
+        matchedToSlug: samePaper.slug,
+        reason: `arXiv v${version} supersedes archived v${previous}`,
+        evidence: { sourceUrl: event.sourceUrl, quote: comment },
+      }) };
+    }
+    return { tracking: link(eventIdOf(samePaper), "report", "same-event", "heuristic", {
+      matchedToSlug: samePaper.slug,
+      reason: `same paper (${event.paperUrl}); supplementary source`,
+    }) };
+  }
+
+  const evidence = recordForMatching(event, material);
+  const candidates = findCandidates(evidence, known);
+  const decision = await classifyRelation(evidence, candidates, { rulesOnly: true });
+  if (decision.relation !== "independent" && papers.length === 0) {
+    const tracking = decisionToLink(decision, event);
+    if (event.sourceTier === "S3" && tracking.relation === "same-event" && tracking.kind !== "report") {
+      return {
+        tracking: link(defaultEventId(event), "initial", "independent", "seed"),
+        review: {
+          reason: "A media report needs the original artifact before it can support a timeline update",
+          candidates: candidates.map(({ event, signals }) => ({ eventId: eventIdOf(event), slug: event.slug, signals: signals ?? [] })),
+        },
+      };
+    }
+    const target = candidates.find((candidate) => eventIdOf(candidate.event) === decision.targetEventId);
+    const refs = [...(material?.referenceUrls ?? []), ...[...evidence.summary.matchAll(/https?:\/\/[^\s"'<>\])]+/g)]
+      .map(([url]) => url.replace(/[.,;]+$/, ""))];
+    const citedUrl = target && refs.find((url) => {
+      const repo = /^https:\/\/github\.com\/([^/]+\/[^/#?]+)(?:\/|$)/i.exec(url)?.[1]?.toLowerCase();
+      return target.signals?.some((signal) => signal.startsWith("repo:") && repo === signal.slice(5)) ||
+        [target.event.sourceUrl, target.event.paperUrl].some((primary) =>
+          primary && sourceLinkKey(primary) === sourceLinkKey(url));
+    });
+    if (material && event.sourceUrl && (decision.evidenceQuote || citedUrl)) {
+      tracking.evidence = { sourceUrl: event.sourceUrl, quote: decision.evidenceQuote?.slice(0, 320), citedUrl };
+    }
+    return { tracking };
+  }
+
+  if (papers.length > 0 || decision.ambiguous || candidates.some((candidate) =>
+    candidate.signals?.some((signal) => signal.startsWith("collection-hint:"))
+  )) {
+    return {
+      tracking: link(defaultEventId(event), "initial", "independent", "seed"),
+      review: {
+        reason: papers.length ? "The same paper points to multiple event lines" : decision.ambiguous
+          ? decision.reason : "A possible release reference needs a more specific citation",
+        candidates: candidates.map((candidate) => ({
+          eventId: eventIdOf(candidate.event), slug: candidate.event.slug, signals: candidate.signals ?? [],
+        })),
+      },
+    };
+  }
+
+  const episode = uniqueEvent(known.filter((record) =>
+    !yearClash(event, record) && seriesContinuation(event, record)
+  ));
+  if (episode && event.sourceTier !== "S3") {
+    return { tracking: link(eventIdOf(episode), "followup", "same-event", "heuristic", {
+      matchedToSlug: episode.slug,
+      reason: `next numbered entry in the same series: ${event.title}`,
+    }) };
+  }
+
+  const relatedKind = relatedKindOf(event);
+  const related = relatedKind && findEventCandidates(event, known).filter((candidate) =>
+    candidate.peopleOverlap > 0 && titleSimilarity(event, candidate.event) >= 1 / 6 && !yearClash(event, candidate.event)
+  );
+  if (relatedKind && related && related.length === 1) {
+    const target = related[0].event;
+    return { tracking: link(defaultEventId(event), "initial", "related-event", "heuristic", {
+      matchedToSlug: target.slug,
+      relatedTo: { eventId: eventIdOf(target), kind: relatedKind, reason: event.title },
+      reason: "explicit title cue with matching subject and contributor",
+    }) };
+  }
+
+  const project = mentionedProject(event);
+  const oldest = dateBefore(event.date, EVENT_MATCH_LOOKBACK_DAYS);
+  const member = project && known.find((record) =>
+    record.date >= oldest && eventLinkOf(record)?.projectId === project.id
+  );
+  if (project && member) {
+    return { tracking: link(defaultEventId(event), "initial", "same-project", "heuristic", {
+      matchedToSlug: member.slug,
+      projectId: project.id,
+      reason: `new result under ${project.name}`,
+    }) };
+  }
+  return { tracking: decisionToLink(decision, event) };
 }
 
 /**
@@ -470,109 +679,55 @@ export function assertValidTracking(event: ResearchEvent): void {
 export async function linkIncomingEvents(
   incoming: ResearchEvent[],
   existing: ResearchEvent[],
-  provider: LLMProvider = getLLMProvider()
+  options: LinkOptions = {}
 ): Promise<ResearchEvent[]> {
-  const context = [...existing];
-  const linked: ResearchEvent[] = [];
-  for (const event of incoming) {
-    // Event membership is a durable editorial decision once persisted. A
-    // re-sync may add records, but it must never silently regroup old ones.
-    if (event.tracking) {
-      // Reject an already-stored record with a broken link instead of letting
-      // it through untouched (which would bypass the whole matching pass).
-      assertValidTracking(event);
-      linked.push(event);
-      context.push(event);
+  const context = new Map(existing.map((event) => [event.slug, event]));
+  const unpublished = new Map(options.unpublished?.map((event) => [event.slug, event]));
+  // Feeds often return newest first. Within a batch, a follow-up should be
+  // able to see its initial record even if that record arrived later in the list.
+  const chronological = incoming.map((event, index) => ({ event, index }))
+    .sort((a, b) => a.event.date.localeCompare(b.event.date));
+  const linked: { event: ResearchEvent; index: number }[] = [];
+  for (const { event, index } of chronological) {
+    // A refreshed source object may omit tracking. Reuse the persisted link
+    // for that slug before considering any newly discovered candidates.
+    const stored = context.get(event.slug);
+    const material = options.materials?.get(event.slug);
+    const previouslyTraced = sourceLinkKey(stored?.originalSource?.url) === sourceLinkKey(event.originalSource?.url);
+    const metadataUpdate = material?.publicationUpdate && stored?.provenance !== "curated" && eventLinkOf(stored ?? event)?.matchedBy !== "curated";
+    const archived = event.tracking ?? (previouslyTraced && !metadataUpdate ? stored?.tracking : undefined);
+    if (needsOriginalSource(event) && archived?.matchedBy !== 'curated' && event.provenance !== 'curated') {
+      options.defer?.(event, {reason: 'A media lead needs a readable report and a verified original artifact', candidates: []});
       continue;
     }
-    // Write decisions use the legacy matcher only. Identity-based retrieval
-    // (findCandidates / findIdentityCandidates) is a RECALL layer: it never
-    // feeds relation/kind assignment. Step 2 will consume those candidates
-    // with an explicit, auditable relation judgement before anything is merged.
-    const candidates = findEventCandidates(event, context);
-    const best = candidates[0];
-    let assigned: EventLink;
-    if (best && isMediaReport(event, best.event)) {
-      const samePaper = Boolean(event.paperUrl && event.paperUrl === best.event.paperUrl);
-      assigned = link(eventIdOf(best.event), "report", "same-event", "heuristic", {
-        matchedToSlug: best.event.slug,
-        reason: samePaper
-          ? "same outcome restated by another source; source only"
-          : "media re-report of the same result; source only",
-      });
-    } else if (best && relatedKindOf(event)) {
-      // An explicit reproduction / critique cue is a relation, never a merge,
-      // even when the two records share authors or vocabulary.
-      assigned = link(defaultEventId(event), "initial", "related-event", "heuristic", {
-        matchedToSlug: best.event.slug,
-        relatedTo: {
-          eventId: eventIdOf(best.event),
-          kind: relatedKindOf(event)!,
-          reason: "independent study of the candidate result",
-        },
-        reason: "reproduction / critique of another event",
-      });
-    } else if (
-      best &&
-      !yearClash(event, best.event) &&
-      (best.score === 1 ||
-        seriesContinuation(event, best.event) ||
-        (best.peopleOverlap > 0 && titleSimilarity(event, best.event) >= 0.4))
-    ) {
-      assigned = link(eventIdOf(best.event), "followup", "same-event", "heuristic", {
-        matchedToSlug: best.event.slug,
-        reason: "shared source identity and entities",
-      });
-    } else if (mentionedProject(event)) {
-      const project = mentionedProject(event)!;
-      const oldest = dateBefore(event.date, EVENT_MATCH_LOOKBACK_DAYS);
-      const member =
-        best && eventLinkOf(best.event)?.projectId === project.id
-          ? best.event
-          : context.find(
-              (other) =>
-                other.slug !== event.slug &&
-                other.date >= oldest &&
-                eventLinkOf(other)?.projectId === project.id
-            );
-      assigned = member
-        ? link(defaultEventId(event), "initial", "same-project", "heuristic", {
-            matchedToSlug: member.slug,
-            projectId: project.id,
-            reason: `new result under ${project.name}`,
-          })
-        : link(defaultEventId(event), "initial", "independent", "seed", {
-            reason: "no candidate event",
-          });
-    } else if (best && best.entityOverlap > 0) {
-      // Only identity-overlapping candidates are worth an LLM judgement;
-      // keyword-only overlap is almost always a separate result.
-      const verdict = await judgeCandidate(event, best, provider);
-      assigned =
-        verdict === "followup"
-          ? link(eventIdOf(best.event), "followup", "same-event", "llm", {
-              matchedToSlug: best.event.slug,
-              reason: "LLM-confirmed follow-up",
-            })
-          : verdict === "related"
-            ? link(defaultEventId(event), "initial", "related-event", "llm", {
-                matchedToSlug: best.event.slug,
-                relatedTo: { eventId: eventIdOf(best.event), kind: "related", reason: "LLM-confirmed research relation" },
-                reason: "LLM-confirmed research relation",
-              })
-            : link(defaultEventId(event), "initial", "independent", "seed", {
-                matchedToSlug: best.event.slug,
-                reason: `ambiguous match with ${best.event.slug}; not merged (stored as standalone event)`,
-              });
-    } else {
-      assigned = link(defaultEventId(event), "initial", "independent", "seed", {
-        reason: "no candidate event",
-      });
+    const result = archived ? { tracking: archived } : await matchIncomingEvent(event,
+      [...unpublished.values()].filter((item) => !context.has(item.slug)).concat([...context.values()]),
+      material
+    );
+    const { tracking } = result;
+    const target = tracking.relatedTo?.eventId ?? (tracking.relation === "same-event" ? tracking.eventId : undefined);
+    const review = result.review ?? (target && options.defer && ![...context.values()].some((item) => eventIdOf(item) === target)
+      ? {
+          reason: "The target event is awaiting publication",
+          candidates: [{ eventId: target, slug: tracking.matchedToSlug ?? "", signals: [] }],
+        }
+      : undefined);
+    if (review && options.defer) {
+      options.defer(event, review);
+      unpublished.set(event.slug, event);
+      continue;
     }
-    const withLink = { ...event, tracking: assigned };
+    const related = new Map(event.relatedWorks.map((work) => [work.url, work]));
+    if (tracking.relation !== 'same-event') for (const url of material?.referenceUrls ?? []) {
+      const key = sourceLinkKey(url);
+      const cited = key && [...context.values()].find((record) => record.slug !== event.slug &&
+        primaryArtifactUrls(record).some((primary) => sourceLinkKey(primary) === key));
+      if (cited && !related.has(url)) related.set(url, { title: cited.title, url, relation: 'related' });
+    }
+    const withLink = { ...event, tracking, relatedWorks: [...related.values()] };
     assertValidTracking(withLink);
-    linked.push(withLink);
-    context.push(withLink);
+    linked.push({ event: withLink, index });
+    context.set(event.slug, withLink);
   }
-  return linked;
+  return linked.sort((a, b) => a.index - b.index).map(({ event }) => event);
 }

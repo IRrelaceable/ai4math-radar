@@ -1,3 +1,4 @@
+import { readState, writeState } from '@/lib/db/state';
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -115,7 +116,7 @@ async function main() {
   const writeOverlay = () => fs.writeFileSync(OUT, render(existing), "utf8");
   const writeIngested = () => {
     if (!ingestedDirty) return;
-    fs.writeFileSync(INGESTED_FILE, JSON.stringify(ingested, null, 2), "utf8");
+    writeState(INGESTED_FILE, ingested);
   };
 
   const counts: Record<string, number> = {};

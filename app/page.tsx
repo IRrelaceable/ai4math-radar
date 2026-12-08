@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getStore } from "@/lib/db";
-import { formatDate, sortEvents } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import { SearchBox } from "@/components/search/SearchBox";
 import { EventRow } from "@/components/research/EventRow";
 import { TrendPanel } from "@/components/topics/TrendPanel";
@@ -8,7 +8,9 @@ import { PageParticles } from "@/components/ui/PageParticles";
 import { EVENT_TYPES } from "@/types";
 import { CAPABILITIES, capabilityOf, facetsOf } from "@/lib/dimensions";
 import { toListEvent } from "@/lib/staticData";
-import { eventLinkOf, trackingSummaryBySlug } from "@/lib/tracking";
+import { trackingSummaryBySlug } from "@/lib/tracking";
+import { feedEventGroups, latestActivityDate } from "@/lib/feedEvents";
+import { isEventRecord } from "@/lib/event-id";
 import { getLang, t } from "@/lib/i18n/server";
 import { pagesDict } from "@/lib/i18n/dict.pages";
 import { componentsDict } from "@/lib/i18n/dict.components";
@@ -23,10 +25,14 @@ export default async function HomePage() {
   const d = t(lang);
   const p = pagesDict[lang];
   const store = getStore();
-  const all = await store.listEvents();
-  const latest = sortEvents(all);
+  const records = await store.listEvents();
+  const all = records.filter(isEventRecord);
+  const summaries = trackingSummaryBySlug(records);
+  const latest = feedEventGroups(localizeEvents(all, lang).map((event, index) =>
+    toListEvent(event, undefined, facetsOf(all[index]), summaries.get(event.slug)!)
+  )).map(({ event }) => event);
   const typeCounts = Object.fromEntries(
-    EVENT_TYPES.map((type) => [type, all.filter((e) => e.eventType === type).length])
+    EVENT_TYPES.map((type) => [type, latest.filter((e) => e.eventType === type).length])
   ) as Record<(typeof EVENT_TYPES)[number], number>;
   const researchLatest = latest.filter((e) => e.eventType === "Research");
   const ecosystemLatest = latest.filter((e) => e.eventType !== "Research");
@@ -42,29 +48,19 @@ export default async function HomePage() {
     .sort((a, b) => b.count - a.count);
   const capMax = capStats[0]?.count ?? 1;
 
-  const researchRail = researchLatest.slice(0, HOME_RAIL_COUNT);
-  const ecosystemRail = ecosystemLatest.slice(0, HOME_RAIL_COUNT);
-  const summaries = trackingSummaryBySlug(all);
-  const featuredRecord = researchLatest.find((event) =>
-    eventLinkOf(event)?.kind === "initial" && (summaries.get(event.slug)?.count ?? 0) > 1
-  ) ?? researchLatest[0];
-  const featured = featuredRecord ? localizeEvents([featuredRecord], lang)[0] : undefined;
+  const featured = researchLatest.find((event) => event.latestUpdate) ?? researchLatest[0];
   const rails = [
     {
       key: "research",
       title: d.home.researchRail,
       href: "/latest?type=Research",
-      events: localizeEvents(researchRail, lang).map((e, i) =>
-        toListEvent(e, undefined, facetsOf(researchRail[i]), summaries.get(e.slug)!)
-      ),
+      events: researchLatest.slice(0, HOME_RAIL_COUNT),
     },
     {
       key: "ecosystem",
       title: d.home.ecosystemRail,
       href: "/latest",
-      events: localizeEvents(ecosystemRail, lang).map((e, i) =>
-        toListEvent(e, undefined, facetsOf(ecosystemRail[i]), summaries.get(e.slug)!)
-      ),
+      events: ecosystemLatest.slice(0, HOME_RAIL_COUNT),
     },
   ];
 
@@ -76,7 +72,7 @@ export default async function HomePage() {
             <span className="mono-label text-accent-700">{d.home.heroLabel}</span>
             {latest[0] && (
               <span className="whitespace-nowrap font-mono text-[10px] tracking-[0.08em] text-ink-500">
-                {p.timeline.overview.updated} {formatDate(latest[0].date, lang)}
+                {p.timeline.overview.updated} {formatDate(latestActivityDate(latest[0]), lang)}
               </span>
             )}
           </div>
@@ -125,7 +121,7 @@ export default async function HomePage() {
                 </>
               )}
               <dl className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-ink-200 pt-3">
-                <div className="flex items-baseline gap-2"><dd className="font-mono font-semibold">{all.length}</dd><dt className="mono-label">{d.home.statsEvents}</dt></div>
+                <div className="flex items-baseline gap-2"><dd className="font-mono font-semibold">{latest.length}</dd><dt className="mono-label">{d.home.statsEvents}</dt></div>
                 <div className="flex items-baseline gap-2"><dd className="font-mono font-semibold">{capStats.length}</dd><dt className="mono-label">{d.home.statsAreas}</dt></div>
               </dl>
             </aside>

@@ -23,6 +23,16 @@ export const curatedEventLinks: Record<string, EventLink> = {
     projectId: "proj-deepseek-prover",
     reason: "V1.5 release explicitly follows the DeepSeek-Prover series",
   },
+  "deepseek-prover-v2-subgoal-decomposition": {
+    eventId: "event-deepseek-prover",
+    kind: "followup",
+    relation: "same-event",
+    matchedBy: "curated",
+    matchedToSlug: "deepseek-prover-large-scale-synthetic-data",
+    projectId: "proj-deepseek-prover",
+    reason: "The DeepSeek-Prover authors released the named V2 successor and document its changed training procedure",
+    evidence: { sourceUrl: "https://arxiv.org/abs/2504.21801" },
+  },
   "ai-scientist-automated-open-ended-discovery": {
     eventId: "event-ai-scientist",
     kind: "initial",
@@ -126,6 +136,14 @@ Object.assign(curatedEventLinks, {
     matchedToSlug: "openai-math-manuscript-collection-release",
     reason: "OpenAI's own announcement of the same 2026-10-06 manuscript release; source only",
   },
+  "openai-withdraws-three-preprints-a-day-after-releasing-722-manuscripts-on-unsolved-math-problems": {
+    eventId: OPENAI_MATH_EVENT,
+    kind: "report",
+    relation: "same-event",
+    matchedBy: "curated",
+    matchedToSlug: "openai-math-first-corrections-722-to-719",
+    reason: "The Retraction Watch article points to the publisher's first correction log",
+  },
   "mechalign-evaluating-semantic-alignment-at-the-project-level-in-mathematical-formalization": {
     eventId: OPENAI_MATH_EVENT,
     kind: "verification",
@@ -147,12 +165,12 @@ Object.assign(curatedEventLinks, {
     },
   },
   "working-with-academic-communities-to-build-scientific-understanding": {
-    eventId: OPENAI_MATH_EVENT,
-    kind: "followup",
-    relation: "same-event",
+    eventId: 'event-openai-three-discoveries-20261026',
+    kind: "initial",
+    relation: "related-event",
     matchedBy: "curated",
-    matchedToSlug: "openai-math-manuscript-collection-release",
-    reason: "Announces three new results (Kakeya/local smoothing, ETH, QCD/Yang-Mills). Only two were publicly added to the collection on 2026-10-26 (Local smoothing, ETH); the QCD materials were held back by the external collaboration. The two confirmed additions make this progress, not a re-report",
+    relatedTo: { eventId: OPENAI_MATH_EVENT, kind: 'related', reason: 'A separate announcement of three new discoveries explicitly compares its release strategy with the October 6 release.' },
+    reason: 'The October 26 original announces three new discoveries. Reusing the repository and release strategy does not make their mathematical claims updates to the original 722 manuscripts.',
   },
   "turing-agent-agentic-formal-verification-for-mathematical-research": {
     eventId: OPENAI_MATH_EVENT,
@@ -184,6 +202,50 @@ Object.assign(curatedEventLinks, {
   },
 
   // --- related Event: independent work or public reaction, linked not merged ---
+  "agmai-response-to-openai-math-release": {
+    eventId: "event-evt-agmai-openai-math-release-response",
+    kind: "initial",
+    relation: "related-event",
+    matchedBy: "curated",
+    matchedToSlug: "openai-math-manuscript-collection-release",
+    relatedTo: { eventId: OPENAI_MATH_EVENT, kind: "response" },
+    evidence: { sourceUrl: "https://agmai.org/#openai-release" },
+  },
+  "mathvet-review-of-openai-math-lean-statement-fidelity": {
+    eventId: OPENAI_MATH_EVENT,
+    kind: "verification",
+    relation: "same-event",
+    matchedBy: "curated",
+    matchedToSlug: "openai-math-manuscript-collection-release",
+    note: {
+      text: {
+        zh: "审查针对 10 月 29 日仓库快照中 245 个带 Lean 形式化的成果族。逐项对照以模型辅助为主，维护者人工复读了 6 族，结论仍处于正式评审前。",
+        en: "The review covers the 245 formalized families in the October 29 repository snapshot. The comparison was model-assisted, the maintainer reread six families by hand, and the ratings are pre-referee.",
+      },
+      references: [
+        { title: { zh: "MathVet 审查原文", en: "MathVet review" }, url: "https://math.vet/" },
+        { title: { zh: "逐项对照表", en: "Fidelity table" }, url: "https://math.vet/openai-math/" },
+      ],
+    },
+  },
+  "hirose-alternative-proof-of-deligne-drinfeld-conjecture": {
+    eventId: "event-evt-hirose-alternative-deligne-drinfeld-proof",
+    kind: "initial",
+    relation: "related-event",
+    matchedBy: "curated",
+    matchedToSlug: "openai-math-manuscript-collection-release",
+    relatedTo: { eventId: OPENAI_MATH_EVENT, kind: "related" },
+    note: {
+      text: {
+        zh: "Hirose 给出同一猜想的另一种证明。论文第 1.2 节和参考文献 [9] 明确把比较范围限定在该猜想的 OpenAI 手稿。",
+        en: "Hirose supplies another proof of the same conjecture. Section 1.2 and reference 9 identify the exact OpenAI manuscript discussed.",
+      },
+      references: [
+        { title: { zh: "Hirose 论文第 1.2 节", en: "Hirose, section 1.2" }, url: "https://arxiv.org/html/2610.23719v1#S1.SS2" },
+        { title: { zh: "被引用的 OpenAI 手稿", en: "OpenAI manuscript cited" }, url: "https://github.com/openai/math/blob/main/preprints/The-Deligne-Drinfeld-conjecture-September-23-2026/paper.pdf" },
+      ],
+    },
+  },
   "axiom-minimal-model-program-formalized-in-lean": {
     eventId: "event-evt-axiom-minimal-model-program-lean",
     kind: "initial",
@@ -217,7 +279,7 @@ Object.assign(curatedEventLinks, {
     kind: "initial",
     relation: "related-event",
     matchedBy: "curated",
-    relatedTo: { eventId: OPENAI_MATH_EVENT, kind: "related", reason: "The drafts explain the separate Yang–Mills result discussed in OpenAI’s October 26 announcement." },
+    relatedTo: { eventId: 'event-openai-three-discoveries-20261026', kind: "related", reason: "The drafts explain the separate Yang–Mills result discussed in OpenAI’s October 26 announcement." },
     reason: "The new drafts revise the exposition and clarify the scope of the formal result.",
   },
   "introducing-mathhelm-a-place-to-discuss-ai-generated-papers": {
@@ -241,7 +303,7 @@ Object.assign(curatedEventLinks, {
     kind: "initial",
     relation: "related-event",
     matchedBy: "curated",
-    relatedTo: { eventId: OPENAI_MATH_EVENT, kind: "related", reason: "Working manuscript in the project producing a human-readable account of the Yang–Mills work discussed in the October 26 announcement." },
+    relatedTo: { eventId: 'event-openai-three-discoveries-20261026', kind: "related", reason: "Working manuscript in the project producing a human-readable account of the Yang–Mills work discussed in the October 26 announcement." },
     reason: "The draft leaves essential estimates open and the PR reports no new Lean build or whole-proof verification.",
   },
   "ahm-statement-openai-math-release": {
@@ -249,8 +311,20 @@ Object.assign(curatedEventLinks, {
     kind: "initial",
     relation: "related-event",
     matchedBy: "curated",
-    relatedTo: { eventId: OPENAI_MATH_EVENT, kind: "related", reason: "Community statement responding to the release" },
+    relatedTo: { eventId: OPENAI_MATH_EVENT, kind: "response", reason: "Community statement responding to the release" },
     reason: "Formal protest about the release; does not change what the corpus establishes",
+  },
+  "ahm-responds-to-announced-riemann-hypothesis-proof": {
+    eventId: "event-evt-ahm-statement-alpoge-riemann-hypothesis",
+    kind: "initial",
+    relation: "related-event",
+    matchedBy: "curated",
+    matchedToSlug: "levent-alpoge-announces-claimed-lean-proof-riemann-hypothesis",
+    relatedTo: { eventId: "event-evt-alpoge-riemann-hypothesis-claim", kind: "response" },
+    evidence: {
+      sourceUrl: "https://www.ahmath.org/statements#:~:text=AHM%20Statement%20on%20the%20Announced%20Proof%20of%20the%20Riemann%20Hypothesis",
+      citedUrl: "https://alpo.ge/remark.pdf",
+    },
   },
   "statement-from-ini-director-on-722-openai-results": {
     eventId: "event-evt_https---www-newton-ac-uk--p-93474",
@@ -258,7 +332,7 @@ Object.assign(curatedEventLinks, {
     relation: "related-event",
     matchedBy: "curated",
     matchedToSlug: "statement-from-ini-director-on-722-openai-results",
-    relatedTo: { eventId: OPENAI_MATH_EVENT, kind: "related", reason: "Institution's response to the release" },
+    relatedTo: { eventId: OPENAI_MATH_EVENT, kind: "response", reason: "Institution's response to the release" },
     reason: "Institutional statement; stance, not evidence about the corpus",
   },
   "updates-sharing-ai-progress-on-mathematics-amazing-and-my-lecture-plans": {
@@ -266,7 +340,7 @@ Object.assign(curatedEventLinks, {
     kind: "initial",
     relation: "related-event",
     matchedBy: "curated",
-    relatedTo: { eventId: OPENAI_MATH_EVENT, kind: "related", reason: "Blog round-up of reactions to the release" },
+    relatedTo: { eventId: OPENAI_MATH_EVENT, kind: "commentary", reason: "Blog round-up of reactions to the release" },
     reason: "Personal round-up of reactions; no new evidence about the corpus",
   },
   "how-to-formalize-all-of-mathematics": {
@@ -274,7 +348,7 @@ Object.assign(curatedEventLinks, {
     kind: "initial",
     relation: "related-event",
     matchedBy: "curated",
-    relatedTo: { eventId: OPENAI_MATH_EVENT, kind: "related", reason: "Community discussion prompted by the release" },
+    relatedTo: { eventId: OPENAI_MATH_EVENT, kind: "commentary", reason: "Community discussion prompted by the release" },
     reason: "Discussion of formalization strategy; not an audit of this release",
   },
   "and-the-proof-is-checked-in-lean": {
@@ -282,7 +356,7 @@ Object.assign(curatedEventLinks, {
     kind: "initial",
     relation: "related-event",
     matchedBy: "curated",
-    relatedTo: { eventId: OPENAI_MATH_EVENT, kind: "related", reason: "Technical commentary on what Lean checks can establish for the 722-manuscript release" },
+    relatedTo: { eventId: OPENAI_MATH_EVENT, kind: "commentary", reason: "Technical commentary on what Lean checks can establish for the 722-manuscript release" },
     reason: "Methodological explanation with preliminary corpus observations; not a systematic verification or a change to the release",
   },
   "what-the-machine-invented-mining-new-mathematical-instruments-from-openai-s-october-2026-release-of-ai-generated-mathematics": {
@@ -300,6 +374,10 @@ Object.assign(curatedEventLinks, {
     matchedBy: "curated",
     relatedTo: { eventId: OPENAI_MATH_EVENT, kind: "related", reason: "Collaborative benchmark work overlapping the release" },
     reason: "Independent benchmark work with OpenAI, not an audit of the corpus",
+    evidence: {
+      sourceUrl: "https://arxiv.org/pdf/2610.16555v1",
+      citedUrl: "https://github.com/openai/math/blob/main/preprints/Elementary-Positivity-of-Chromatic-Quasisymmetric-Functions-September-24-2026/paper.pdf",
+    },
   },
   "studying-proof-data-with-proof-theory-the-case-of-ai-generated-mathematics": {
     eventId: "event-evt_arxiv-2610-25357",
@@ -308,6 +386,10 @@ Object.assign(curatedEventLinks, {
     matchedBy: "curated",
     relatedTo: { eventId: OPENAI_MATH_EVENT, kind: "related", reason: "Independent proof-theoretic study using the corpus" },
     reason: "Methodology paper measuring proof compression; a study, not a verdict on the release",
+    evidence: {
+      sourceUrl: "https://arxiv.org/html/2610.25357v1#S2.SS2",
+      citedUrl: "https://github.com/openai/math",
+    },
   },
   "global-convergence-of-detailed-balanced-mass-action-systems": {
     eventId: "event-evt_arxiv-2610-30808",
@@ -316,6 +398,10 @@ Object.assign(curatedEventLinks, {
     matchedBy: "curated",
     relatedTo: { eventId: OPENAI_MATH_EVENT, kind: "related", reason: "Independent result citing a construct from the release" },
     reason: "Self-contained math result that cites OpenAI's barrier construction; not about the release",
+    evidence: {
+      sourceUrl: "https://arxiv.org/html/2610.30808v1",
+      citedUrl: "https://github.com/openai/math/tree/1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+    },
   },
   "the-gold-rush-in-ai4math-ii-what-are-signatures-of-ai-assisted-proofs": {
     eventId: "event-evt_arxiv-2611-08412",
@@ -324,6 +410,10 @@ Object.assign(curatedEventLinks, {
     matchedBy: "curated",
     relatedTo: { eventId: OPENAI_MATH_EVENT, kind: "related", reason: "Independent detection study using the corpus" },
     reason: "ProofTrace study across five corpora; detector research, not a verdict on the release",
+    evidence: {
+      sourceUrl: "https://arxiv.org/html/2611.08412v1#S2",
+      citedUrl: "https://github.com/openai/math/tree/adc7f12",
+    },
   },
   "trust-but-verify-audit-and-attribute-a-human-in-the-loop-framework-for-checking-ai-produced-research-results": {
     eventId: "event-evt_arxiv-2611-13042",

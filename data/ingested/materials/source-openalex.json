@@ -1,0 +1,20 @@
+[
+  {
+    "key": "6d4b1097f386b0cfc380dff44ecc280eafd7eae887e248fa9053606e437fa63c",
+    "item": {
+      "id": "openalex:https://openalex.org/",
+      "externalId": "https://openalex.org/",
+      "sourceId": "openalex",
+      "title": "OpenAlex: The open catalog to the global research system",
+      "abstract": "OpenAlex indexes half a billion scholarly works, with their authors, institutions, sources and topics, and makes them free to search, analyze and reuse through our web app, API and bulk download.",
+      "url": "https://openalex.org/",
+      "source": "OpenAlex",
+      "sourceType": "conference",
+      "sourceTier": "S1",
+      "eventType": "Research",
+      "allowNonAI4Math": false
+    },
+    "collectedAt": "2026-11-23T10:47:23.884Z",
+    "handled": true
+  }
+]

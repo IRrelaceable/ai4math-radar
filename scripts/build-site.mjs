@@ -22,6 +22,7 @@ const out = path.join(root, "out");
 // (no out/ is produced), and its build intermediates still go to .next — so
 // a live dev server must be stopped before publishing, not merely isolated.
 const nextBuild = path.join(root, ".next-build");
+const nextIntermediate = path.join(root, '.next');
 const siteBase = (process.env.SITE_BASE ?? "").replace(/\/+$/, "");
 
 function run(cmd, args, env) {
@@ -41,10 +42,25 @@ function build(lang) {
   // Each language is a separate static export. Clearing Next's transient
   // build tree avoids Windows retaining a chunk directory between exports.
   clearDirectory(nextBuild);
+  clearDirectory(nextIntermediate);
+  // The wrapper owns cleanup. Create shared webpack output parents serially:
+  // parallel mkdir calls can transiently fail with EPERM in Windows sandboxes.
+  const parents = ['static/chunks/app', 'static/chunks/app/_not-found', 'static/chunks/pages', 'static/css', 'static/media'];
+  for (const parent of parents) fs.mkdirSync(path.join(nextIntermediate, parent), {recursive: true});
+  function prepareAppDirectories(directory, relative = '') {
+    for (const entry of fs.readdirSync(directory, {withFileTypes: true})) {
+      if (!entry.isDirectory()) continue;
+      const next = path.join(relative, entry.name);
+      fs.mkdirSync(path.join(nextIntermediate, 'static/chunks/app', next), {recursive: true});
+      prepareAppDirectories(path.join(directory, entry.name), next);
+    }
+  }
+  prepareAppDirectories(path.join(root, 'app'));
   run("npx", ["next", "build"], {
     SITE_LANG: lang,
     SITE_BASE: siteBase,
     NEXT_DIST_DIR: ".next-build",
+    RADAR_BUILD_MANAGED: '1',
     MSYS_NO_PATHCONV: "1",
   });
   // With a custom distDir Next 14 exports straight into it; normalise to out/.
@@ -61,6 +77,10 @@ function build(lang) {
  * fail explicitly if a stale directory still remains before a rename.
  */
 function clearDirectory(dir) {
+  const absolute = path.resolve(dir);
+  if (!absolute.startsWith(root + path.sep) || ![dist, out, nextBuild, nextIntermediate].includes(absolute)) {
+    throw new Error(`[build] refusing to clear unexpected path: ${absolute}`);
+  }
   fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   if (fs.existsSync(dir)) {
     throw new Error(`[build] could not clear generated directory: ${dir}`);
@@ -73,6 +93,7 @@ function keepOnly(lang, dir) {
 }
 
 console.log(`[build] SITE_BASE=${siteBase || "(root)"}`);
+run("npx", ["tsx", "scripts/migrate-sqlite.ts"]);
 run("npx", ["tsx", "scripts/build-data.ts"]);
 
 clearDirectory(dist);

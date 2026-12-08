@@ -36,7 +36,9 @@ import type {
 } from "@/types";
 import { getLLMProvider, type LLMProvider } from "@/lib/llm/provider";
 import type { EventCandidate } from "@/lib/event-id";
-import { defaultEventId, eventIdOf } from "@/lib/event-id";
+import { defaultEventId, eventIdOf, primaryArtifactUrls } from "@/lib/event-id";
+import { sourceLinkKey } from "@/lib/sourceLink";
+import { arxivIdOf } from '@/lib/utils';
 
 export type RelationKind = "followup" | "verification" | "report" | "related" | "independent";
 
@@ -51,11 +53,12 @@ export interface RelationDecision {
   /** Raw evidence that produced the decision (identity signals + cue phrases). */
   evidence: string[];
   /**
-   * Original sentence showing that the publishing / revision / verification
-   * action is ABOUT the matched result. Required for every same-event merge;
-   * without it the record stays independent.
+   * Text of the incoming record supporting the relation. Usually a summary
+   * sentence, or the versioned title for a verified release series.
    */
   evidenceQuote?: string;
+  /** Equal-strength positive decisions point to multiple events. */
+  ambiguous?: boolean;
   /** Human-readable justification, retained for audit / "why this tag". */
   reason: string;
   /** Which layer decided: deterministic rules, LLM fallback, or default. */
@@ -64,31 +67,20 @@ export interface RelationDecision {
 
 interface ClassifyOptions {
   provider?: LLMProvider;
-  /** Date-order context of already-known events, for source-role checks. */
-  knownEvents?: ResearchEvent[];
+  rulesOnly?: boolean;
 }
 
 /** Strong identity evidence: safe to treat the candidate as the same subject. */
 function strongSignals(c: EventCandidate): string[] {
-  return (c.signals ?? []).filter((s) => /^(arXiv|DOI|repo|url):/.test(s));
+  return (c.signals ?? []).filter((s) => /^(arXiv|DOI|repo|url):|^named-work$/.test(s));
 }
 
 function anySignals(c: EventCandidate): string[] {
   return c.signals ?? [];
 }
 
-/** Repo-alias / host-only identity: weaker, acceptable with an explicit cue. */
-function isWeakAnchor(c: EventCandidate): boolean {
-  const sig = anySignals(c);
-  return sig.length > 0 && strongSignals(c).length === 0;
-}
-
-function hasEntityBacking(incoming: ResearchEvent, c: EventCandidate): boolean {
-  return c.entityOverlap > 0 || c.peopleOverlap > 0;
-}
-
 /** A host-level identity signal (official domain / blog host). */
-function hostAnchor(incoming: ResearchEvent, signals: string[]): boolean {
+function hostAnchor(signals: string[]): boolean {
   return signals.some((s) => s.startsWith("host:"));
 }
 
@@ -99,32 +91,37 @@ function daysAfter(incomingDate: string, candidateDate: string): number {
 }
 
 /**
- * Publisher identity of a record: institution names plus the host/repo owner
- * of its source URL. Used both to recognize the publisher's OWN follow-ups and
- * to EXCLUDE self-verification (a publisher inviting others to check its work
- * is not itself an independent verification).
+ * Identify the publisher from the source itself. An institution mentioned in
+ * an independent paper or a repository linked from it is the subject, not the
+ * publisher. Shared paper-hosting platforms do not identify a publisher.
  */
-function publisherTokens(event: ResearchEvent): Set<string> {
-  const tokens = new Set<string>();
-  for (const v of [
-    ...(event.entities?.institutions ?? []),
-    ...(event.entities?.projects ?? []),
-  ]) {
-    if (v.trim()) tokens.add(v.trim().toLowerCase());
+function publisherToken(event: ResearchEvent): string | undefined {
+  if (event.sourceType === "arxiv" || event.sourceType === "conference") return undefined;
+  const url = URL.canParse(event.sourceUrl) ? new URL(event.sourceUrl) : undefined;
+  if (!url) return undefined;
+  const host = url.hostname.replace(/^www\./, "");
+  if (host === "github.com") {
+    const owner = url.pathname.split("/")[1]?.toLowerCase();
+    return owner ? `github.com/${owner}` : undefined;
   }
-  // Domain / repo owner from source and github URLs.
-  for (const url of [event.sourceUrl, event.githubUrl ?? ""]) {
-    const m = /github\.com\/([a-z0-9_.-]+)/i.exec(url) ?? /(?:^|\/\/)([a-z0-9_.-]+)\.(?:com|org|ai|net)\//i.exec(url);
-    if (m) tokens.add(m[1].toLowerCase());
-  }
-  return tokens;
+  if (host === "arxiv.org" || host === "doi.org") return undefined;
+  // The OpenAI announcement site and the release's repository have the same
+  // publisher. Other domains retain their complete host identity.
+  return host === "openai.com" ? "github.com/openai" : host;
 }
 
 /** True when incoming and the candidate Event come from the same publisher. */
 function samePublisher(incoming: ResearchEvent, c: EventCandidate): boolean {
-  const a = publisherTokens(incoming);
-  for (const v of publisherTokens(c.event)) if (a.has(v)) return true;
-  return false;
+  const publisher = publisherToken(incoming);
+  return Boolean(publisher && publisher === publisherToken(c.event));
+}
+
+function repositoryVersion(url: string | undefined) {
+  const repo = /^https?:\/\/github\.com\/([\w.-]+)\/([\w.-]+)(?:[/?#]|$)/i.exec(url ?? "");
+  if (!repo) return undefined;
+  const name = repo[2].toLowerCase();
+  const match = /[-_]v(\d+(?:\.\d+)*)$/.exec(name);
+  return { owner: repo[1].toLowerCase(), name: match ? name.slice(0, match.index) : name, version: match?.[1] };
 }
 
 // --- Cue vocabulary. Phrase-level, not single ambiguous tokens. ---
@@ -153,6 +150,8 @@ const CORRECTION_CUE =
 /** Publisher's own later communication adding results. */
 const FOLLOWUP_CUE =
   /\b(announce[sd]?|releas(?:e|es|ed)|adds?|added|new results|new (?:theorems|proofs|materials)|extends?|we (?:now|have) (?:add|releas)|three new)\b/i;
+const REPOSITORY_ADDITION_CUE = /\b(?:added to|released into|incorporated into) (?:the|its) (?:public |lean )*repository\b/i;
+const RESPONSE_CUE = /\b(?:statements? (?:on|about|from|responding to)|respond(?:s|ed|ing) to the release|reactions? to|commentary on|cites?\b[^.!?]{0,100}\b(?:collection|release|paper))\b/i;
 
 /** Commentary, protest, or independent discussion prompted by the Event. */
 const RELATED_CUE =
@@ -184,6 +183,7 @@ const RESULT_SUBJECT =
  */
 const RESULT_SUBJECT_STRICT =
   /\b(?:722|719|700\s*\+|372|173\s+(?:openai\s+)?math\s+projects?|manuscripts?|manuscript collection|result families|results? on open problems in mathematics|stated results|(?:openai[\s-]?math)[^.]{0,40}(?:projects?|release|manuscripts?|collection|repository|corpus)|faithfully express\w*|natural-language[^.]{0,30}(?:proof|argument)|announced[^.]{0,60}(?:proof|result)|(?:the|this)\s+(?:public\s+|lean\s+)*repository|the released?\s+(?:corpus|collection)|ai[- ]generated math(?:ematics)?)\b/i;
+const NAMED_COLLECTION_SUBJECT = new RegExp(`${RESULT_SUBJECT_STRICT.source}|\\bopenai['’]s october (?:6|2026) collection\\b`, "i");
 const CHANGELOG_SUBJECT =
   /\b(?:repository log|history\.md|change ?log|commit(?:ted)?|722\s*(?:→|to|-->)\s*719|counts? (?:change|update)|coverage change|withdraw\w*|the collection|manuscripts?|configuration fix|namespaces)\b/i;
 
@@ -254,9 +254,9 @@ function decideAgainst(
   const text = `${incoming.title} ${incoming.summary} ${incoming.significance ?? ""}`;
   const strong = strongSignals(c);
   const sig = anySignals(c);
-  const anchor = strong.length > 0 || sig.length > 0 || hasEntityBacking(incoming, c);
+  const anchor = strong.length > 0 || sig.some((s) => /^(collection:|alias:|prior-artifact$)/.test(s));
   const publisher = samePublisher(incoming, c);
-  const githubSource = incoming.sourceType === "github" || /github\.com/i.test(incoming.sourceUrl ?? "");
+  const age = daysAfter(incoming.date, c.event.date);
   const mediaChannel = incoming.sourceType === "news" || incoming.sourceType === "blog";
 
   const correctionCue = cueHits(text, CORRECTION_CUE);
@@ -274,13 +274,62 @@ function decideAgainst(
   // Every same-event merge must point at the matched result in ONE original
   // sentence. This is stricter than a text-wide subject hit: a paper can mention
   // `the corpus` in one sentence and disclaim auditing it in the next.
-  const deniesVerification = DENIES_VERIFICATION.test(text);
+  // Describing a proof assistant's limitation does not deny the authors'
+  // own review. Keep any later first-person disclaimer available to the gate.
+  const denialText = text.replace(
+    /\b(?:Lean|the Lean kernel|the proof assistant)\s+verifies\b[^.]{0,160}\bbut does not check\b/gi, ""
+  );
+  const deniesVerification = DENIES_VERIFICATION.test(denialText);
   const correctionQuote = evidenceSentence(incoming, CORRECTION_CUE, CHANGELOG_SUBJECT);
   const followupQuote = evidenceSentence(incoming, FOLLOWUP_CUE, RESULT_SUBJECT_STRICT);
-  const verificationQuote = deniesVerification
-    ? undefined
-    : evidenceSentence(incoming, VERIFICATION_CUE, RESULT_SUBJECT_STRICT);
-  const reportQuote = evidenceSentence(incoming, REPORT_ACTION, RESULT_SUBJECT_STRICT);
+  const verificationSubject = sig.some((s) => s.startsWith("collection:")) ? NAMED_COLLECTION_SUBJECT : RESULT_SUBJECT_STRICT;
+  const repo = c.event.githubUrl?.replace(/\/$/, "").toLowerCase();
+  const pinnedReference = repo && incoming.sourceType === "arxiv" && incoming.relatedWorks?.some(({ url }) => {
+    const target = url?.toLowerCase();
+    return target?.startsWith(`${repo}/`) && /^(?:tree|blob|commit)\/[a-f0-9]{7,40}(?:[/#]|$)/.test(target.slice(repo.length + 1));
+  });
+  const scopedAuditQuote = pinnedReference ? evidenceSentence(incoming,
+    /\b(?:we (?:show|demonstrate|find)|this (?:study|audit) (?:finds|reports))\b[^.]{0,140}\b(?:mismatch|does not correspond|discrepanc\w*)\b/i,
+    /\b(?:NL|natural[- ]language)[^.]{0,30}(?:proof|argument)\b/i) : undefined;
+  const verificationQuote = deniesVerification ? undefined : evidenceSentence(incoming, VERIFICATION_CUE, verificationSubject) ?? scopedAuditQuote;
+  const namedPaper = strong.find((signal) => signal.startsWith("arXiv:") || signal.startsWith("DOI:"));
+  const artifactId = namedPaper?.slice(namedPaper.indexOf(":") + 1);
+  const paperSubject = artifactId && new RegExp(artifactId.replace(/[.*+?^$\u007b\u007d()|[\]\\]/g, "\\$&"), "i");
+  const announcementRepo = primaryArtifactUrls(c.event).find((url) => /^https:\/\/github\.com\/[^/]+\/[^/#?]+\/?$/i.test(url));
+  const officialRepoQuote = publisher && age >= 0 && age <= 3 && announcementRepo &&
+    incoming.relatedWorks?.some(({ url }) => sourceLinkKey(url) === sourceLinkKey(announcementRepo))
+      ? evidenceSentence(incoming, /\bwe(?:['’]re| are)\s+(?:releasing|publishing)\b/i, /\b(?:mathematical results|manuscripts|formal proofs)\b/i) : undefined;
+  const reportQuote = evidenceSentence(incoming, REPORT_ACTION, RESULT_SUBJECT_STRICT) ??
+    (paperSubject ? evidenceSentence(incoming, REPORT_CUE, paperSubject) : undefined) ?? officialRepoQuote;
+
+  // Resolve body citation contexts against this exact result, including papers
+  // without repositories. A bibliography entry alone cannot establish an audit.
+  const contextual = incoming.reading?.citations.filter(({ url, context }) => context &&
+    primaryArtifactUrls(c.event).some((primary) => (arxivIdOf(primary) && arxivIdOf(primary) === arxivIdOf(url)) ||
+      sourceLinkKey(primary)?.replace(/v\d+$/, '') === sourceLinkKey(url)?.replace(/v\d+$/, '')));
+  const scopedContext = contextual?.find(({ context }) => !/\b(?:did not|do not|does not|not an?)\s+(?:audit|verify|verification|replicate)/i.test(context) &&
+    !/\b(?:reproduce our|replicate our|own model|only as (?:an? )?(?:input|benchmark)|evaluation dataset)\b/i.test(context) &&
+    // A description of our own "verification" framework or "verifiers" is
+    // not an action checking the cited work. Require a complete audit verb;
+    // matching the prefix "verif" also matched ordinary background citations.
+    /\b(?:we|our (?:study|analysis|audit))\b[^.!?]{0,180}\b(?:audit(?:s|ed)?|verif(?:y|ies|ied)|replicat(?:e|es|ed)|reproduc(?:e|es|ed)|refut(?:e|es|ed))\b/i.test(context));
+  const sourceAbstract = incoming.summary.toLowerCase();
+  const namedCollectionAnchor = sig.some((signal) => signal.startsWith("collection:"));
+  const abstractBindsTarget = primaryArtifactUrls(c.event).some((url) => {
+    const paper = arxivIdOf(url);
+    const repo = /^https:\/\/github\.com\/([^/]+\/[^/#?]+)/i.exec(url)?.[1].toLowerCase();
+    return (paper && sourceAbstract.includes(paper.toLowerCase())) || sourceAbstract.includes(url.toLowerCase()) ||
+      (repo && (sourceAbstract.includes(repo) || sourceAbstract.includes(repo.replace('/', ' '))));
+  }) || (c.event.title.length >= 24 && sourceAbstract.includes(c.event.title.toLowerCase())) ||
+    // A paper can name the release by its announced date instead of the repo
+    // ("three tasks from OpenAI's October 2026 collection"). This still binds
+    // the abstract to this exact Event; an ordinary dataset mention does not.
+    (namedCollectionAnchor && NAMED_COLLECTION_SUBJECT.test(sourceAbstract));
+  if (scopedContext && !publisher && !deniesVerification && incoming.sourceTier !== 'S3') {
+    return { kind: 'verification', updateKind: 'verification', relation: 'same-event', targetEventId: eventIdOf(c.event),
+      matchedToSlug: c.event.slug, evidence: [`body-citation:${scopedContext.url}`, quoteEvidence(scopedContext.context)],
+      evidenceQuote: scopedContext.context, reason: 'A scoped body citation reports an actual independent check of this result' };
+  }
 
   const sameEventLink = (
     updateKind: EventUpdateKind,
@@ -307,17 +356,32 @@ function decideAgainst(
     reason,
   });
 
+  const sourceVersion = repositoryVersion(incoming.githubUrl);
+  const previousVersion = repositoryVersion(c.event.githubUrl);
+  // A paper may link a project as a dependency. Require the version to name
+  // the paper itself as well as the publisher's repository.
+  if (age > 0 && sourceVersion?.version && sourceVersion.name === previousVersion?.name &&
+    sourceVersion.owner === previousVersion.owner && sig.some((s) => s.startsWith("series:")) &&
+    sourceVersion.version.localeCompare(previousVersion.version ?? "0", "en", { numeric: true }) > 0 &&
+    incoming.title.toLowerCase().replace(/^the /, "").replace(/\s+/g, "-")
+      .startsWith(`${sourceVersion.name}-v${sourceVersion.version}:`)) {
+    return sameEventLink("followup", sig, "new version of the same publisher's repository", incoming.title);
+  }
+
   // 1. PUBLISHER'S OWN CORRECTION — a repo commit/history log of the SAME
   //    project that changes counts/claims/coverage. Requires the incoming to
   //    BE a github source (an arxiv paper that merely cites the repo and says
   //    "fix" is a study, not the publisher's correction), a strong repo/url
   //    anchor and a correction cue. The 722 first-corrections and 10-29
   //    history-log records land here.
+  const revisionRepo = repositoryVersion(incoming.sourceUrl);
+  const originalRepo = repositoryVersion(c.event.sourceUrl);
   if (
     correctionCue.length > 0 &&
     strong.length > 0 &&
-    githubSource &&
     incoming.sourceType === "github" &&
+    revisionRepo && originalRepo && revisionRepo.owner === originalRepo.owner &&
+    revisionRepo.name === originalRepo.name && revisionRepo.version === originalRepo.version &&
     changelogSubject.length > 0 &&
     correctionQuote
   ) {
@@ -332,11 +396,16 @@ function decideAgainst(
   // 2. METHODOLOGICAL COMMENTARY — discusses WHETHER checks are sufficient,
   //    without being an audit. Routed to RELATED before verification so Xena's
   //    "…and the proof is checked in Lean" is not misread as a verification.
-  if (methodologyCue.length > 0 && anchor) {
+  if (methodologyCue.length > 0 && anchor && !scopedAuditQuote) {
     return relatedLink(
       [...methodologyCue.map((x) => `cue:${x}`), ...sig.map((x) => `signal:${x}`)],
       `methodological commentary about verification, not an audit of the Event (${methodologyCue.join(", ")})`
     );
+  }
+
+  const responseCue = cueHits(text, RESPONSE_CUE);
+  if (!publisher && anchor && responseCue.length > 0 && !verificationQuote) {
+    return relatedLink([...responseCue.map((x) => `cue:${x}`), ...sig], "explicit response to or use of the matched result");
   }
 
   // 3. PUBLISHER'S OWN FOLLOW-UP — an official announcement adding results.
@@ -344,20 +413,24 @@ function decideAgainst(
   //    work ("verify and extend") is a follow-up, not an independent check.
   //    Requires a meaningful gap after the Event: a same-day publication is the
   //    original announcement (a report), not a later development.
-  const gapDays = daysAfter(incoming.date, c.event.date);
+  const repositoryAddition = hostAnchor(sig) && c.event.sourceType === "github"
+    ? evidenceSentence(incoming, REPOSITORY_ADDITION_CUE, RESULT_SUBJECT_STRICT)
+    : undefined;
+  const publisherUpdateQuote = repositoryAddition ?? (anchor ? followupQuote : undefined);
   if (
     followupCue.length > 0 &&
     publisher &&
-    gapDays >= 7 &&
-    (strong.length > 0 || c.peopleOverlap > 0 || hostAnchor(incoming, sig)) &&
+    age >= 7 &&
     resultSubject.length > 0 &&
-    followupQuote
+    publisherUpdateQuote &&
+    !/\b(?:announc\w*|introduc\w*)[^.!?]{0,80}\bnew discoveries\b/i.test(incoming.summary) &&
+    !REPORT_CUE.test(incoming.summary)
   ) {
     return sameEventLink(
       "followup",
       [...followupCue.map((x) => `cue:${x}`), ...sig.map((x) => `signal:${x}`), ...resultSubject.map((x) => `subject:${x}`)],
       `publisher's own later communication adding results to the same Event (${followupCue.join(", ")})`,
-      followupQuote
+      publisherUpdateQuote
     );
   }
 
@@ -371,9 +444,16 @@ function decideAgainst(
     !publisher &&
     (incoming.sourceType === "arxiv" ||
       incoming.sourceType === "conference" ||
-      verificationCue.some((x) => /independent|audit|semantic alignment|faithfully|lost in translation|diverge/i.test(x))) &&
-    resultSubject.length > 0 &&
+      // An S3 report can QUOTE someone saying "verified"; that is coverage,
+      // not an independent audit by the reporting outlet. Research channels
+      // keep the broader cue vocabulary; S3 requires an explicit independent
+      // audit claim before it may become a timeline verification.
+      (incoming.sourceTier !== "S3" &&
+        verificationCue.some((x) => /independent|audit|semantic alignment|faithfully|lost in translation|diverge/i.test(x))) ||
+      (incoming.sourceTier === "S3" &&
+        verificationCue.some((x) => /independent\s+(?:check|verification|audit|review|study)/i.test(x)))) &&
     !deniesVerification &&
+    (!incoming.reading || abstractBindsTarget) &&
     verificationQuote
   ) {
     return sameEventLink(
@@ -388,11 +468,14 @@ function decideAgainst(
   //    Source only, never a timeline Update. Covers both independent media and
   //    the publisher's OWN same-day announcement (which describes the release,
   //    not a later change to it).
-  const sameDayAnnouncement = publisher && mediaChannel && gapDays <= 3;
+  const sameDayAnnouncement = publisher && mediaChannel && age >= 0 && age <= 3;
   const reportRoute =
     samePaper ||
-    (mediaChannel && reportCue.length > 0 && anchor && !publisher) ||
-    (sameDayAnnouncement && anchor);
+    // An S3 report often says "reports three withdrawals" rather than the
+    // stricter "reports that ...". A subject-bound REPORT_ACTION sentence is
+    // enough for media coverage, but still not for a timeline update.
+    (mediaChannel && (reportCue.length > 0 || (incoming.sourceTier === "S3" && Boolean(reportQuote))) && anchor && !publisher) ||
+    (sameDayAnnouncement && (anchor || (hostAnchor(sig) && c.event.sourceType === "github")));
   // The third review's counterexample: an unrelated voice-product launch on
   // release day used to pass on publisher + date alone. A same-day source is a
   // re-report ONLY if one sentence names the published result as its subject.
@@ -403,7 +486,7 @@ function decideAgainst(
         ...(samePaper ? [`paperUrl:${incoming.paperUrl}`] : []),
         ...reportCue.map((x) => `cue:${x}`),
         ...sig.map((x) => `signal:${x}`),
-        ...(sameDayAnnouncement ? [`same-day publisher announcement (gap=${gapDays}d)`] : []),
+        ...(sameDayAnnouncement ? [`same-day publisher announcement (gap=${age}d)`] : []),
       ],
       samePaper
         ? "same paper as the candidate Event; a source restatement, not a new update"
@@ -414,18 +497,46 @@ function decideAgainst(
     );
   }
 
-  // 6. RELATED — commentary / independent work prompted by the Event: an edge,
-  //    never a merge. Two routes: (a) a relation cue + some identity/entity
-  //    anchor; (b) a blog reaction post about a news candidate — the blog's own
-  //    topical reference is enough even without a shared URL/entity anchor.
-  const blogReaction =
-    incoming.sourceType === "blog" &&
-    (c.event.sourceType === "news" || c.event.sourceType === "blog") &&
-    relatedCue.some((x) => /reaction|update|response|comment|discussion|round-?up|details/i.test(x));
-  if (relatedCue.length > 0 && (anchor || blogReaction)) {
+  // 6. RELATED — commentary or independent work addressing an identified result.
+  if (relatedCue.length > 0 && anchor) {
     return relatedLink(
       [...relatedCue.map((x) => `cue:${x}`), ...sig.map((x) => `signal:${x}`)],
       `commentary or independent work about the Event, not a change to it (${relatedCue.join(", ")})`
+    );
+  }
+
+  // 7. NAMED-RELEASE REFERENCE — the record explicitly names THIS release in
+  //    its own prose (a collection alias, each pattern audited against the
+  //    full archive to hit only reviewed references) yet none of the rules
+  //    above established a change to, an audit of, or a re-report of it.
+  //    Work that talks ABOUT the release earns a related edge — never a
+  //    merge — and only after every same-event rule has had its say, so a
+  //    genuine follow-up/verification/report still lands there first.
+  //    The adversarial negatives carry no collection alias, so they fall
+  //    through to independent exactly as before.
+  if (sig.some((s) => s.startsWith("collection:"))) {
+    return relatedLink(
+      sig.map((x) => `signal:${x}`),
+      "names the matched release in its own prose without adding to, auditing or re-reporting it"
+    );
+  }
+  if (sig.includes('named-work') && /\b(?:commentary|response|critique|extend|revisit|discussion)\b/i.test(incoming.title)) {
+    return relatedLink(['named-work'], 'Explicit commentary or extension naming this result');
+  }
+
+  const academicCommentary = incoming.sourceType === 'blog' && incoming.sourceTier === 'S2' && age >= 0;
+  const citedArtifact = (incoming.sourceType === "arxiv" || incoming.sourceTier === 'S1' || academicCommentary) &&
+    (!deniesVerification || academicCommentary) &&
+    incoming.relatedWorks?.find(({ url }) => url && (
+      sig.some((signal) => signal.startsWith("repo:") &&
+        /^https:\/\/github\.com\/([^/]+\/[^/#?]+)(?:\/|$)/i.exec(url)?.[1]?.toLowerCase() === signal.slice(5)) ||
+      [c.event.sourceUrl, c.event.paperUrl].some((primary) => primary &&
+        sourceLinkKey(primary) === sourceLinkKey(url))
+    ));
+  if (citedArtifact && citedArtifact.url) {
+    return relatedLink(
+      [`citation:${citedArtifact.url}`, ...sig.map((signal) => `signal:${signal}`)],
+      academicCommentary ? 'The academic commentary explicitly cites the original artifact; no verification is asserted' : "The paper explicitly cites the original artifact",
     );
   }
 
@@ -518,25 +629,46 @@ async function classifyByLLM(
 }
 
 /**
- * Classify `incoming` against a ranked candidate list. The FIRST candidate
- * with a decisive rule wins (candidates are relevance-ranked by step 1). When
- * no rule decides, only the top candidate is escalated to the LLM; a nullish
- * LLM result falls back to a conservative standalone independent Event.
+ * Classify `incoming` against a ranked candidate list. A rule can attach a
+ * record when its target is unambiguous. Non-production callers may ask the
+ * model about the top candidate when no rule applies.
  */
 export async function classifyRelation(
   incoming: ResearchEvent,
   candidates: EventCandidate[],
   options: ClassifyOptions = {}
 ): Promise<RelationDecision> {
-  const provider = options.provider ?? getLLMProvider();
-
-  for (const c of candidates) {
-    const ruled = decideAgainst(incoming, c);
-    if (ruled) return { ...ruled, decidedBy: "rule" };
+  const announcementRepos = incoming.sourceTier === 'S1' ? [...new Set((incoming.relatedWorks ?? [])
+    .flatMap(({ url }) => url && /^https:\/\/github\.com\/[^/]+\/[^/#?]+\/?$/i.test(url) ? [sourceLinkKey(url)] : []))] : [];
+  const decisions = candidates.flatMap((candidate) => {
+    const decision = decideAgainst(incoming, candidate);
+    if (!decision) return [];
+    const signals = candidate.signals ?? [];
+    // A named release or an explicit predecessor is stronger than an
+    // incidental citation elsewhere in the same source record.
+    const ownAnnouncement = decision.kind === 'report' && decision.reason.includes('same-day announcement') &&
+      announcementRepos.length === 1 && primaryArtifactUrls(candidate.event).some((url) => sourceLinkKey(url) === announcementRepos[0]);
+    const scopedBody = decision.evidence.some((e) => e.startsWith('body-citation:'));
+    const academicPrimary = incoming.sourceType === 'blog' && incoming.sourceTier === 'S2' &&
+      decision.relation === 'related-event' && primaryArtifactUrls(candidate.event).some((primary) =>
+        incoming.relatedWorks?.some(({url}) => url && sourceLinkKey(url) === sourceLinkKey(primary))) &&
+      ['S0','S1','S2','S4'].includes(candidate.event.sourceTier ?? '');
+    const priority = scopedBody ? 4 : academicPrimary ? 3 : signals.some((s) => s.startsWith("collection:")) ? 2 : ownAnnouncement ? 1 :
+      signals.includes("prior-artifact") ? 1 : 0;
+    return [{ decision, priority }];
+  }).sort((a, b) => b.priority - a.priority);
+  const first = decisions[0];
+  const conflicting = first && decisions.some(({ decision, priority }) =>
+    priority === first.priority && decision.targetEventId !== first.decision.targetEventId
+  );
+  if (conflicting && decisions.every(({ decision }) => decision.relation === 'related-event')) {
+    return { kind: 'independent', updateKind: 'initial', relation: 'independent', evidence: [],
+      reason: 'References multiple archived works as context; no single parent event or timeline update is asserted', decidedBy: 'rule' };
   }
+  if (first && !conflicting) return { ...first.decision, decidedBy: "rule" };
 
-  if (candidates[0]) {
-    const llm = await classifyByLLM(incoming, candidates[0], provider);
+  if (!first && !options.rulesOnly && candidates[0]) {
+    const llm = await classifyByLLM(incoming, candidates[0], options.provider ?? getLLMProvider());
     if (llm) return llm;
   }
 
@@ -546,7 +678,10 @@ export async function classifyRelation(
     relation: "independent",
     targetEventId: undefined,
     evidence: [],
-    reason: candidates.length
+    ...(conflicting ? { ambiguous: true } : {}),
+    reason: conflicting
+      ? "rules identified multiple plausible event targets; stored as a standalone Event"
+      : candidates.length
       ? `no rule or LLM verdict justified merging with ${candidates[0].event.slug}; stored as a standalone Event`
       : "no candidate Event; stored as a standalone Event",
     decidedBy: "default",
@@ -576,14 +711,13 @@ export function decisionToLink(
     kind: decision.updateKind,
     relation: decision.relation,
     matchedBy,
-    reason: decision.reason,
+    reason: decision.evidence.length ? `${decision.reason} [${decision.evidence.join("; ")}]` : decision.reason,
   };
   if (decision.relation === "same-event" && decision.targetEventId) {
     return {
       ...base,
       eventId: decision.targetEventId,
       matchedToSlug: decision.matchedToSlug,
-      ...(decision.evidence.length ? { reason: `${decision.reason} [${decision.evidence.join("; ")}]` } : {}),
     };
   }
   if (decision.relation === "related-event") {

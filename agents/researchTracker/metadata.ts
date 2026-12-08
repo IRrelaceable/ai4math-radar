@@ -1,5 +1,7 @@
 import type { EcosystemMetadata, EventType, RawResearchItem } from "@/types";
 import { getLLMProvider, type LLMProvider } from "@/lib/llm/provider";
+import { promptAbstract } from "@/lib/utils";
+import { materialText } from '@/lib/documents/reader';
 
 /**
  * Structured ecosystem details for people / institutions / funding / policy
@@ -216,6 +218,7 @@ async function translateMetadataToChinese(
     const response = await provider.complete(JSON.stringify(en), {
       system: TRANSLATE_SYSTEM,
       maxTokens: 900,
+      thinking: 'disabled',
     });
     // The translated object IS the top-level metadata shape.
     return parseMetadataResponse(response, eventType)?.en;
@@ -241,13 +244,13 @@ export async function extractEcosystemMetadata(
   const prompt =
     `Event class: ${eventType}\n` +
     `Title: ${item.title}\n\n` +
-    `Abstract: ${item.abstract?.trim() || "(none)"}\n\n` +
+    `Source material: ${promptAbstract(materialText(item), 18000)}\n\n` +
     `Source: ${item.source}\n\n` +
     `Fill only these keys when the text supports them:\n${fields}\n\n` +
     `Also include the same object under "zh" with Chinese prose values.`;
 
   try {
-    const response = await provider.complete(prompt, { system: SYSTEM, maxTokens: 900 });
+    const response = await provider.complete(prompt, { system: SYSTEM, maxTokens: 900, thinking: 'disabled' });
     const parsed = parseMetadataResponse(response, eventType);
     if (!parsed) return undefined;
     if (parsed.zh || !hasProse(parsed.en)) return parsed;

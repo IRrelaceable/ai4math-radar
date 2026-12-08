@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LLMProvider } from "@/lib/llm/provider";
 import type { ResearchEvent } from "@/types";
+import { planWatchTargets } from "@/lib/watch/targets";
 import {
   contentFingerprint,
   detectWatchChanges,
@@ -52,6 +53,27 @@ const ACCEPTED =
   '"summaryZh":"两篇手稿从该发布中撤回。","date":"2026-11-18","reason":"correction to the corpus"}';
 
 describe("watch change detection", () => {
+  it("finds a shared changelog automatically, retaining both candidate event lines and one fetch", async () => {
+    const log = "https://github.com/example/project/blob/main/CHANGELOG.md";
+    const event = (id: string, sourceUrl: string): ResearchEvent => ({
+      id, slug: id, title: id, summary: "", significance: "", sourceUrl, sourceType: "github", sourceTier: "S0",
+      date: "2026-11-01", researchArea: target.researchArea, authors: [], relatedWorks: [], createdAt: "", updatedAt: "",
+    });
+    const secondLog = "https://github.com/another/other/blob/main/history.md";
+    const plans = planWatchTargets([event("first", log), event("second", `${log}#version`), event("third", secondLog)], []);
+    expect(plans).toHaveLength(2);
+    const [shared] = plans;
+    expect(shared.contexts.map(({ event }) => event.id)).toEqual(["first", "second"]);
+    const requested: string[] = [];
+    const result = await detectWatchChanges([shared.document], {}, async (url) => {
+      requested.push(url);
+      return new Response("## [v1.2.0] - 2026-11-18\nRelease notes");
+    });
+    expect(requested).toEqual(["https://raw.githubusercontent.com/example/project/main/CHANGELOG.md"]);
+    expect(result.nextState[shared.document.id].sections).toEqual({ "2026-11-18": "Release notes" });
+    expect(planWatchTargets([event("first", log)], [{ ...shared.document, enabled: false }])).toEqual([]);
+  });
+
   it("hashes whole documents deterministically", () => {
     expect(contentFingerprint("a\nb")).toBe(contentFingerprint("a\nb"));
     expect(contentFingerprint("a\nb")).not.toBe(contentFingerprint("a\nc"));

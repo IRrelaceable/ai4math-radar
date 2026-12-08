@@ -9,6 +9,7 @@ export default defineConfig({
     },
   },
   test: {
+    env: { RADAR_STORAGE: 'json' },
     environment: "node",
     include: ["lib/**/*.test.ts", "data/**/*.test.ts", "agents/**/*.test.ts"],
   },

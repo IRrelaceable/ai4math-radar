@@ -1,0 +1,158 @@
+{
+  "ziv-meets-sumcheck-zero-knowledge-proofs-of-floating-point-llm-inference": {
+    "attemptedAt": "2026-11-24T08:59:50.430Z"
+  },
+  "does-a-frontier-large-language-model-know-what-it-can-solve-a-100-conjecture-calibration-study": {
+    "attemptedAt": "2026-11-24T08:59:50.826Z"
+  },
+  "improving-semantic-equivalence-in-research-level-math-formalization": {
+    "attemptedAt": "2026-11-24T08:59:51.249Z"
+  },
+  "hiersva-a-data-synthesis-pipeline-dataset-and-benchmark-for-llm-driven-hierarchical-hardware-formal-verification": {
+    "attemptedAt": "2026-11-24T08:59:52.241Z"
+  },
+  "moonshine-conjecture-formalized": {
+    "attemptedAt": "2026-11-24T08:59:52.974Z"
+  },
+  "gtbench-a-curriculum-grounded-benchmark-for-evaluating-llms-as-mathematical-research-assistants-in-graph-theory": {
+    "attemptedAt": "2026-11-24T08:59:53.616Z"
+  },
+  "budget-aware-predict-and-verify-theorem-proving-with-heterogeneous-llm-solvers": {
+    "attemptedAt": "2026-11-24T09:09:01.466Z"
+  },
+  "self-verifiable-llm-driven-science-and-why-it-needs-human-researchers": {
+    "attemptedAt": "2026-11-24T09:09:01.914Z"
+  },
+  "coherence-by-construction-synthesizing-cti-knowledge-graphs-and-the-formal-limits-of-coherence-validation": {
+    "attemptedAt": "2026-11-24T09:09:02.325Z"
+  },
+  "snapjudge-multimodal-ai-detection-for-math-heavy-scientific-text": {
+    "attemptedAt": "2026-11-24T09:09:02.748Z"
+  },
+  "a-diophantine-definition-of-mathbb-z-in-mathbb-q-1ih6ae": {
+    "attemptedAt": "2026-11-24T09:09:03.173Z"
+  },
+  "proof-checking-continuous-reachability": {
+    "attemptedAt": "2026-11-24T09:09:03.638Z"
+  },
+  "nl2agbench-benchmarking-llm-auto-formalization-for-alphageometry": {
+    "attemptedAt": "2026-11-24T09:09:04.063Z"
+  },
+  "formally-verified-semidefinite-programming": {
+    "attemptedAt": "2026-11-24T09:09:04.506Z"
+  },
+  "atomic-mathreasoner-instance-level-composition-of-atomic-reasoning-skills-for-mathematical-llms": {
+    "attemptedAt": "2026-11-24T09:09:04.939Z"
+  },
+  "isabelle-pool-server-a-pooled-verification-service-for-prover-training-and-multi-agent-proving": {
+    "attemptedAt": "2026-11-24T09:09:05.411Z"
+  },
+  "from-sorry-to-qed-refining-llm-math-proofs-via-angelic-execution": {
+    "attemptedAt": "2026-11-24T09:09:06.061Z"
+  },
+  "mcts-is-counting-the-wrong-thing-learning-exploration-counts-for-llm-reasoning": {
+    "attemptedAt": "2026-11-24T09:09:06.635Z"
+  },
+  "daps-dependency-aware-premise-selection-for-llm-theorem-proving-nra4bf": {
+    "attemptedAt": "2026-11-24T09:09:07.177Z"
+  },
+  "python-code-generation-for-isabelle-hol": {
+    "attemptedAt": "2026-11-24T09:09:07.742Z"
+  },
+  "formalizing-the-intrinsic-dimension-of-objective-landscapes-by-a-generalized-notion-of-co-dimension-1vk2b7": {
+    "attemptedAt": "2026-11-24T09:09:08.314Z"
+  },
+  "a-conditional-no-hair-theorem-for-transformers-how-language-models-forget-their-prompt-klcivw": {
+    "attemptedAt": "2026-11-24T09:09:08.920Z"
+  },
+  "path-abstraction-for-markov-reward-models-an-isabelle-formalisation-in-a-free-monoid-view": {
+    "attemptedAt": "2026-11-24T09:09:09.506Z"
+  },
+  "from-constraints-to-causality-petri-net-encodings-for-explaining-binary-neural-network-inference": {
+    "attemptedAt": "2026-11-24T09:09:10.128Z"
+  },
+  "core-concept-oriented-reinforcement-for-bridging-the-definition-application-gap-in-mathematical-reasoning": {
+    "attemptedAt": "2026-11-24T09:09:10.791Z"
+  },
+  "theory-scale-auto-formalization-of-logic-for-computer-science": {
+    "attemptedAt": "2026-11-24T09:09:11.391Z"
+  },
+  "turing-agent-agentic-formal-verification-for-mathematical-research": {
+    "attemptedAt": "2026-11-24T09:09:12.010Z"
+  },
+  "crossing-numbers-of-complete-graphs-the-independent-odd-crossing-number": {
+    "attemptedAt": "2026-11-24T09:09:12.647Z"
+  },
+  "rethinking-supervision-scaling-in-on-policy-distillation-from-dense-supervision-to-stochastic-horizons": {
+    "attemptedAt": "2026-11-24T09:09:13.257Z"
+  },
+  "regularized-score-centering": {
+    "attemptedAt": "2026-11-24T09:09:14.210Z"
+  },
+  "functional-compression-as-occam-s-razor-algebraic-complexity-from-sensitivity-minimization": {
+    "attemptedAt": "2026-11-25T02:38:25.623Z"
+  },
+  "discovering-formally-verified-quantum-programs-with-ai-1kfyz0": {
+    "attemptedAt": "2026-11-25T02:38:25.739Z"
+  },
+  "generative-ai-and-the-crisis-of-higher-education-assessments-examining-ai-proofing-strategies-for-college-level-assessments": {
+    "attemptedAt": "2026-11-25T02:38:25.826Z"
+  },
+  "auxspec-learning-to-autoformalize-program-specifications-via-executable-postconditions": {
+    "attemptedAt": "2026-11-25T02:38:25.918Z"
+  },
+  "formally-verified-certification-of-unsolvability-of-temporal-planning-problems": {
+    "attemptedAt": "2026-11-25T02:38:26.003Z"
+  },
+  "a-multi-prover-interactive-protocol-for-certification-of-resolution-refutations-164gnd": {
+    "attemptedAt": "2026-11-25T02:38:26.083Z"
+  },
+  "flex-a-foundational-proof-producing-horn-solver": {
+    "attemptedAt": "2026-11-25T02:38:26.164Z"
+  },
+  "compcert4lean-porting-a-verified-c-compiler-to-lean-in-six-weeks-with-parallel-coding-agents": {
+    "attemptedAt": "2026-11-25T02:38:26.250Z"
+  },
+  "what-does-machine-learning-learn-from-numerical-calabi-yau-geometry-a-controlled-study-on-the-fermat-quintic": {
+    "attemptedAt": "2026-11-25T02:38:26.326Z"
+  },
+  "learning-when-to-continue-and-when-to-stop-termination-aware-opsd": {
+    "attemptedAt": "2026-11-25T02:38:26.406Z"
+  },
+  "proofcoder-continuous-reasoning-for-automated-software-verification-zzb6pq": {
+    "attemptedAt": "2026-11-30T02:48:12.651Z"
+  },
+  "reusing-formal-vlasov-maxwell-proofs-to-certify-plasma-solver-outputs": {
+    "attemptedAt": "2026-11-30T02:48:12.685Z"
+  },
+  "fcp-formal-context-protocol-for-verifying-llm-generated-artifacts": {
+    "attemptedAt": "2026-11-30T02:48:48.493Z"
+  },
+  "agent-guided-process-verification-for-mathematical-self-correction": {
+    "attemptedAt": "2026-11-30T02:48:48.525Z"
+  },
+  "guiding-ai-agents-to-generate-conjectures-by-encoding-how-theorems-build-on-one-another": {
+    "attemptedAt": "2026-11-30T02:48:48.557Z"
+  },
+  "high-dimensional-limit-theorems-for-adaptive-variants-of-sgd-i-ballistic-limits": {
+    "attemptedAt": "2026-11-30T02:48:48.588Z"
+  },
+  "verusage-bench-a-benchmark-suite-for-rust-system-verification": {
+    "attemptedAt": "2026-11-30T02:48:48.620Z"
+  },
+  "trustbound-mechanized-completeness-for-payment-epochs-initiated-by-ai-agents": {
+    "attemptedAt": "2026-12-08T02:47:27.036Z"
+  },
+  "proofloom-proof-obligation-driven-theory-construction-for-autoformalizing-research-level-stochastic-optimization-1vmwhd": {
+    "attemptedAt": "2026-12-08T02:47:27.079Z"
+  },
+  "biverify-closing-the-loop-between-backward-and-forward-verification-for-mathematical-self-correction-5hza1h": {
+    "attemptedAt": "2026-12-08T02:47:27.120Z"
+  },
+  "amtfv-agentic-mathematical-tool-flow-verification-for-llm-self-correction": {
+    "attemptedAt": "2026-12-08T02:47:27.161Z"
+  },
+  "archer-from-rationale-imitation-to-executable-reasoning-in-small-language-models": {
+    "attemptedAt": "2026-12-08T02:47:27.203Z"
+  }
+}

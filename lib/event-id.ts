@@ -4,7 +4,7 @@
  * without a circular import. Pure functions only.
  */
 
-import type { EventLink, ResearchEvent } from "@/types";
+import type { EventLink, EventRelationEdge, ResearchEvent } from "@/types";
 import { curatedEventLinks } from "@/data/seed/event-links";
 
 /** A retrieved candidate Event and the evidence that produced it. */
@@ -40,4 +40,26 @@ export function eventIdOf(
   event: Pick<ResearchEvent, "id" | "slug" | "tracking">
 ): string {
   return eventLinkOf(event)?.eventId ?? defaultEventId(event);
+}
+
+/** Primary artifacts identify a result. Referenced repositories remain context. */
+export function primaryArtifactUrls(event: ResearchEvent): string[] {
+  const urls = [event.sourceUrl, event.paperUrl].filter((url): url is string => Boolean(url));
+  if (!event.githubUrl) return urls;
+  const repo = /^https:\/\/github\.com\/[^/]+\/([^/#?]+)/i.exec(event.githubUrl)?.[1];
+  const normalized = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const name = repo ? normalized(repo) : "";
+  const confirmed = event.sources?.some((source) =>
+    source.role === "original-artifact" && source.url === event.githubUrl);
+  if (confirmed || (name.length >= 6 && normalized(event.title).includes(name))) urls.push(event.githubUrl);
+  return urls;
+}
+
+/** Supplementary sources retain detail URLs and appear inside their event line. */
+export function isEventRecord(event: ResearchEvent): boolean {
+  return eventLinkOf(event)?.kind !== "report";
+}
+
+export function isExternalResponse(edge: EventRelationEdge, eventId: string): boolean {
+  return edge.toEventId === eventId && ["response", "commentary", "overturn"].some((kind) => edge.kind === kind);
 }

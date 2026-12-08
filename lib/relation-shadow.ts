@@ -1,30 +1,25 @@
 import { classifyRelation } from "@/lib/relation-classifier";
-import { eventIdOf, eventLinkOf, findCandidates } from "@/lib/tracking";
-import type { LLMProvider } from "@/lib/llm/provider";
-import type { ResearchEvent } from "@/types";
-
-// The first live observation samples the rules alone. It uses no additional
-// model quota and remains comparable when the configured provider is down.
-const ruleOnlyProvider: LLMProvider = {
-  id: "mock",
-  async complete() {
-    throw new Error("Rule-only shadow evaluation cannot call a model");
-  },
-};
+import { eventIdOf, eventLinkOf, findCandidates, recordForMatching } from "@/lib/tracking";
+import type { RawResearchItem, ResearchEvent } from "@/types";
 
 export async function observeTrackingRelations(
   incoming: ResearchEvent[],
   currentAssignments: ResearchEvent[],
   existing: ResearchEvent[],
+  materials?: ReadonlyMap<string, RawResearchItem>,
 ) {
   const assignmentsBySlug = new Map(currentAssignments.map((record) => [record.slug, record]));
   const context = new Map(existing.map((record) => [record.slug, record]));
   const rows = [];
-  for (const record of incoming) {
+  for (const record of [...incoming].sort((a, b) => a.date.localeCompare(b.date))) {
     const assigned = assignmentsBySlug.get(record.slug);
     const current = assigned ? eventLinkOf(assigned) : undefined;
-    const candidates = findCandidates(record, [...context.values()]);
-    const proposed = await classifyRelation(record, candidates, { provider: ruleOnlyProvider });
+    const material = materials?.get(record.slug);
+    const incoming = recordForMatching(record, material);
+    const candidates = findCandidates(incoming, [...context.values()].filter((event) =>
+      event.slug !== record.slug && event.date <= record.date
+    ));
+    const proposed = await classifyRelation(incoming, candidates, { rulesOnly: true });
     const currentTarget = current?.relation === "related-event"
       ? current.relatedTo?.eventId
       : current?.relation === "same-event" ? current.eventId : undefined;
@@ -50,7 +45,8 @@ export async function observeTrackingRelations(
         reason: current.reason,
       },
       proposed,
-      evidenceOrigin: proposed.evidenceQuote ? "event summary or significance" : undefined,
+      evidenceOrigin: proposed.evidenceQuote === record.title ? "event title" :
+        proposed.evidenceQuote ? (material ? "original source excerpt" : "event summary or significance") : undefined,
       agrees: Boolean(current && current.relation === proposed.relation &&
         current.kind === proposed.updateKind && currentTarget === proposed.targetEventId),
     });

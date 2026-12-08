@@ -1,15 +1,15 @@
+import { withStorageTransaction } from '@/lib/db/sqlite';
 import { loadEnv } from "./env";
 import { SeedStore } from "@/lib/db/seedStore";
 import { appendIngestedEvents } from "@/lib/db/ingested";
 import { writeStaticData } from "@/lib/buildDataset";
-import { eventIdOf, eventLinkOf } from "@/lib/tracking";
 import {
   detectWatchChanges,
   judgeWatchChange,
   watchChangeToEvent,
-  type WatchTarget,
 } from "@/lib/watch";
 import { readWatchState, readWatchTargets, writeWatchState } from "@/lib/watch/store";
+import { planWatchTargets } from "@/lib/watch/targets";
 import { missingChineseCardFields } from "@/lib/i18n/quality";
 import type { ResearchEvent } from "@/types";
 
@@ -38,28 +38,19 @@ function parseArgs(argv: string[]): Options {
   return options;
 }
 
-/** The canonical (initial) source record of an Event line, for LLM context. */
-function contextFor(target: WatchTarget, all: ResearchEvent[]) {
-  const members = all.filter((event) => eventIdOf(event) === target.eventId);
-  return members.find((event) => (eventLinkOf(event)?.kind ?? "initial") === "initial");
-}
-
 async function main() {
   loadEnv();
   const options = parseArgs(process.argv.slice(2));
   const configured = readWatchTargets();
   const allEvents = await new SeedStore().listEvents();
-  const byTarget = new Map(configured.flatMap((target) => {
-    const context = contextFor(target, allEvents);
-    if (context) return [[target.id, { target, context }] as const];
-    console.log(`[watch] ${target.id}: no initial record for Event ${target.eventId}`);
-    return [];
-  }));
-  const targets = [...byTarget.values()].map(({ target }) => target);
+  const plans = planWatchTargets(allEvents, configured);
+  const byTarget = new Map(plans.map(({ document, contexts }) => [document.id, contexts]));
+  const targets = plans.map(({ document }) => document);
   if (targets.length === 0) {
-    console.log("No enabled watch targets in data/watch/targets.json.");
+    console.log("No dated changelog targets found in the archive or configuration.");
     return;
   }
+  console.log(`[watch] ${targets.length} documents across ${new Set(plans.flatMap(({ contexts }) => contexts.map(({ target }) => target.eventId))).size} event lines`);
 
   const state = readWatchState();
   const { changes, nextState, trace } = await detectWatchChanges(targets, state);
@@ -76,28 +67,36 @@ async function main() {
   let skipped = 0;
 
   for (const change of changes) {
-    const source = byTarget.get(change.targetId);
-    if (!source) continue;
-    const { target, context } = source;
+    const contexts = byTarget.get(change.targetId);
+    if (!contexts) continue;
     if (existing.has(`watch-${change.id}`)) {
       completed.add(change.id);
       rebuild = true;
       continue;
     }
-    const decision = await judgeWatchChange(change, target, context);
-    if (decision.status === "retry") {
-      console.warn(`[watch] ${change.id}: pending retry (${decision.reason})`);
+    const candidates = contexts.filter(({ event }) => event.date <= change.date);
+    const decisions = await Promise.all(candidates.map(async ({ target, event }) => ({
+      target, decision: await judgeWatchChange(change, target, event),
+    })));
+    const retry = decisions.find(({ decision }) => decision.status === "retry")?.decision;
+    if (retry?.status === "retry") {
+      console.warn(`[watch] ${change.id}: pending retry (${retry.reason})`);
       continue;
     }
-    const { verdict } = decision;
-    if (!verdict.belongs || !verdict.kind) {
-      console.log(
-        `[watch] ${change.id}: not a development (${verdict.reason ?? "no reason"}); skipped`
-      );
+    const matches = decisions.flatMap(({ target, decision }) => decision.status === "decided" && decision.verdict.belongs
+      ? [{ target, verdict: decision.verdict }] : []);
+    if (matches.length > 1) {
+      console.warn(`[watch] ${change.id}: pending retry (multiple event lines claim this section)`);
+      continue;
+    }
+    const match = matches[0];
+    if (!match) {
+      console.log(`[watch] ${change.id}: not a development of any candidate; skipped`);
       skipped += 1;
       completed.add(change.id);
       continue;
     }
+    const { target, verdict } = match;
     const event = watchChangeToEvent(change, target, verdict);
     const missing = missingChineseCardFields(event);
     if (missing.length > 0) {
@@ -119,23 +118,22 @@ async function main() {
     return;
   }
 
-  if (accepted.length > 0) {
-    const result = appendIngestedEvents(accepted);
-    console.log(`\nStored +${result.added} ~${result.updated} watch update(s).`);
-    rebuild = true;
-  }
+  withStorageTransaction(() => {
+    if (accepted.length > 0) {
+      const result = appendIngestedEvents(accepted);
+      console.log(`\nStored +${result.added} ~${result.updated} watch update(s).`);
+      rebuild = true;
+    }
+    if (completed.size > 0) {
+      for (const target of targets) {
+        const entry = nextState[target.id];
+        if (entry?.pending) entry.pending = entry.pending.filter(change => !completed.has(change.id));
+      }
+      writeWatchState(nextState);
+    }
+  });
   if (rebuild) {
-    const rows = await writeStaticData();
-    for (const row of rows) {
-      console.log(`[data] ${row.lang}: ${row.events} events, ${row.kb} KB`);
-    }
-  }
-  if (completed.size > 0) {
-    for (const target of targets) {
-      const entry = nextState[target.id];
-      if (entry?.pending) entry.pending = entry.pending.filter((change) => !completed.has(change.id));
-    }
-    writeWatchState(nextState);
+    for (const row of await writeStaticData()) console.log(`[data] ${row.lang}: ${row.events} events, ${row.kb} KB`);
   }
   console.log(`Done: ${accepted.length} appended, ${skipped} rejected, ${pending} pending.`);
 }

@@ -1,0 +1,20 @@
+[
+  {
+    "key": "e0da9f760400fb6fa80c5ec0fc87e48b0a71293ff6b4d4c548fde32a5bf043f9",
+    "item": {
+      "id": "imo-official:https://www.imo-official.org/",
+      "externalId": "https://www.imo-official.org/",
+      "sourceId": "imo-official",
+      "title": "IMO - International Mathematical Olympiad",
+      "abstract": "The official website of the International Mathematical Olympiad",
+      "url": "https://www.imo-official.org/",
+      "source": "International Mathematical Olympiad",
+      "sourceType": "education",
+      "sourceTier": "S1",
+      "eventType": "PolicyCommunity",
+      "allowNonAI4Math": true
+    },
+    "collectedAt": "2026-11-23T10:53:09.282Z",
+    "handled": true
+  }
+]

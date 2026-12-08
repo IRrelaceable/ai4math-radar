@@ -1,0 +1,30 @@
+[
+  {
+    "key": "1e4f66a57c65697b4d1155ac6dfda9c72a6dca2ea59f3472c2c1e4be458f0353",
+    "item": {
+      "id": "https://ww3.math.ucla.edu/?p=34320",
+      "externalId": "https://ww3.math.ucla.edu/?p=34320",
+      "sourceId": "ucla-math-news",
+      "title": "Professor Inwon Kim named 2027 AMS Fellow",
+      "abstract": "UCLA Professor Inwon Kim joins the Class of 2027 Fellows of the American Mathematical Society (AMS) in recognition of her outstanding contributions to field of mathematics. “ I am proud to welcome the 2027 Class of AMS Fellows and congratulate them for their outstanding achievements in the mathematical sciences . This year’s class was selected from an impressive group of nominees. Each of our Fellows embodies excellence; together this class shows the many ways that mathematics invigorates human thinking and research. I congratulate each new Fellow on their achievements and look forward to watching the ways in which they will take mathematics further.” — AMS President Ravi Vakil on the 2027 Class of Fellows of the AMS. To view full list of 2027 AMS Fellows and past Fellows, click here . Source: Press Release by AMS on November 3, 2026. The post Professor Inwon Kim named 2027 AMS Fellow appeared first on UCLA Mathematics .",
+      "referenceUrls": [
+        "https://www.math.ucla.edu/~ikim/",
+        "https://www.ams.org/cgi-bin/fellows/fellows_by_year.cgi",
+        "https://ww3.math.ucla.edu/professor-inwon-kim-named-2027-ams-fellow/",
+        "https://ww3.math.ucla.edu/"
+      ],
+      "url": "https://ww3.math.ucla.edu/professor-inwon-kim-named-2027-ams-fellow/",
+      "source": "UCLA Mathematics",
+      "sourceType": "news",
+      "sourceTier": "S1",
+      "eventType": "People",
+      "allowNonAI4Math": true,
+      "publishedAt": "2026-11-04",
+      "authors": [
+        "Zenith Farin"
+      ]
+    },
+    "collectedAt": "2026-11-23T10:35:06.232Z",
+    "handled": true
+  }
+]

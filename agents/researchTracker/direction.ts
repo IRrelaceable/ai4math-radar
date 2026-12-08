@@ -245,7 +245,7 @@ export async function analyzeDirectionText(
   try {
     // 1500, not 500: the three-step reply carries three prose fields plus the
     // verdict, and a tight cap truncates the JSON mid-string.
-    response = await provider.complete(prompt, { system: DIRECTION_SYSTEM, maxTokens: 1500 });
+    response = await provider.complete(prompt, { system: DIRECTION_SYSTEM, maxTokens: 1500, thinking: 'disabled' });
   } catch (error) {
     console.warn(`[ai4math] direction classification failed for "${label}".`, String(error).slice(0, 200));
     return undefined;

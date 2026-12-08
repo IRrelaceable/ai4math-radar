@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { EVENT_TYPES, SOURCE_TIERS } from "@/types";
 import { OFFICIAL_SOURCE_DEFINITIONS, SOURCE_TIER_TABLE, createOfficialSource, resolveSourceTier } from "./catalog";
 import { getLiveResearchSources } from "./index";
-import { parseFeedBlock } from "./rss";
+import { createRssSource, mentionsKeyword, parseFeedBlock } from "./rss";
+import type { EventType } from "@/types";
 
 describe("official source catalog", () => {
   it("covers every primary ecosystem class", () => {
@@ -13,7 +14,7 @@ describe("official source catalog", () => {
   });
 
   it("creates one source adapter per catalog entry", () => {
-    const sources = OFFICIAL_SOURCE_DEFINITIONS.map(createOfficialSource);
+    const sources = OFFICIAL_SOURCE_DEFINITIONS.map((definition) => createOfficialSource(definition));
     expect(sources).toHaveLength(OFFICIAL_SOURCE_DEFINITIONS.length);
     expect(new Set(sources.map((source) => source.id)).size).toBe(sources.length);
   });
@@ -63,6 +64,53 @@ describe("official source catalog", () => {
     expect(resolveSourceTier({ sourceUrl: "https://www.quantamagazine.org/story" })).toBe("S3");
     expect(resolveSourceTier({ sourceUrl: "https://mathandai.org/declaration" })).toBe("S4");
     expect(resolveSourceTier({ sourceUrl: "https://unknown.example/post" })).toBeUndefined();
+  });
+
+  it("classifies observed funding and policy headline wording", () => {
+    const ruleFor = (id: string) =>
+      OFFICIAL_SOURCE_DEFINITIONS.find((source) => source.id === id)?.eventTypeRules ?? [];
+    const classified = (id: string, title: string): EventType | undefined =>
+      (ruleFor(id) as { keywords: string[]; eventType: EventType }[]).find((rule) =>
+        mentionsKeyword(title, rule.keywords)
+      )?.eventType;
+
+    expect(classified("simons-foundation-news", "New $70M Philanthropic Effort Creates 120 Research Positions")).toBe("Funding");
+    expect(classified("mit-news-math", "NSF renews support for MIT-led AI and physics institute")).toBe("Funding");
+    expect(classified("newton-institute", "Statement from INI Director on 722 OpenAI results")).toBe("PolicyCommunity");
+    expect(classified("matrix-institute", "MATRIX and South Australian Department for Education Launch 2025 MathsCraft Partnership")).toBe("PolicyCommunity");
+  });
+
+  it("does not pull award headlines into funding", () => {
+    const rules = OFFICIAL_SOURCE_DEFINITIONS.find((source) => source.id === "austms-news")?.eventTypeRules ?? [];
+    const classified = (title: string) =>
+      (rules as { keywords: string[]; eventType: EventType }[]).find((rule) =>
+        mentionsKeyword(title, rule.keywords)
+      )?.eventType;
+
+    expect(classified("Call for nominations for AustMS prizes, awards and fellowships 2026")).toBe("PolicyCommunity");
+    expect(classified("Congratulations to Professor John Cannon")).toBe("People");
+    expect(classified("Professor Andrei Okounkov awarded Frederic Esser Nemmers Prize")).toBe("People");
+    expect(classified('Professor receives a medal for supporting mathematics education')).toBe('People');
+  });
+
+  it('filters general-science funding before assigning the Funding class', async () => {
+    const definition = OFFICIAL_SOURCE_DEFINITIONS.find(s => s.id === 'simons-foundation-news')!;
+    const titles = ['Foundation commits $25 million to autism research',
+      'New philanthropic effort supports neuroscience',
+      'New $70M philanthropic effort creates AI research positions',
+      'Foundation awards a mathematics research grant'];
+    const source = createRssSource({...definition, feedUrl: definition.url, fetchFn: async () => new Response(
+      `<rss><channel>${titles.map((title, i) => `<item><title>${title}</title><link>https://example.org/${i}</link></item>`).join('')}</channel></rss>`
+    )});
+    const kept = await source.fetchRecent();
+    expect(kept.map(e => e.title)).toEqual(titles.slice(2));
+    expect(kept.map(e => e.eventType)).toEqual(['Funding', 'Funding']);
+  });
+
+  it('does not classify ordinary technical support as funding', () => {
+    const rules = OFFICIAL_SOURCE_DEFINITIONS.find(s => s.id === 'mit-news-math')!.eventTypeRules!;
+    expect(rules.find(rule => mentionsKeyword('New AI model supports mathematical reasoning', rule.keywords))).toBeUndefined();
+    expect(rules.find(rule => mentionsKeyword('NSF renews support for an AI institute', rule.keywords))?.eventType).toBe('Funding');
   });
 
   it("normalizes RSS and Atom metadata", () => {

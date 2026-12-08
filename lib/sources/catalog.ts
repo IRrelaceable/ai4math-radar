@@ -1,14 +1,20 @@
 import { createRssSource } from "./rss";
 import { createPageSource } from "./page";
+import { ahmStatementsSource } from "./eventResponses";
+import { createCrossrefUpdateSource } from "./crossrefUpdates";
+import type { ResearchEvent } from "@/types";
 import { createSitemapSource } from "./sitemap";
 import { readCustomSources } from "./custom";
+import { createChangelogSource } from './changelog';
+import { createAllEventDiscovery, createAllEventNewsDiscovery } from './eventDiscovery';
+import { createAxiomResearchSource } from './axiomMirror';
 import type { EventType, Lab, ResearchArea, SourceType, SourceTier } from "@/types";
 import type { ResearchSource } from "./index";
 
 export interface SourceDefinition {
   id: string;
   label: string;
-  mode: "rss" | "page" | "sitemap";
+  mode: "rss" | "page" | "sitemap" | "axiom-research" | "doi-updates" | "changelog" | 'event-discovery' | 'event-news-discovery';
   url: string;
   /** Sitemap mode: keep only article paths, not site chrome. */
   pathPattern?: RegExp;
@@ -28,6 +34,10 @@ export interface SourceDefinition {
   excludeKeywords?: string[];
   matchTitleOnly?: boolean;
   eventTypeRules?: { keywords: string[]; eventType: EventType }[];
+  historyPages?: number;
+  hydrateArticles?: boolean;
+  /** Per-source fetch timeout for slow personal feeds. */
+  timeoutMs?: number;
 }
 
 /**
@@ -42,6 +52,8 @@ const DEPARTMENT_NEWS_KEYWORDS = [
   "grant", "gift", "donat", "endow", "million", "scholarship", "fellowship",
   "invests", "call for", "nominations open", "applications open", "joins as",
   "launch", "memorial",
+  // Include dated institutional renewals and statements for classification.
+  "renews", "renewed", "philanthropic", "statement", "partnership", "declaration",
 ];
 
 const DEPARTMENT_NEWS_EXCLUDES = [
@@ -51,8 +63,8 @@ const DEPARTMENT_NEWS_EXCLUDES = [
 
 /** Ordered: a call for nominations mentions the prize name, so it must win first. */
 const DEPARTMENT_NEWS_RULES: { keywords: string[]; eventType: EventType }[] = [
-  { keywords: ["call for", "nominations open", "applications open"], eventType: "PolicyCommunity" },
-  { keywords: ["funding", "grant", "gift", "donat", "endow", "million", "scholarship", "fellowship", "invests"], eventType: "Funding" },
+  { keywords: ["call for", "nominations open", "applications open", "statement", "partnership", "declaration"], eventType: "PolicyCommunity" },
+  { keywords: ["funding", "grant", "gift", "donat", "endow", "million", "scholarship", "fellowship", "invests", "renews support", "renewed support", "financial support", "philanthropic"], eventType: "Funding" },
   { keywords: ["prize", "award", "medal", "elected", "named", "appointed", "honor", "honour", "congratulations", "director", "chair", "retire"], eventType: "People" },
 ];
 
@@ -79,8 +91,8 @@ const INSTITUTE_ECOSYSTEM_EXCLUDES = [
 
 /** Ordered: a call for nominations mentions the prize name, so it must win first. */
 const INSTITUTE_EVENT_RULES: { keywords: string[]; eventType: EventType }[] = [
-  { keywords: ["call for", "nominations open", "applications open"], eventType: "PolicyCommunity" },
-  { keywords: ["funding", "grant", "gift", "donat", "endow", "million", "scholarship", "fellowship", "beca", "invests"], eventType: "Funding" },
+  { keywords: ["call for", "nominations open", "applications open", "statement", "partnership", "declaration"], eventType: "PolicyCommunity" },
+  { keywords: ["funding", "grant", "gift", "donat", "endow", "million", "scholarship", "fellowship", "beca", "invests", "renews support", "renewed support", "financial support", "philanthropic"], eventType: "Funding" },
   { keywords: ["prize", "award", "medal", "elected", "named", "appointed", "honor", "honour", "congratulations", "director", "chair", "retire", "premi", "talk", "lecture", "charla", "xerrada", "conferenc", "keynote", "interview"], eventType: "People" },
 ];
 
@@ -90,8 +102,16 @@ const INSTITUTE_EVENT_RULES: { keywords: string[]; eventType: EventType }[] = [
  * and a failed feed can be replaced without touching the pipeline.
  */
 export const OFFICIAL_SOURCE_DEFINITIONS: SourceDefinition[] = [
+  { id: 'event-response-search', label: 'arXiv — all-event follow-up discovery', mode: 'event-discovery', url: 'https://export.arxiv.org/api/query', sourceType: 'arxiv', defaultEventType: 'Research', sourceTier: 'S0' },
+  { id: 'event-news-search', label: 'News leads — original-source tracing required', mode: 'event-news-discovery', url: 'https://www.quantamagazine.org/mathematics/feed/', sourceType: 'news', defaultEventType: 'Research', sourceTier: 'S3' },
+  { id: 'yang-mills-changes', label: 'Yang–Mills informalization changes', mode: 'changelog', url: 'https://mgubi.org/yang-mills-informalization/CHANGELOG.html', sourceType: 'blog', defaultEventType: 'Research', sourceTier: 'S1' },
   // Official lab / company blogs and news RSS.
-  { id: "openai-news", label: "OpenAI News", mode: "rss", url: "https://openai.com/news/rss.xml", sourceType: "news", defaultEventType: "Research", sourceTier: "S1", lab: "openai" },
+  { id: "openai-news", label: "OpenAI News", mode: "rss", url: "https://openai.com/news/rss.xml", sourceType: "news", defaultEventType: "Research", sourceTier: "S1", lab: "openai", includeKeywords: ["math", "theorem", "proof", "scientific understanding"], hydrateArticles: true },
+  { id: "openai-research-archive", label: "OpenAI research archive", mode: "sitemap", url: "https://openai.com/sitemap.xml/research/", pathPattern: /^\/index\/[^/]+\/?$/, maxPages: 30, sourceType: "news", defaultEventType: "Research", sourceTier: "S1", lab: "openai", includeKeywords: ["math", "theorem", "proof", "scientific understanding"] },
+  // Axiom's own sitemap is preferred, but this host is unreachable from some
+  // egress paths. The adapter falls back to the same release's GitHub README
+  // and records a partial-fetch issue instead of reporting a clean sweep.
+  { id: "axiom-research", label: "Axiom research", mode: "axiom-research", url: "https://axiommath.ai/sitemap.xml", pathPattern: /^\/research\/(?!blog\/?$|publications\/?$)[^/]+\/?$/, maxPages: 30, sourceType: "news", defaultEventType: "Research", defaultResearchArea: "Theorem Proving & Formal Mathematics", sourceTier: "S1", allowNonAI4Math: true },
   { id: "deepmind-blog", label: "Google DeepMind Blog", mode: "rss", url: "https://deepmind.google/blog/rss.xml", sourceType: "news", defaultEventType: "Research", sourceTier: "S1", lab: "deepmind" },
   { id: "google-ai-blog", label: "Google AI Blog", mode: "rss", url: "https://blog.google/technology/ai/rss/", sourceType: "news", defaultEventType: "Research", sourceTier: "S1" },
   // Anthropic publishes no RSS at all, and model announcements land on
@@ -113,11 +133,15 @@ export const OFFICIAL_SOURCE_DEFINITIONS: SourceDefinition[] = [
   // list here is ecosystem vocabulary plus maths, not "any item".
   { id: "mit-news-math", label: "MIT News — Mathematics", mode: "rss", url: "https://news.mit.edu/rss/topic/mathematics", sourceType: "news", defaultEventType: "Institutions", allowNonAI4Math: true, includeKeywords: ["AI", "Fields Medal", "prize", "award", "elected", "named", "appointed", "funding", "grant", "fellowship", "scholars", "NSF", "Putnam", "institute", "launch"], excludeKeywords: ["Boston Public Radio", "QS ranks", "in the media", "Remembering", "obituary", "protein language models", "ethics of catastrophe", "American Physical Society", "welcomed new faculty"], eventTypeRules: [
     { keywords: ["Fields Medal", "prize", "award", "elected", "named", "appointed", "accept", "win", "scholarship"], eventType: "People" },
-    { keywords: ["funding", "grant", "renewed", "invests", "supports"], eventType: "Funding" },
+    // "NSF renews support for MIT-led AI and physics institute" is a grant
+    // renewal; "renewed" alone misses the present-tense headline.
+    { keywords: ["funding", "grant", "renews support", "renewed support", "financial support", "invests"], eventType: "Funding" },
   ], sourceTier: "S1" },
   { id: "newton-institute", label: "Isaac Newton Institute for Mathematical Sciences", mode: "rss", url: "https://www.newton.ac.uk/feed/", sourceType: "news", defaultEventType: "Institutions", allowNonAI4Math: true, excludeKeywords: ["Remembering", "obituary", "passed away"], eventTypeRules: [
     { keywords: ["awarded funding", "funding"], eventType: "Funding" },
-    { keywords: ["call for action", "applications open"], eventType: "PolicyCommunity" },
+    // A director's public statement on the OpenAI results is a community
+    // position, not an appointment — statement must precede the People rule.
+    { keywords: ["call for action", "applications open", "statement"], eventType: "PolicyCommunity" },
     { keywords: ["appointed", "elected", "prize", "award"], eventType: "People" },
   ], sourceTier: "S1" },
   { id: "ipam-ai-math", label: "IPAM — AI & mathematics", mode: "rss", url: "https://www.ipam.ucla.edu/feed/", sourceType: "news", defaultEventType: "Institutions", allowNonAI4Math: true, excludeKeywords: ["Remembering", "Obituary", "White Paper", "Annual Newsletter"], eventTypeRules: [
@@ -125,7 +149,7 @@ export const OFFICIAL_SOURCE_DEFINITIONS: SourceDefinition[] = [
     // before the award rule.
     { keywords: ["call for nominations", "applications open"], eventType: "PolicyCommunity" },
     { keywords: ["awarded", "prize", "elected", "named", "receives"], eventType: "People" },
-    { keywords: ["renewed", "funding", "grant", "support"], eventType: "Funding" },
+    { keywords: ["funding", "grant", "renews support", "renewed support", "financial support"], eventType: "Funding" },
   ], sourceTier: "S1" },
 
   // Mathematics institutes and national societies. Their news feeds carry the
@@ -152,7 +176,8 @@ export const OFFICIAL_SOURCE_DEFINITIONS: SourceDefinition[] = [
   // news, so they stay narrowed to AI/mathematics wording; without the filters
   // they would drown the ecosystem classes in climate and biomedicine items.
   { id: "simons-foundation-news", label: "Simons Foundation News", mode: "rss", url: "https://www.simonsfoundation.org/feed/", sourceType: "news", defaultEventType: "Institutions", allowNonAI4Math: true, includeKeywords: ["mathemat", "artificial intelligence", "AI", "Fields Medal", "Fellows-to-Faculty"], excludeKeywords: ["Look Back", "Remembering", "Obituary"], matchTitleOnly: true, eventTypeRules: [
-    { keywords: ["award", "fellowship", "grant", "funding"], eventType: "Funding" },
+    // "New $70M Philanthropic Effort ..." names no grant/funding verb.
+    { keywords: ["award", "fellowship", "grant", "funding", "philanthropic", "million"], eventType: "Funding" },
     { keywords: ["appointed", "named", "elected", "receives"], eventType: "People" },
   ], sourceTier: "S1" },
   { id: "simons-ai-math-funding", label: "Simons Foundation AI-era mathematics effort", mode: "page", url: "https://www.simonsfoundation.org/news/simons-foundation-launches-15m-effort-to-help-mathematicians-navigate-ai-era/", sourceType: "funding", defaultEventType: "Funding", allowNonAI4Math: true, sourceTier: "S1" },
@@ -177,22 +202,23 @@ export const OFFICIAL_SOURCE_DEFINITIONS: SourceDefinition[] = [
 
   // Research metadata and artifact discovery indexes.
   { id: "openalex", label: "OpenAlex", mode: "page", url: "https://openalex.org/", sourceType: "conference", defaultEventType: "Research", sourceTier: "S1" },
-  { id: "crossref", label: "Crossref", mode: "page", url: "https://www.crossref.org/", sourceType: "conference", defaultEventType: "Research", sourceTier: "S1" },
+  { id: "crossref", label: "Crossref (editorial updates by DOI)", mode: "doi-updates", url: "https://api.crossref.org/works", sourceType: "conference", defaultEventType: "Research", sourceTier: "S0" },
   { id: "semantic-scholar", label: "Semantic Scholar", mode: "page", url: "https://www.semanticscholar.org/", sourceType: "conference", defaultEventType: "Research", sourceTier: "S1" },
 
   // Community discussion and proof-assistant ecosystems.
   { id: "lean-community", label: "Lean Community", mode: "page", url: "https://leanprover-community.github.io/", sourceType: "education", defaultEventType: "Institutions", sourceTier: "S1" },
   // Public researcher viewpoints, talks and personal research blogs.
-  { id: "terence-tao-blog", label: "Terence Tao's blog", mode: "rss", url: "https://terrytao.wordpress.com/feed/", sourceType: "blog", defaultEventType: "People", allowNonAI4Math: true, includeKeywords: ["artificial intelligence", "AI", "machine learning", "LLM", "ChatGPT", "Lean", "proof assistant"], matchTitleOnly: true, sourceTier: "S2" },
+  { id: "terence-tao-blog", label: "Terence Tao's blog", mode: "rss", url: "https://terrytao.wordpress.com/feed/", sourceType: "blog", defaultEventType: "People", allowNonAI4Math: true, includeKeywords: ["artificial intelligence", "AI", "machine learning", "LLM", "ChatGPT", "Lean", "proof assistant"], matchTitleOnly: true, sourceTier: "S2", timeoutMs: 45_000 },
   { id: "timothy-gowers-blog", label: "Timothy Gowers' blog", mode: "rss", url: "https://gowers.wordpress.com/feed/", sourceType: "blog", defaultEventType: "People", allowNonAI4Math: true, includeKeywords: ["artificial intelligence", "AI", "machine learning", "LLM", "ChatGPT", "Leiden Declaration"], matchTitleOnly: true, sourceTier: "S2" },
   { id: "scott-aaronson-blog", label: "Scott Aaronson's blog", mode: "rss", url: "https://scottaaronson.blog/?feed=rss2", sourceType: "blog", defaultEventType: "People", allowNonAI4Math: true, requireKeywords: ["AI", "math"], excludeKeywords: ["vote", "election"], sourceTier: "S2" },
   { id: "xena-project", label: "Xena Project — Kevin Buzzard", mode: "rss", url: "https://xenaproject.wordpress.com/feed/", sourceType: "blog", defaultEventType: "People", allowNonAI4Math: true, includeKeywords: ["AI", "artificial intelligence", "machine learning", "LLM", "ChatGPT", "Anthropic", "Copilot", "Lean", "formal", "automat", "proof assistant", "mathematician"], excludeKeywords: ["grieve", "obituary"], matchTitleOnly: true, eventTypeRules: [
     // Teaching posts announce courses and workshops; they belong to the
     // Institutions & Education class, not to the author's people thread.
     { keywords: ["workshop", "course", "summer school", "teaching", "students", "curriculum", "lecture series"], eventType: "Institutions" },
-  ], sourceTier: "S2" },
-  { id: "gil-kalai-blog", label: "Gil Kalai's blog", mode: "rss", url: "https://gilkalai.wordpress.com/feed/", sourceType: "blog", defaultEventType: "People", allowNonAI4Math: true, includeKeywords: ["artificial intelligence", "AI", "machine learning", "LLM", "ChatGPT", "AlphaProof", "formal proof", "Lean", "automat", "AGI"], matchTitleOnly: true, sourceTier: "S2" },
+  ], sourceTier: "S2", timeoutMs: 45_000 },
+  { id: "gil-kalai-blog", label: "Gil Kalai's blog", mode: "rss", url: "https://gilkalai.wordpress.com/feed/", sourceType: "blog", defaultEventType: "People", allowNonAI4Math: true, includeKeywords: ["artificial intelligence", "AI", "machine learning", "LLM", "ChatGPT", "AlphaProof", "formal proof", "Lean", "automat", "AGI"], matchTitleOnly: true, sourceTier: "S2", timeoutMs: 45_000 },
   { id: "quanta-mathematics", label: "Quanta Magazine — Mathematics", mode: "rss", url: "https://www.quantamagazine.org/mathematics/feed/", sourceType: "blog", defaultEventType: "People", allowNonAI4Math: true, includeKeywords: ["artificial intelligence", "AI", "machine learning", "LLM"], matchTitleOnly: true, sourceTier: "S3" },
+  { id: "retraction-watch-math", label: "Retraction Watch — AI & mathematics", mode: "rss", url: "https://retractionwatch.com/feed/", sourceType: "news", defaultEventType: "Research", requireKeywords: ["math"], includeKeywords: ["OpenAI", "Anthropic", "artificial intelligence", "LLM"], sourceTier: "S3", timeoutMs: 45_000 },
 
   // Policy, declarations and community sources.
   { id: "math-and-ai", label: "Math & AI declarations", mode: "page", url: "https://mathandai.org/", sourceType: "policy", defaultEventType: "PolicyCommunity", allowNonAI4Math: true, sourceTier: "S4" },
@@ -260,7 +286,13 @@ export function resolveSourceTier(input: {
   return undefined;
 }
 
-export function createOfficialSource(definition: SourceDefinition): ResearchSource {
+export function createOfficialSource(definition: SourceDefinition, archive: () => Iterable<ResearchEvent> = () => []): ResearchSource {
+  if (definition.mode === 'event-discovery') return createAllEventDiscovery(archive);
+  if (definition.mode === 'event-news-discovery') return createAllEventNewsDiscovery(archive);
+  if (definition.mode === 'changelog') return createChangelogSource(definition.id, definition.label, definition.url);
+  if (definition.mode === "doi-updates") return createCrossrefUpdateSource(archive);
+  if (definition.id === ahmStatementsSource.id) return { ...ahmStatementsSource, sourceTier: definition.sourceTier, defaultEventType: definition.defaultEventType };
+  if (definition.mode === "axiom-research") return createAxiomResearchSource(definition);
   if (definition.mode === "rss") {
     return createRssSource({
       id: definition.id,
@@ -277,6 +309,9 @@ export function createOfficialSource(definition: SourceDefinition): ResearchSour
       excludeKeywords: definition.excludeKeywords,
       matchTitleOnly: definition.matchTitleOnly,
       eventTypeRules: definition.eventTypeRules,
+      historyPages: definition.historyPages ?? (["terence-tao-blog", "xena-project", "gil-kalai-blog", "retraction-watch-math"].includes(definition.id) ? 8 : undefined),
+      hydrateArticles: definition.hydrateArticles,
+      timeoutMs: definition.timeoutMs,
     });
   }
   if (definition.mode === "sitemap") {

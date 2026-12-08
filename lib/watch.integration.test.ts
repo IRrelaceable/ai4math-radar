@@ -1,3 +1,6 @@
+import Database from "better-sqlite3";
+import { RadarDatabase } from "./db/sqlite";
+import { events as seeds } from "@/data/seed/events";
 import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import { createServer } from "node:http";
@@ -19,10 +22,15 @@ const correction = [
   "- The rational Hodge conjecture for CM abelian varieties. Diverging namespaces in the Comparator challenge and solution were adjusted.",
 ].join("\n");
 
-it("saves a baseline, retries a provider failure and publishes the dated revision exactly once", async () => {
+it.each(["json", "sqlite"])("%s: saves a baseline, retries a provider failure and publishes the dated revision exactly once", async (storage) => {
   const cache = path.join(repo, ".cache");
   await fs.mkdir(cache, { recursive: true });
   const dir = await fs.mkdtemp(path.join(cache, "watch-integration-"));
+  const database = storage === 'sqlite' ? new RadarDatabase(path.join(dir, 'tracker.sqlite'), true) : undefined;
+  if (database) {
+    database.putRecords(seeds, 'seed', true);
+    database.connection.prepare('INSERT INTO metadata VALUES (?,?)').run('migration_complete', 'fixture');
+  }
   let requests = 0;
   const prompts: string[] = [];
   const server = createServer(async (req, res) => {
@@ -54,7 +62,7 @@ it("saves a baseline, retries a provider failure and publishes the dated revisio
     });
     const { port } = server.address() as AddressInfo;
     const env = {
-      ...process.env,
+      ...process.env, RADAR_STORAGE: storage, ...(database ? {RADAR_DB_PATH: database.file} : {}),
       LLM_PROVIDER: "openai-compatible",
       LLM_API_URL: `http://127.0.0.1:${port}`,
       LLM_API_KEY: "test-only",
@@ -66,7 +74,7 @@ it("saves a baseline, retries a provider failure and publishes the dated revisio
       path.join(repo, "tsconfig.json"),
       path.join(repo, "scripts", "sync-watch.ts"),
       ...args,
-    ], { cwd: dir, env, timeout: 20_000 });
+    ], { cwd: dir, env, timeout: 60_000 });
     const { targets: [target] } = JSON.parse(
       await fs.readFile(path.join(repo, "data/watch/targets.json"), "utf8")
     ) as { targets: WatchTarget[] };
@@ -77,10 +85,16 @@ it("saves a baseline, retries a provider failure and publishes the dated revisio
       JSON.stringify({ targets: [{ ...target, fetchUrl: `data:text/plain,${encodeURIComponent(markdown)}` }] })
     );
     const stateFile = path.join(dir, "data/ingested/watch-state.json");
-    const readState = async () => JSON.parse(await fs.readFile(stateFile, "utf8")) as WatchState;
-    const readDataset = async (lang: string) => JSON.parse(
-      await fs.readFile(path.join(dir, "public/data", `${lang}.json`), "utf8")
-    ) as StaticDataset;
+    const readState = async (): Promise<WatchState> => database
+      ? database.readState<WatchState>('watch-state.json') ?? {}
+      : JSON.parse(await fs.readFile(stateFile, 'utf8'));
+    const readDataset = async (lang: string): Promise<StaticDataset> => {
+      if (!database) return JSON.parse(await fs.readFile(path.join(dir, 'public/data', `${lang}.json`), 'utf8'));
+      const version = (await fs.readFile(path.join(dir, 'public/data/current.txt'), 'utf8')).trim();
+      const db = new Database(path.join(dir, 'public/data', version), {readonly: true});
+      try { return {events: db.prepare('SELECT payload FROM records WHERE lang=?').all(lang).map((row: any) => JSON.parse(row.payload))} as StaticDataset; }
+      finally { db.close(); }
+    };
 
     await setSource(previousLog);
     await sync("--dry");
@@ -117,7 +131,8 @@ it("saves a baseline, retries a provider failure and publishes the dated revisio
     expect(requests).toBe(2);
     expect((await readDataset("zh")).events.filter((event) => event.slug === slug)).toHaveLength(1);
   } finally {
+    database?.close();
     if (server.listening) await new Promise<void>((resolve) => { server.close(() => resolve()); });
     await fs.rm(dir, { recursive: true, force: true });
   }
-}, 30_000);
+}, 180_000);

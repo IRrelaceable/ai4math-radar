@@ -7,8 +7,11 @@ import { facetsOf } from "@/lib/dimensions";
 import { toListEvent } from "@/lib/staticData";
 import { publishedEventIdBySlug, trackingSummaryBySlug } from "@/lib/tracking";
 import { computeSourceStats } from "@/lib/sourceStats";
+import { isEventRecord } from "@/lib/event-id";
 import type { Lang } from "@/lib/i18n/dict";
 import type { StaticDataset } from "@/types";
+import { exportPublicDatabase } from '@/lib/db/exportPublic';
+import { createHash } from 'node:crypto';
 
 /**
  * Write the client dataset for both languages.
@@ -26,15 +29,16 @@ export interface DatasetSummary {
 }
 
 export async function writeStaticData(): Promise<DatasetSummary[]> {
-  const events = await new SeedStore().listEvents();
+  const all = await new SeedStore().listEvents();
+  const events = all.filter(isEventRecord);
   if (events.length === 0) {
     console.warn("[data] no events found — public/data will be empty");
   }
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
-  const eventIds = publishedEventIdBySlug(events);
-  const summaries = trackingSummaryBySlug(events);
-  return (["zh", "en"] as const satisfies readonly Lang[]).map((lang) => {
+  const eventIds = publishedEventIdBySlug(all);
+  const summaries = trackingSummaryBySlug(all);
+  const datasets = (["zh", "en"] as const satisfies readonly Lang[]).map((lang) => {
     const localized = localizeEvents(events, lang);
     const dataset: StaticDataset = {
       generatedAt: new Date().toISOString(),
@@ -47,15 +51,18 @@ export async function writeStaticData(): Promise<DatasetSummary[]> {
         )
       ),
       topics: buildTopicStats(localized),
-      sourceStats: computeSourceStats(events),
+      sourceStats: computeSourceStats(all),
     };
-    const file = path.join(OUT_DIR, `${lang}.json`);
-    fs.writeFileSync(file, JSON.stringify(dataset), "utf8");
-    return {
+    return {lang, dataset};
+  });
+  // Explicit legacy mode exists for migration comparisons and offline golden fixtures.
+  if (process.env.RADAR_STORAGE === 'json') {
+    for (const {lang,dataset} of datasets) fs.writeFileSync(path.join(OUT_DIR, `${lang}.json`), JSON.stringify(dataset), 'utf8');
+  } else exportPublicDatabase(datasets, OUT_DIR, createHash('sha256').update(JSON.stringify([...all].sort((a,b) => a.slug.localeCompare(b.slug)))).digest('hex'));
+  return datasets.map(({lang, dataset}) => ({
       lang,
       events: dataset.events.length,
       topics: dataset.topics.length,
-      kb: Math.round(fs.statSync(file).size / 1024),
-    };
-  });
+      kb: Math.round(Buffer.byteLength(JSON.stringify(dataset)) / 1024),
+  }));
 }

@@ -12,10 +12,10 @@ import type { Lang } from "@/lib/i18n/dict";
 import { dict } from "@/lib/i18n/dict";
 import { displayArea } from "@/lib/i18n/localize";
 import { matchesQuery, truncateText } from "@/lib/utils";
-import { eventLinkOf } from "@/lib/tracking";
+import { eventLinkOf } from "@/lib/event-id";
 
 /**
- * Client-side view over the build-time dataset (public/data/<lang>.json).
+ * Public projection stored in the build-time SQLite database.
  *
  * The static export has no query endpoint, so the feed, timeline, topic
  * archive and search all filter the same in-memory list. Detail-only prose is
@@ -58,6 +58,7 @@ export function toListEvent(
     lab: event.lab,
     sourceUrl: event.sourceUrl,
     sources: event.sources,
+    originalSource: event.originalSource,
     paperUrl: event.paperUrl,
     githubUrl: event.githubUrl,
     papers: event.papers,

@@ -14,7 +14,7 @@ import {
 import { TimelineControls } from "@/components/research/TimelineControls";
 import { TimelineOverview } from "./TimelineOverview";
 import { useDataset } from "@/lib/useDataset";
-import { listSearchText } from "@/lib/staticData";
+import { useSQLiteQuery } from "@/lib/sqliteClient";
 import {
   formatDate,
   formatMonth,
@@ -97,19 +97,14 @@ export function TimelineFeed() {
     ? (rawTier as SourceTier)
     : undefined;
   const q = (params.get("q") ?? "").trim();
+  const {data: queried, error: queryError} = useSQLiteQuery<ListEvent[]>({kind: 'records', lang, type, tier, q});
 
   // All heavy derivations are memoized so filtering only recomputes when the
   // dataset or the active filters change — never on a render that only toggles
   // an open/closed year. Guarded for the pre-load state where `data` is null.
   const { sorted, groups, years, overviewYears, jumps, recentMonths, earliest, latest } =
     useMemo(() => {
-      const events = data?.events ?? [];
-      const filtered = events.filter(
-        (e) =>
-          (!type || e.eventType === type) &&
-          (!tier || e.sourceTier === tier) &&
-          (!q || matchesQuery(listSearchText(e), q))
-      );
+      const filtered = queried ?? [];
       const sorted = [...filtered].sort((a, b) => b.date.localeCompare(a.date));
 
       const groups = new Map<string, Map<string, ListEvent[]>>();
@@ -180,7 +175,7 @@ export function TimelineFeed() {
         earliest,
         latest,
       };
-    }, [data, type, tier, q]);
+    }, [queried]);
 
   const presentTypes = useMemo(
     () =>
@@ -192,10 +187,10 @@ export function TimelineFeed() {
     [data]
   );
 
-  if (error) {
+  if (error || queryError) {
     return <p className="text-sm text-rose-600">{c.feed.loadError}</p>;
   }
-  if (!data) {
+  if (!data || !queried) {
     return <p className="text-sm text-ink-500">{c.feed.loading}</p>;
   }
 

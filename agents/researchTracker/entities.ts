@@ -1,5 +1,7 @@
 import type { EventEntities, RawResearchItem } from "@/types";
 import { getLLMProvider, type LLMProvider } from "@/lib/llm/provider";
+import { promptAbstract } from "@/lib/utils";
+import { materialText } from '@/lib/documents/reader';
 
 /**
  * Named entities for cross-event threads.
@@ -96,10 +98,10 @@ export async function extractNamedEntities(
   if (provider.id === "mock") return undefined;
   const prompt =
     `Title: ${item.title}\n\n` +
-    `Text: ${item.abstract?.trim() || "(none)"}\n\n` +
+    `Source material: ${promptAbstract(materialText(item), 18000)}\n\n` +
     "Name the people, institutions, projects and systems this text states.";
   try {
-    const response = await provider.complete(prompt, { system: ENTITIES_SYSTEM, maxTokens: 500 });
+    const response = await provider.complete(prompt, { system: ENTITIES_SYSTEM, maxTokens: 500, thinking: 'disabled' });
     return parseEntityResponse(response);
   } catch (error) {
     console.warn("[ai4math] entity extraction failed.", error);

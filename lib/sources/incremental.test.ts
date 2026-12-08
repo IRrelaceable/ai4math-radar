@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createArxivSource } from "./arxiv";
+import { createArxivFollowupSource, createArxivSource } from "./arxiv";
 import { createGitHubSource } from "./github";
+import type { ResearchEvent } from "@/types";
 
 const atom = (id: string, date: string, title: string) => `
 <entry>
@@ -27,6 +28,39 @@ describe("incremental source adapters", () => {
     const items = await source.fetchRecent({ since: "2026-10-15" });
     expect(items).toHaveLength(1);
     expect(items[0].publishedAt).toBe("2026-10-20");
+  });
+
+  it("uses the updated date and version-specific link for a revised paper", async () => {
+    const source = createArxivSource({ fetchFn: async () => new Response(
+      atom("2610.00003v2", "2026-10-01", "Old theorem, new revision")
+        .replace("</entry>", "<updated>2026-11-12T00:00:00Z</updated></entry>")
+    ) });
+    const [item] = await source.fetchRecent({ since: "2026-11-11" });
+    expect(item).toMatchObject({
+      id: "arxiv-2610.00003v2", url: "https://arxiv.org/abs/2610.00003v2", publishedAt: "2026-11-12",
+    });
+  });
+
+  it("looks up deduplicated archived papers by ID and collects only newer versions", async () => {
+    const records = [
+      { sourceUrl: "https://doi.org/10.48550/arXiv.2610.00001" },
+      { sourceUrl: "https://arxiv.org/pdf/2610.00001v2.pdf" },
+      { sourceUrl: "https://arxiv.org/abs/2610.00002v2" },
+      { sourceUrl: "https://arxiv.org/abs/2610.00003", sourceTier: "S3" },
+    ].map((record) => ({ ...record, date: "2026-10-01" })) as ResearchEvent[];
+    const revision = (id: string) => atom(id, "2026-10-01", "Revised paper")
+      .replace("</entry>", "<updated>2026-11-12T00:00:00Z</updated></entry>");
+    const requests: string[] = [];
+    const source = createArxivFollowupSource(() => records, {
+      sleepFn: async () => {},
+      fetchFn: async (url) => {
+        requests.push(new URL(url).searchParams.get("id_list")!);
+        return new Response(`<feed>${revision("2610.00001v3")}${revision("2610.00002v2")}${revision("2610.00003v2")}</feed>`);
+      },
+    });
+    const items = await source.fetchRecent({ since: "2026-11-01" });
+    expect(requests).toEqual(["2610.00001,2610.00002"]);
+    expect(items.map(({ url }) => url)).toEqual(["https://arxiv.org/abs/2610.00001v3"]);
   });
 
   it("arXiv pages through a backlog instead of truncating at the limit", async () => {

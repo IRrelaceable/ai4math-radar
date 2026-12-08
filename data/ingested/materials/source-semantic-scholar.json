@@ -1,0 +1,20 @@
+[
+  {
+    "key": "e88feac50a2cd692e324b4cbc511917632626076d14b2878f8f6278fae117ada",
+    "item": {
+      "id": "semantic-scholar:https://www.semanticscholar.org/",
+      "externalId": "https://www.semanticscholar.org/",
+      "sourceId": "semantic-scholar",
+      "title": "Semantic Scholar | AI-Powered Research Tool",
+      "abstract": "Semantic Scholar uses groundbreaking AI and engineering to understand the semantics of scientific literature to help Scholars discover relevant research.",
+      "url": "https://www.semanticscholar.org/",
+      "source": "Semantic Scholar",
+      "sourceType": "conference",
+      "sourceTier": "S1",
+      "eventType": "Research",
+      "allowNonAI4Math": false
+    },
+    "collectedAt": "2026-11-23T10:47:29.286Z",
+    "handled": true
+  }
+]

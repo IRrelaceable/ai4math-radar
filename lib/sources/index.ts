@@ -1,4 +1,4 @@
-import type { EventType, RawResearchItem, ResearchArea, SourceTier } from "@/types";
+import type { EventType, RawResearchItem, ResearchArea, ResearchEvent, SourceTier } from "@/types";
 import { arxivSource } from "./arxiv";
 import { githubSource } from "./github";
 import { OFFICIAL_SOURCE_DEFINITIONS, createOfficialSource } from "./catalog";
@@ -20,6 +20,13 @@ export interface ResearchSource {
   sourceTier?: SourceTier;
   /** Returns unprocessed items newest first; `since` enables incremental manual sync. */
   fetchRecent(options?: { limit?: number; since?: string }): Promise<RawResearchItem[]>;
+  /**
+   * A fetch problem that still allowed locally stored items to be returned.
+   * The sync records it as a source error instead of reporting a clean sweep.
+   */
+  lastFetchIssue?: string;
+  /** Acknowledge only after durable downstream staging. */
+  confirmStaged?(items: RawResearchItem[]): void;
 }
 
 const MOCK_RAW_ITEMS: RawResearchItem[] = [
@@ -73,13 +80,12 @@ export const researchSources: ResearchSource[] = [mockResearchSource];
  * Live sources hit the public internet, so they are only used by the sync
  * script (`npm run sync` / GitHub Actions); nothing fetches them at request time.
  */
-const officialSources = OFFICIAL_SOURCE_DEFINITIONS.map(createOfficialSource);
-
 /**
  * Rebuilt on every call so a custom source added to
  * data/ingested/custom-sources.json is picked up without a restart.
  */
-export function getLiveResearchSources(): Record<string, ResearchSource> {
+export function getLiveResearchSources(archive: () => Iterable<ResearchEvent> = () => []): Record<string, ResearchSource> {
+  const officialSources = OFFICIAL_SOURCE_DEFINITIONS.map((definition) => createOfficialSource(definition, archive));
   const customSources = createCustomSources();
   return {
     arxiv: arxivSource,

@@ -1,3 +1,4 @@
+import { readState, writeState } from '@/lib/db/state';
 import fs from "node:fs";
 import { loadEnv } from "./env";
 import { readIngestedEvents, INGESTED_FILE } from "@/lib/db/ingested";
@@ -176,7 +177,7 @@ async function main() {
   }
 
   if (dirty) {
-    fs.writeFileSync(INGESTED_FILE, JSON.stringify(ingested, null, 2), "utf8");
+    writeState(INGESTED_FILE, ingested);
   }
 
   const withPrevious = ingested.filter((e) =>

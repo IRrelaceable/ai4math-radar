@@ -6,7 +6,10 @@ import { applyTrustModel } from "@/lib/verification";
 import type { ListEventsOptions, ResearchStore, TopicDetail } from "./store";
 import { buildTopicStats, searchEvents } from "./shared";
 import { readIngestedEvents } from "./ingested";
+import { getRadarDatabase } from './sqlite';
 import { dedupePersonStories } from "./storyDedupe";
+import { isEventRecord } from "@/lib/event-id";
+import { isCuratedRecord, supplementRecord } from '@/lib/curatedRecord';
 
 /** Path-level URL identity; homepages are ignored so distinct events are not merged. */
 function sourceKey(url: string): string | undefined {
@@ -15,7 +18,8 @@ function sourceKey(url: string): string | undefined {
     const pathname = parsed.pathname.replace(/\/+$/, "");
     if (!pathname) return undefined;
     const host = parsed.hostname.replace(/^www\./, "");
-    return `${host}${pathname}${parsed.search}`.toLowerCase();
+    const section = parsed.hash.startsWith("#:~:text=") ? parsed.hash : "";
+    return `${host}${pathname}${parsed.search}${section}`.toLowerCase();
   } catch {
     return undefined;
   }
@@ -41,7 +45,13 @@ export function mergeEvents(
 ): ResearchEvent[] {
   const bySlug = new Map<string, ResearchEvent>();
   for (const event of seed) bySlug.set(event.slug, event);
-  for (const event of ingested) bySlug.set(event.slug, event);
+  for (const event of ingested) {
+    const previous = bySlug.get(event.slug);
+    if (!previous) { bySlug.set(event.slug, event); continue; }
+    const preferred = isCuratedRecord(previous) && event.provenance !== 'curated'
+      ? previous : preferEvent(previous, event);
+    bySlug.set(event.slug, supplementRecord(preferred, preferred === previous ? event : previous));
+  }
 
   const byUrl = new Map<string, ResearchEvent>();
   const byRecord: ResearchEvent[] = [];
@@ -73,10 +83,10 @@ export function mergeEvents(
 export class SeedStore implements ResearchStore {
   private readonly all: ResearchEvent[];
 
-  constructor(seed: ResearchEvent[] = events) {
+  constructor(seed?: ResearchEvent[]) {
     // Curated seed data + whatever the ingest pipeline has accepted so far.
     // Trust-model fields are derived once per event when not set explicitly.
-    this.all = mergeEvents(seed, readIngestedEvents())
+    this.all = mergeEvents(seed ?? getRadarDatabase()?.records('seed') ?? events, readIngestedEvents())
       .map(normalizeEcosystemEvent)
       .map(applyTrustModel);
   }
@@ -110,19 +120,19 @@ export class SeedStore implements ResearchStore {
   }
 
   async listTopics(): Promise<TopicStat[]> {
-    return buildTopicStats(this.all);
+    return buildTopicStats(this.all.filter(isEventRecord));
   }
 
   async getTopic(slug: string): Promise<TopicDetail | null> {
     const stat = (await this.listTopics()).find((t) => t.slug === slug);
     if (!stat) return null;
     const list = sortEvents(
-      this.all.filter((e) => e.researchArea === stat.topic)
+      this.all.filter((e) => isEventRecord(e) && e.researchArea === stat.topic)
     );
     return { stat, events: list };
   }
 
   async search(query: string): Promise<SearchResult> {
-    return searchEvents(this.all, query);
+    return searchEvents(this.all.filter(isEventRecord), query);
   }
 }

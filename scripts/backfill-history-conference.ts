@@ -1,4 +1,5 @@
 import { loadEnv } from "./env";
+import { createDocumentReader } from '@/lib/documents/reader';
 import { runPipeline } from "@/agents/researchTracker/tracker";
 import { classifyItem } from "@/agents/researchTracker/classifier";
 import { getStore } from "@/lib/db";
@@ -473,6 +474,7 @@ async function main() {
     )
   );
   const result = await runPipeline(selected.map(toRawItem), [], {
+    readMaterial: createDocumentReader(),
     existingFingerprints: readIngestedFingerprints(),
     existingUrls,
   });

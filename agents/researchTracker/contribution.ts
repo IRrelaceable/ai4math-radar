@@ -1,5 +1,7 @@
 import type { AiRoleLevel, RawResearchItem } from "@/types";
 import { getLLMProvider, type LLMProvider } from "@/lib/llm/provider";
+import { promptAbstract } from "@/lib/utils";
+import { materialText } from '@/lib/documents/reader';
 
 /**
  * Attribution of a research result between AI systems and humans.
@@ -155,19 +157,19 @@ export async function extractContribution(
 
   const prompt =
     `Title: ${item.title}\n\n` +
-    `Abstract: ${item.abstract.trim()}\n\n` +
+    `Source material: ${promptAbstract(materialText(item), 18000)}\n\n` +
     `Source: ${item.source}\n\n` +
     `Reply with {"level": "...", "description": "...", "humanContribution": "...", "zh": {"description": "...", "humanContribution": "..."}}`;
 
   try {
     let parsed = parseContributionResponse(
-      await provider.complete(prompt, { system: CONTRIBUTION_SYSTEM, maxTokens: 700 })
+      await provider.complete(prompt, { system: CONTRIBUTION_SYSTEM, maxTokens: 700, thinking: 'disabled' })
     );
     // Providers occasionally answer with an empty completion; one repeat is
     // enough and keeps a whole event from silently losing its attribution.
     if (!parsed) {
       parsed = parseContributionResponse(
-        await provider.complete(prompt, { system: CONTRIBUTION_SYSTEM, maxTokens: 700 })
+        await provider.complete(prompt, { system: CONTRIBUTION_SYSTEM, maxTokens: 700, thinking: 'disabled' })
       );
     }
     if (!parsed || parsed.en.level === "not_applicable") return parsed;
@@ -180,7 +182,7 @@ export async function extractContribution(
             description: parsed.en.description,
             humanContribution: parsed.en.humanContribution,
           }),
-          { system: TRANSLATE_SYSTEM, maxTokens: 400 }
+          { system: TRANSLATE_SYSTEM, maxTokens: 400, thinking: 'disabled' }
         );
         const zh = parseJsonObject(zhResponse);
         if (zh) {

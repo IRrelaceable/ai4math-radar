@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { LLMProvider } from "@/lib/llm/provider";
 import { parseEnrichment, enrichResearchItem } from "./enrich";
 import type { RawResearchItem } from "@/types";
@@ -58,7 +58,35 @@ const classification = {
   reasons: ["test"],
 };
 
+afterEach(() => vi.unstubAllEnvs());
+
+it.each([
+  ['150000', 150000],
+  ['999999', 150000],
+  ['not-a-number', 90000],
+  ['-1', 90000],
+])('keeps the request timeout bounded for the retry setting %s', async (setting, expected) => {
+  vi.stubEnv('LLM_ENRICH_TIMEOUT_MS', setting);
+  let timeout: number | undefined;
+  const provider: LLMProvider = { id: 'timeout-fixture', complete: async (_prompt, options) => {
+    timeout = options?.timeoutMs;
+    return REPLY;
+  } };
+  expect((await enrichResearchItem(item, classification, provider))?.summary).toBeTruthy();
+  expect(timeout).toBe(expected);
+});
+
 describe("merged enrichment", () => {
+  it("keeps valid non-Chinese fields without repeating all extraction tasks", async () => {
+    const reply = JSON.parse(REPLY);
+    delete reply.summaryZh;
+    const { provider, calls } = countingProvider(JSON.stringify(reply));
+    const result = await enrichResearchItem(item, classification, provider);
+    expect(result?.summary).toBe(reply.summary);
+    expect(result?.summaryZh).toBe("");
+    expect(result?.titleZh).toBe(reply.titleZh);
+    expect(calls()).toBe(1);
+  });
   it("parses all four extractions from one JSON reply", () => {
     const parsed = parseEnrichment(`\`\`\`json\n${REPLY}\n\`\`\``);
     expect(parsed).toMatchObject({
@@ -151,11 +179,95 @@ describe("merged enrichment", () => {
     expect(prompt).toContain("Solving olympiad geometry without human demonstrations");
   });
 
+  it("caps every prose field so a long source cannot produce a 3000-token reply", async () => {
+    // The production failures were replies that overran the budget: 60s client
+    // timeouts, the server's ~90s ceiling, and a max_tokens cut that left
+    // unparseable JSON. The limits below sit under the parser's own caps
+    // (1600/320), so a compliant reply is never truncated at parse time.
+    const { provider, system } = countingProvider(REPLY);
+    await enrichResearchItem(item, classification, provider);
+    const prompt = system() ?? "";
+    expect(prompt).toContain("at most 1000 characters");   // summary
+    expect(prompt).toContain("at most 600 characters");    // summaryZh
+    expect(prompt).toContain("at most 450 characters");    // significance
+    expect(prompt).toContain("at most 300 characters");    // significanceZh
+    expect(prompt).toContain("at most 100 characters");    // titleZh
+    // They must stay under the parser caps enforced by parseEnrichment.
+    expect(1000).toBeLessThanOrEqual(1600);
+    expect(600).toBeLessThanOrEqual(1600);
+  });
+
   it("returns undefined on provider failure so the pipeline falls back", async () => {
     const { provider, calls } = countingProvider("", true);
     const result = await enrichResearchItem(item, classification, provider);
     expect(result).toBeUndefined();
     expect(calls()).toBe(1);
+  });
+
+  it("passes the extended timeout to the provider instead of the 60s default", async () => {
+    let seen: number | undefined;
+    let maxTokens: number | undefined;
+    let thinking: string | undefined;
+    const provider: LLMProvider = {
+      id: "fake",
+      complete: async (_prompt, options) => {
+        seen = options?.timeoutMs;
+        maxTokens = options?.maxTokens;
+        thinking = options?.thinking;
+        return REPLY;
+      },
+    };
+    await enrichResearchItem(item, classification, provider);
+    expect(seen).toBe(90_000);
+    expect(maxTokens).toBe(6000);
+    expect(thinking).toBe("disabled");
+  });
+
+  it("retries once on a transient network failure, then falls back", async () => {
+    let count = 0;
+    const provider: LLMProvider = {
+      id: "fake",
+      complete: async () => {
+        count += 1;
+        if (count === 1) {
+          const err = new Error("fetch failed") as Error & { cause: { code: string } };
+          err.cause = { code: "ECONNRESET" };
+          throw err;
+        }
+        return REPLY;
+      },
+    };
+    const result = await enrichResearchItem(item, classification, provider);
+    expect(result?.direction).toBe("ai4math");
+    expect(count).toBe(2);
+  });
+
+  it("does NOT retry a timeout — it would fail the same way", async () => {
+    let count = 0;
+    const provider: LLMProvider = {
+      id: "fake",
+      complete: async () => {
+        count += 1;
+        throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+      },
+    };
+    const result = await enrichResearchItem(item, classification, provider);
+    expect(result).toBeUndefined();
+    expect(count).toBe(1);
+  });
+
+  it("retries an unparseable reply once before falling back", async () => {
+    let count = 0;
+    const provider: LLMProvider = {
+      id: "fake",
+      complete: async () => {
+        count += 1;
+        return count === 1 ? "not json at all" : REPLY;
+      },
+    };
+    const result = await enrichResearchItem(item, classification, provider);
+    expect(result?.direction).toBe("ai4math");
+    expect(count).toBe(2);
   });
 
   it("makes zero calls on the offline mock provider", async () => {

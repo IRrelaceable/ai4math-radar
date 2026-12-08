@@ -5,6 +5,7 @@ import { Math4AIOverview } from "@/components/math4ai/Math4AIOverview";
 import { getStore } from "@/lib/db";
 import { getLang } from "@/lib/i18n/server";
 import { pagesDict } from "@/lib/i18n/dict.pages";
+import { isEventRecord } from "@/lib/event-id";
 
 /**
  * Math4AI — the direction-axis entry. Same feed as /latest, pinned to events
@@ -21,7 +22,7 @@ export default async function Math4AiPage() {
   const lang = getLang();
   const p = pagesDict[lang];
   const all = await getStore().listEvents();
-  const math4aiEvents = all.filter((e) => e.direction === "math4ai" || e.direction === "both");
+  const math4aiEvents = all.filter((e) => isEventRecord(e) && (e.direction === "math4ai" || e.direction === "both"));
 
   return (
     <div className="container-page py-10 sm:py-12">

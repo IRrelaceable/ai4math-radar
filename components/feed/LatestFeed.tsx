@@ -27,7 +27,9 @@ import { EventRow } from "@/components/research/EventRow";
 import { BackToTop } from "@/components/ui/BackToTop";
 import { Pager } from "@/components/ui/Pager";
 import { useDataset } from "@/lib/useDataset";
-import { listSearchText } from "@/lib/staticData";
+import { useSQLiteQuery } from "@/lib/sqliteClient";
+import type { FeedQueryResult } from "@/lib/publicDatabase";
+import { feedEventGroups } from "@/lib/feedEvents";
 import { matchesQuery } from "@/lib/utils";
 import { useLang } from "@/lib/i18n/context";
 import { componentsDict } from "@/lib/i18n/dict.components";
@@ -59,36 +61,6 @@ export function LatestFeed({ presetDirection }: { presetDirection?: EventDirecti
   const p = pagesDict[lang];
   const c = componentsDict[lang];
 
-  // Hooks stay above the loading/error early returns. "both" serves either
-  // side, so it appears in every direction view.
-  const all = useMemo(() => {
-    const events = data?.events ?? [];
-    return presetDirection
-      ? events.filter((e) => e.direction === presetDirection || e.direction === "both")
-      : events;
-  }, [data, presetDirection]);
-  // Facets ship in the payload, derived at build time from the raw records —
-  // the same caliber as the server, immune to display-text truncation.
-  const facets = useMemo(() => new Map(all.map((e) => [e.id, e.facets])), [all]);
-  // Options are data-derived: a value with no records would only ever yield an
-  // empty result set. The full scale stays documented on /methodology.
-  const presentFacets = useMemo(() => {
-    const present = {} as Record<FacetKey, FacetValue[]>;
-    for (const key of FACET_KEYS) {
-      present[key] = FACET_VALUES[key].filter((v) =>
-        all.some((e) => facetIdsOf(facets.get(e.id)!, key).includes(v.id))
-      );
-    }
-    return present;
-  }, [all, facets]);
-
-  if (error) {
-    return <p className="text-sm text-rose-600">{c.feed.loadError}</p>;
-  }
-  if (!data) {
-    return <p className="text-sm text-ink-500">{c.feed.loading}</p>;
-  }
-
   const eventType = oneOf<EventType>(params.get("type"), EVENT_TYPES);
   const evidence = oneOf<EvidenceLevel>(params.get("evidence"), EVIDENCE_LEVELS);
   const tier = oneOf<SourceTier>(params.get("tier"), SOURCE_TIERS);
@@ -113,20 +85,45 @@ export function LatestFeed({ presetDirection }: { presetDirection?: EventDirecti
     value: oneOf(params.get(key), FACET_VALUES[key].map((v) => v.id)),
   })).filter((f): f is { key: FacetKey; value: string } => Boolean(f.value));
 
-  const filtered = all.filter(
-    (e) =>
-      (!eventType || e.eventType === eventType) &&
-      facetFilters.every((f) => facetIdsOf(facets.get(e.id)!, f.key).includes(f.value)) &&
-      (!q || matchesQuery(listSearchText(e), q)) &&
-      (!evidence || e.evidenceLevel === evidence) &&
-      (!tier || e.sourceTier === tier) &&
-      (!model || (e.model ?? []).includes(model)) &&
-      (!benchmark || (e.benchmark ?? []).includes(benchmark)) &&
-      (!datasetFacet || (e.dataset ?? []).includes(datasetFacet)) &&
-      (!since || e.date >= since) &&
-      (!year || e.date.startsWith(year)) &&
-      (!month || e.date.startsWith(month))
-  );
+  const {data: feedResult, error: queryError} = useSQLiteQuery<FeedQueryResult>({
+    kind: 'feed', lang, type: eventType, evidence, tier, direction: presetDirection,
+    since, year, month, q, facets: facetFilters,
+    model: model ?? undefined, benchmark: benchmark ?? undefined, dataset: datasetFacet ?? undefined,
+    page: Number.parseInt(params.get('page') ?? '', 10) || 1, pageSize: PAGE_SIZE,
+  });
+
+  // Hooks stay above the loading/error early returns. "both" serves either
+  // side, so it appears in every direction view.
+  const groups = useMemo(() => {
+    const entries = feedEventGroups(data?.events ?? []);
+    return presetDirection
+      ? entries.filter(({ event }) => event.direction === presetDirection || event.direction === "both")
+      : entries;
+  }, [data, presetDirection]);
+  const all = useMemo(() => groups.map(({ event }) => event), [groups]);
+  // Facets ship in the payload, derived at build time from the raw records —
+  // the same caliber as the server, immune to display-text truncation.
+  const facets = useMemo(() => new Map(all.map((e) => [e.id, e.facets])), [all]);
+  // Options are data-derived: a value with no records would only ever yield an
+  // empty result set. The full scale stays documented on /methodology.
+  const presentFacets = useMemo(() => {
+    const present = {} as Record<FacetKey, FacetValue[]>;
+    for (const key of FACET_KEYS) {
+      present[key] = FACET_VALUES[key].filter((v) =>
+        all.some((e) => facetIdsOf(facets.get(e.id)!, key).includes(v.id))
+      );
+    }
+    return present;
+  }, [all, facets]);
+
+  if (error || queryError) {
+    return <p className="text-sm text-rose-600">{c.feed.loadError}</p>;
+  }
+  if (!data || !feedResult) {
+    return <p className="text-sm text-ink-500">{c.feed.loading}</p>;
+  }
+
+
 
   const presentTypes = EVENT_TYPES.filter((type) =>
     all.some((e) => e.eventType === type)
@@ -134,15 +131,13 @@ export function LatestFeed({ presetDirection }: { presetDirection?: EventDirecti
   const presentEvidence = EVIDENCE_LEVELS.filter((level) =>
     all.some((e) => e.evidenceLevel === level)
   );
-  const presentYears = [...new Set(all.map((e) => e.date.slice(0, 4)))].sort();
+  const activityDates = groups.flatMap(({ records }) => records.map(({ date }) => date));
+  const presentYears = [...new Set(activityDates.map((date) => date.slice(0, 4)))].sort();
   const presentWindows = TIME_WINDOWS.filter((w) =>
-    all.some((e) => e.date >= windowStartDate(w))
+    activityDates.some((date) => date >= windowStartDate(w))
   );
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const requested = Number.parseInt(params.get("page") ?? "", 10);
-  const page = Number.isFinite(requested) ? Math.min(Math.max(requested, 1), totalPages) : 1;
-  const pageEvents = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const {totalPages, page, events: pageEvents, total} = feedResult;
 
   /** Preserve active filters; page 1 stays canonical without `?page=1`. */
   const base = presetDirection ? "/math4ai" : "/latest";
@@ -158,7 +153,7 @@ export function LatestFeed({ presetDirection }: { presetDirection?: EventDirecti
     <>
       <FeedControls
         presentFacets={presentFacets}
-        total={filtered.length}
+        total={total}
         presentEvidence={presentEvidence}
         presentTiers={[...SOURCE_TIERS]}
         presentWindows={presentWindows}

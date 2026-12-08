@@ -1,3 +1,4 @@
+import { readState, writeState } from '@/lib/db/state';
 import { loadEnv } from "./env";
 import { readIngestedEvents, INGESTED_FILE } from "@/lib/db/ingested";
 import { getLLMProvider } from "@/lib/llm/provider";
@@ -68,7 +69,7 @@ async function main() {
 
   if (done > 0 && filled > 0) {
     const next: ResearchEvent[] = events.map((event) => bySlug.get(event.slug) ?? event);
-    fs.writeFileSync(INGESTED_FILE, JSON.stringify(next, null, 2), "utf8");
+    writeState(INGESTED_FILE, next);
   }
   console.log(`\nDone: ${filled}/${done} events gained entities.`);
 }

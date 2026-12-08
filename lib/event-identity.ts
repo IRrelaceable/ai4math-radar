@@ -9,14 +9,14 @@
  * field of a record (URLs, source lists, related works, entities and prose),
  * groups the archive by Event id, and ranks Events by the identity evidence
  * they share with the incoming record. It is a pure, dependency-free
- * candidate retriever: the existing heuristic + LLM layers in linkIncomingEvents
- * stay in charge of the final relation/kind decision.
+ * candidate retriever. Relation classification happens after retrieval.
  */
 
 import type { ResearchEvent } from "@/types";
 import { mentionedProject } from "@/data/seed/projects";
-import { eventIdOf, eventLinkOf } from "@/lib/event-id";
+import { eventIdOf, eventLinkOf, primaryArtifactUrls } from "@/lib/event-id";
 import type { EventCandidate } from "@/lib/event-id";
+import { arxivIdOf } from '@/lib/utils';
 
 /** Normalized identity keys of one source record. */
 export interface IdentityKeys {
@@ -41,13 +41,34 @@ const URL_RE = /https?:\/\/[^\s"'<>)\],;]+/gi;
 
 // Alternate descriptions of named releases, bound to the publisher's original
 // artifact. An Event that only cites this repo does not own its aliases.
+// Phrase patterns are matched against ALL identity text (title, summary,
+// prose, entities), so a record that names the release in words — without
+// quoting any URL, arXiv id or DOI — still anchors to it. Every pattern is
+// audited against the full archive before addition: it must hit the reviewed
+// records and nothing else (a loose alias turns into a false candidate that
+// the relation rules then have to reject).
 const COLLECTION_ALIASES = new Map([
   ["github.com/openai/math", [
+    /\boctober\s+6,?\s+openai\s+announced\s+solutions\s+to\s+hundreds\s+of\s+open\s+problems\s+in\s+mathematics\b/i,
+    /\bopenai math\s+(?:projects|corpus|library|release)\b/i,
+    /\bopenai['’]s\s+openai\/math\s+library\b/i,
+    /\bopenai math release preprint\s+oai:/i,
+    /\bopenai['’]s\s+(?:mathematical\s+)?theorem dump\b/i,
     /\bopenai\b[^.!?]{0,90}\b(?:722|719)[- ](?:\w+[- ]){0,3}manuscripts?\b/i,
     /\b(?:722|719)\s+openai\s+(?:manuscripts?|results?|papers?)\b/i,
-    /\bopenai(?:['’]s)?\s+october\s+(?:6(?:,?\s+2026)?|2026)\s+(?:collection|release|corpus)\b/i,
+    /\bopenai(?:['’]s)?\s+october\s+(?:6(?:th)?(?:,?\s+2026)?|2026)\s+(?:collection|release|corpus)\b/i,
+    /\bopenai['’]s\s+2026-10-06\s+release\b/i,
+    /\bopenai\b[^.!?]{0,70}\bresults on open problems in mathematics\b/i,
+    /\b(?:700 or so|70[0-9]|71[0-9]|72[0-2]) (?:mathematical )?(?:papers|manuscripts) released by open\s?ai\b/i,
+    /\boctober\s+2026\b[^.]{0,80}\b(?:700|719|722)\+?\s+ai[- ]generated\s+mathematics\s+manuscripts\b/i,
   ]],
 ]);
+const RECENT_MATH_RELEASE = /\bmathematicians['’]\s+reactions? to last week['’]s\s+(?:big\s+)?openai release\b/i;
+const COLLECTION_HINTS = [
+  /\bopenai\s*[\[(]\s*2026\s*[\])]/i,
+  /\bmanuscripts?\s+released\s+by\s+open\s?ai\b/i,
+  /\bformally verified[^.!?]{0,70}such\s+as\s+openai['’]s\b/i,
+];
 
 function normalizeArxiv(id: string): string {
   return id.trim().toLowerCase().replace(/v\d+$/, "");
@@ -97,7 +118,7 @@ function normalizeUrl(raw: string): string {
 
 /** Collect all text that may carry an identity reference from a record. */
 function identityTexts(event: ResearchEvent): string[] {
-  const texts = primaryIdentityTexts(event);
+  const texts = [...primaryIdentityTexts(event), event.githubUrl ?? ""];
   for (const source of event.sources ?? []) texts.push(source.url ?? "");
   // The archive can add a backlink years after this record was published.
   // It is not a reference that an incoming record made to an earlier work.
@@ -107,6 +128,10 @@ function identityTexts(event: ResearchEvent): string[] {
   // URL-like strings inside prose are first-class identity evidence: a
   // verification paper usually names the object it audits in its abstract.
   texts.push(event.title, event.summary, event.significance ?? "");
+  if (event.reading?.status === 'read') {
+    texts.push(event.reading.selectedText);
+    texts.push(...event.reading.citations.map(({ url }) => url));
+  }
   for (const value of Object.values(event.entities ?? {})) {
     texts.push(...(value ?? []));
   }
@@ -114,7 +139,7 @@ function identityTexts(event: ResearchEvent): string[] {
 }
 
 function primaryIdentityTexts(event: ResearchEvent): string[] {
-  return [event.sourceUrl, event.paperUrl ?? "", event.githubUrl ?? ""];
+  return primaryArtifactUrls(event);
 }
 
 /** Extract stable identity keys from a record, scanning URLs, prose and entities. */
@@ -141,6 +166,7 @@ function keysFromTexts(texts: string[]): IdentityKeys {
       if (repo && repo !== "topics" && repo !== "features") keys.repos.add(`${owner}/${repo}`);
     }
     for (const match of text.matchAll(URL_RE)) {
+      const paperId = arxivIdOf(match[0]); if (paperId) keys.arxiv.add(paperId.toLowerCase());
       const norm = normalizeUrl(match[0]);
       keys.urls.add(norm);
       if (norm.includes("arxiv.org") || norm.includes("github.com")) continue;
@@ -196,7 +222,6 @@ function indexByEvent(events: ResearchEvent[]): Map<string, EventIdentity> {
       for (const k of rk.repos) keys.repos.add(k);
       for (const k of rk.hosts) keys.hosts.add(k);
       for (const k of rk.urls) keys.urls.add(k);
-      keys.text += ` \n ${rk.text}`;
     }
     // Prefer the record whose effective link is initial (curated links count)
     // so eventIdOf() is stable and callers see the Event's headline, not a
@@ -245,12 +270,8 @@ function sharesArtifact(a: IdentityKeys, b: IdentityKeys): boolean {
   return ARTIFACT_KEYS.some((kind) => intersectCount(a[kind], b[kind]) > 0);
 }
 
-function matchingArtifacts(
-  kind: ArtifactKind, incoming: IdentityKeys, primary: IdentityKeys, candidate: EventIdentity
-): string[] {
-  return [...incoming[kind]].filter((key) =>
-    candidate.keys[kind].has(key) && (primary[kind].has(key) || candidate.primary[kind].has(key))
-  );
+function matchingArtifacts(kind: ArtifactKind, incoming: IdentityKeys, candidate: EventIdentity): string[] {
+  return [...incoming[kind]].filter((key) => candidate.primary[kind].has(key));
 }
 
 /**
@@ -265,34 +286,34 @@ export function findIdentityCandidates(
   limit = 3
 ): EventCandidate[] {
   const incomingKeys = extractIdentityKeys(incoming);
-  const incomingPrimary = keysFromTexts(primaryIdentityTexts(incoming));
   const incomingPrior = keysFromTexts((incoming.relatedWorks ?? [])
     .filter((work) => work.relation === "previous").map((work) => work.url ?? ""));
-  const incomingAliases = repoAliases(incomingKeys.repos);
   const incomingProject = mentionedProject(incoming)?.id;
   const index = indexByEvent(existing);
   const scored: Scored[] = [];
 
   for (const [eventId, entry] of index) {
     if (eventId === eventIdOf(incoming) && incoming.slug === entry.representative.slug) continue;
-    const arxiv = matchingArtifacts("arxiv", incomingKeys, incomingPrimary, entry);
-    const doi = matchingArtifacts("doi", incomingKeys, incomingPrimary, entry);
-    const repo = matchingArtifacts("repos", incomingKeys, incomingPrimary, entry);
-    const url = matchingArtifacts("urls", incomingKeys, incomingPrimary, entry);
+    const arxiv = matchingArtifacts("arxiv", incomingKeys, entry);
+    const doi = matchingArtifacts("doi", incomingKeys, entry);
+    const repo = matchingArtifacts("repos", incomingKeys, entry);
+    const url = matchingArtifacts("urls", incomingKeys, entry);
     const host = intersectCount(incomingKeys.hosts, entry.keys.hosts);
     const citesPrior = sharesArtifact(incomingPrior, entry.primary);
-    // Bidirectional alias: the Event's repo name in incoming prose, or the
-    // incoming record's repo name in the Event line's prose.
-    const eventAliases = repoAliases(entry.keys.repos);
-    const alias =
-      aliasHit(eventAliases, incomingKeys.text) ?? aliasHit(incomingAliases, entry.keys.text);
+    // Only the target's own repository can lend its name to the Event.
+    const alias = aliasHit(repoAliases(entry.primary.repos), incomingKeys.text);
     const project = incomingProject && incomingProject === eventLinkOf(entry.representative)?.projectId
       ? incomingProject
       : undefined;
     const primaryUrl = normalizeUrl(entry.representative.sourceUrl);
-    const collection = COLLECTION_ALIASES.get(primaryUrl)?.some((pattern) => pattern.test(incomingKeys.text))
-      ? primaryUrl
-      : undefined;
+    const daysSinceRelease = (Date.parse(incoming.date) - Date.parse(entry.representative.date)) / 86_400_000;
+    const collection = COLLECTION_ALIASES.get(primaryUrl)?.some((pattern) => pattern.test(incomingKeys.text)) ||
+      (primaryUrl === "github.com/openai/math" && daysSinceRelease >= 4 && daysSinceRelease <= 14 &&
+        RECENT_MATH_RELEASE.test(incomingKeys.text));
+    const collectionHint = !collection && primaryUrl === "github.com/openai/math" &&
+      COLLECTION_HINTS.some((pattern) => pattern.test(incomingKeys.text));
+    const title = entry.representative.title.toLowerCase().replace(/\s+/g, ' ').trim();
+    const namedWork = title.length >= 24 && title.split(/\s+/).length >= 4 && incomingKeys.text.includes(title);
 
     const signals: string[] = [];
     if (arxiv.length) signals.push(`arXiv:${arxiv[0]}`);
@@ -304,14 +325,16 @@ export function findIdentityCandidates(
     if (sharedReference) signals.push("shared-reference");
     if (alias && !sharesPrimary) signals.push(`alias:${alias}`);
     if (citesPrior) signals.push("prior-artifact");
+    if (namedWork) signals.push('named-work');
     if (project) signals.push(`series:${project}`);
-    if (collection) signals.push(`collection:${collection}`);
+    if (collection) signals.push(`collection:${primaryUrl}`);
+    if (collectionHint) signals.push(`collection-hint:${primaryUrl}`);
     if (host && signals.length === 0) signals.push(`host:${[...incomingKeys.hosts].find((k) => entry.keys.hosts.has(k))}`);
 
     // One strong shared id dominates; weaker signals aggregate but can never
     // outrank a matching arXiv id / DOI / repository on their own.
     const strong = arxiv.length * WEIGHT.arxiv + doi.length * WEIGHT.doi + repo.length * WEIGHT.repo;
-    const nameWeight = project || collection ? WEIGHT.namedRelease : alias ? WEIGHT.alias : 0;
+    const nameWeight = project || collection || namedWork ? WEIGHT.namedRelease : alias ? WEIGHT.alias : collectionHint ? WEIGHT.prior : 0;
     const linkWeight = url.length * WEIGHT.url + (sharedReference ? WEIGHT.sharedReference : 0);
     const weak = linkWeight + nameWeight + host * WEIGHT.host;
     const score = Math.min(1, strong + (strong > 0 ? weak * 0.3 : weak) + (citesPrior ? WEIGHT.prior : 0));

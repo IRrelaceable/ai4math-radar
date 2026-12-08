@@ -217,6 +217,8 @@ export interface Source {
   publishedAt?: string;
   tier: SourceTier;
   collectedAt?: string;
+  /** The original artifact published by the authors, with ownership confirmed. */
+  role?: "original-artifact";
 }
 
 
@@ -309,13 +311,20 @@ export const EVENT_RELATIONS = [
 ] as const;
 export type EventRelation = (typeof EVENT_RELATIONS)[number];
 
-export const RELATED_KINDS = ["reproduction", "overturn", "related"] as const;
+export const RELATED_KINDS = ["reproduction", "overturn", "response", "commentary", "related"] as const;
 export type RelatedKind = (typeof RELATED_KINDS)[number];
 
 /** Editorial explanation of the specific result and the sources supporting the link. */
 export interface EventTrackingNote {
   text: { zh: string; en: string };
   references: { title: { zh: string; en: string }; url: string }[];
+}
+
+/** Verbatim material and the specific artifact it references, when available. */
+export interface EventTrackingEvidence {
+  sourceUrl: string;
+  quote?: string;
+  citedUrl?: string;
 }
 
 export interface EventLink {
@@ -330,6 +339,7 @@ export interface EventLink {
   reason?: string;
   /** Shown on the timeline step or, when relatedTo is set, on the relation. */
   note?: EventTrackingNote;
+  evidence?: EventTrackingEvidence;
   /** same-project: the new Event belongs to this Project. */
   projectId?: string;
   /** related-event: an explicit edge to another Event, never a merge. */
@@ -366,6 +376,8 @@ export interface EventTranslation {
 }
 
 export interface ResearchEvent {
+  /** Source-reading evidence; omitted from client list datasets. */
+  reading?: DocumentReading;
   id: string;
   title: string;
   slug: string;
@@ -394,6 +406,8 @@ export interface ResearchEvent {
   sourceUrl: string;
   /** All sources attached to this event; derived from links when absent. */
   sources?: Source[];
+  /** Independently opened original artifact behind a media report. */
+  originalSource?: Source;
   paperUrl?: string;
   githubUrl?: string;
   papers?: Paper[];
@@ -460,6 +474,7 @@ export interface EventFacets {
 export interface TrackingSummary {
   eventId: string;
   count: number;
+  responseCount?: number;
 }
 
 /**
@@ -482,6 +497,7 @@ export type ListEvent = Pick<
   | "lab"
   | "sourceUrl"
   | "sources"
+  | "originalSource"
   | "paperUrl"
   | "githubUrl"
   | "papers"
@@ -500,6 +516,10 @@ export type ListEvent = Pick<
   eventId?: string;
   /** Current collection state of this record's Event line; on every card. */
   trackingSummary: TrackingSummary;
+  /** Latest substantive step on the event card. The card still links to the first record. */
+  latestUpdate?: Pick<ListEvent, "slug" | "date" | "title"> & {
+    kind: Exclude<EventUpdateKind, "initial" | "report">;
+  };
   /**
    * Derived from the RAW record at build time — before localization and
    * summary truncation — so every surface shares the same facet caliber.
@@ -550,6 +570,7 @@ export interface EventUpdate {
   evidenceLevel?: EvidenceLevel;
   publicationStatus?: PublicationStatus;
   note?: EventTrackingNote;
+  evidence?: EventTrackingEvidence;
 }
 
 export interface EventRelationEdge {
@@ -558,6 +579,7 @@ export interface EventRelationEdge {
   kind: RelatedKind;
   reason?: string;
   note?: EventTrackingNote;
+  evidence?: EventTrackingEvidence;
 }
 
 /**
@@ -605,7 +627,31 @@ export interface SearchResult {
 }
 
 /** Shape of an unprocessed item entering the agent pipeline (stage 1). */
+export interface DocumentReading {
+  /** Repository links explicitly placed in the paper's author/front-matter region. */
+  declaredRepositories?: string[];
+  status: 'read' | 'unavailable';
+  format: 'html' | 'pdf';
+  url: string;
+  version?: number;
+  capturedAt: string;
+  fingerprint?: string;
+  snapshotKey?: string;
+  totalCharacters: number;
+  capturedCharacters: number;
+  /** The model reads selected sections, never an implied complete proof review. */
+  scope: 'selected-sections' | 'abstract-only';
+  truncated: boolean;
+  sections: { heading: string; text: string }[];
+  citations: { url: string; context: string }[];
+  selectedText: string;
+  failure?: string;
+  revision?: { previousVersion: number; previousFingerprint: string; changedSections: string[];
+    added: string[]; removed: string[] };
+}
+
 export interface RawResearchItem {
+  reading?: DocumentReading;
   /** Optional source-provided ecosystem classification and stable identity. */
   sourceId?: string;
   externalId?: string;
@@ -620,6 +666,13 @@ export interface RawResearchItem {
   id: string;
   title: string;
   abstract?: string;
+  /** Links present in the supplied article body or feed excerpt. */
+  referenceUrls?: string[];
+  /** A first-party publication with an identified subject, established by the source adapter. */
+  responseEvidence?: { kind: "response" | "verification" | "followup"; targetUrl: string };
+  /** Explicit publisher metadata relating a notice DOI to archived paper DOIs. */
+  publicationUpdate?: { kind: "correction" | "retraction"; targetDois: string[] };
+  originalSource?: Source;
   url?: string;
   source: string;
   publishedAt?: string;

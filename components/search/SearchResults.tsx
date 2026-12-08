@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { SearchResult } from "@/types";
-import { useDataset } from "@/lib/useDataset";
-import { searchList } from "@/lib/staticData";
+import { useSQLiteQuery } from "@/lib/sqliteClient";
+
 import { useT } from "@/lib/i18n/context";
 import { componentsDict } from "@/lib/i18n/dict.components";
 
@@ -20,7 +20,7 @@ export function SearchResults() {
   const query = (params.get("q") ?? "").trim();
   const { t, lang } = useT();
   const c = componentsDict[lang];
-  const { data, error } = useDataset();
+  const { data: result, error } = useSQLiteQuery<SearchResult>({kind: 'search', lang, q: query});
 
   // Group headings reuse core-dictionary labels where they exist.
   const GROUP_LABEL: Record<SearchResult["groups"][number]["kind"], string> = {
@@ -52,7 +52,7 @@ export function SearchResults() {
     );
   }
 
-  if (!data) {
+  if (!result) {
     return (
       <p className="text-sm text-ink-500">
         {c.results.searchingPrefix}“{query}”…
@@ -60,7 +60,6 @@ export function SearchResults() {
     );
   }
 
-  const result = searchList(data.events, data.topics, query, lang);
   if (result.total === 0) {
     return (
       <p className="text-sm text-ink-500">

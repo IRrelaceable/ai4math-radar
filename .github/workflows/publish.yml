@@ -1,8 +1,8 @@
 name: Publish site
 
-# One job does everything so a scheduled run cannot race the Pages deployment:
-# pull new events → commit the refreshed state → build both languages → deploy.
-# The committed data/ingested/*.json files are the only mutable database.
+# Manual collection and site publishing share one serialized workflow.
+# Code pushes build the restored archive; collection runs only when requested.
+# SQLite checkpoints persist in GitHub Releases; Pages receives only the public database.
 
 on:
   push:
@@ -36,6 +36,16 @@ jobs:
 
       - run: npm ci
 
+      - name: Restore SQLite checkpoint
+        id: restore
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/sqlite-checkpoint.mjs restore
+
+      - name: Migrate and validate SQLite archive
+        id: database
+        run: npm run db:migrate
+
       # Project pages live at /<repo>; user/org pages and custom domains at the
       # root. A repository variable SITE_BASE overrides the derived value.
       - name: Resolve base path
@@ -64,6 +74,12 @@ jobs:
           echo "NEXT_PUBLIC_SITE_URL=$SITE_URL" >> "$GITHUB_ENV"
           echo "site base: ${BASE:-(root)}  site url: $SITE_URL"
 
+      - name: Resume whole-archive discovery
+        id: discovery
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.sync)
+        continue-on-error: true
+        run: npm run sync:discovery
+
       - name: Ingest new events
         id: ingest
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.sync)
@@ -76,6 +92,24 @@ jobs:
           npm run sync:shadow
           npm run sync:watch
 
+      - name: Report unfinished ingestion
+        if: always() && (steps.ingest.outcome == 'success' || steps.ingest.outcome == 'failure')
+        continue-on-error: true
+        run: |
+          npm run audit:ingest
+
+      - name: Save ingestion health and discovery report
+        if: always() && (steps.ingest.outcome == 'success' || steps.ingest.outcome == 'failure')
+        uses: actions/upload-artifact@v7
+        with:
+          name: ingestion-health
+          include-hidden-files: true
+          path: |
+            .cache/sqlite-health.json
+            .cache/sqlite-discovery.json
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Save matching observations
         if: always() && (steps.ingest.outcome == 'success' || steps.ingest.outcome == 'failure')
         continue-on-error: true
@@ -87,18 +121,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
-      - name: Commit refreshed data
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.sync)
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/ingested
-          if git diff --cached --quiet; then
-            echo "no data changes"
-          else
-            git commit -m "chore(data): ingest $(date -u +%Y-%m-%d)"
-            git push
-          fi
+      - name: Persist SQLite checkpoint
+        # Save completed progress and retry queues even if some sources failed.
+        if: always() && steps.database.outcome == 'success' && github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/sqlite-checkpoint.mjs save
 
       - name: Build zh + en export
         run: npm run build:site

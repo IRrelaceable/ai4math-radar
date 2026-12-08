@@ -1,0 +1,32 @@
+{
+  "quanta-mathematics": {
+    "lastAttemptAt": "2026-12-08T03:03:46.636Z",
+    "lastSuccessAt": "2026-12-08T03:03:46.636Z",
+    "consecutiveFailures": 0
+  },
+  "retraction-watch-math": {
+    "lastAttemptAt": "2026-12-08T03:03:46.636Z",
+    "lastSuccessAt": "2026-12-08T03:03:46.636Z",
+    "consecutiveFailures": 0
+  },
+  "gil-kalai-blog": {
+    "lastAttemptAt": "2026-12-08T03:03:46.636Z",
+    "lastSuccessAt": "2026-12-08T03:03:46.636Z",
+    "consecutiveFailures": 0
+  },
+  "terence-tao-blog": {
+    "lastAttemptAt": "2026-12-08T03:03:46.636Z",
+    "lastSuccessAt": "2026-12-08T03:03:46.636Z",
+    "consecutiveFailures": 0
+  },
+  "timothy-gowers-blog": {
+    "lastAttemptAt": "2026-12-08T03:03:46.636Z",
+    "lastSuccessAt": "2026-12-08T03:03:46.636Z",
+    "consecutiveFailures": 0
+  },
+  "scott-aaronson-blog": {
+    "lastAttemptAt": "2026-12-08T03:03:46.636Z",
+    "lastSuccessAt": "2026-12-08T03:03:46.636Z",
+    "consecutiveFailures": 0
+  }
+}

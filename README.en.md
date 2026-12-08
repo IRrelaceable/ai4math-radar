@@ -78,6 +78,15 @@ developed.
 </td></tr>
 </table>
 
+### Aggregation is the input, the archive is the product
+
+Collection aggregates many sources, but aggregation is not the goal — it only serves discovery. A lead becomes an event, and enters the long-lived archive, only after source tracing, evidence grading and verification. The two layers therefore follow different rules:
+
+- **Discovery is broad**: topic-driven search and upstream aggregators may surface event lines not yet in the archive, without requiring a known event anchor first.
+- **The archive is strict**: E0–E3 / S0–S4 grading, original links, verification records and tracking relations all still apply. A lead from a news aggregator does not lower the evidence bar, and the archive is not a rolling feed with timed cleanup.
+
+A news aggregator's product is "what happened today"; this project's product is "how the field got here". The two can share inputs, but not swap endpoints.
+
 ## Features
 
 The site offers seven modules, each answering a different question:
@@ -134,3 +143,7 @@ items without a confirmable source are not merged. Weekly feature updates live i
 
 No open-source license has been chosen yet. Until a `LICENSE` file is added, all rights are
 reserved; please contact the author before reuse.
+
+## SQLite storage
+
+Collection persists events, source snapshots, fingerprints and retry state in SQLite. The static site queries a generated public SQLite database with sql.js in a Web Worker. GitHub Actions restores and saves operational checkpoints through Releases; it no longer commits collected data to the code branch. Scheduled collection remains disabled. See [storage, migration and recovery](docs/sqlite-storage.md).

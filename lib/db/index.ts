@@ -2,6 +2,8 @@ import { events } from "@/data/seed/events";
 import { ingestedFileMtimeMs } from "./ingested";
 import { SeedStore } from "./seedStore";
 import type { ResearchStore } from "./store";
+import { getRadarDatabase } from './sqlite';
+import { SQLiteStore } from './sqliteStore';
 
 export type { ListEventsOptions, ResearchStore, TopicDetail } from "./store";
 export { SeedStore } from "./seedStore";
@@ -19,11 +21,9 @@ const globalStore = globalThis as unknown as {
  * The published site is a static export: pages call `getStore()` while they are
  * prerendered, and there are no API routes or runtime database queries.
  *
- *   DATABASE_URL unset -> SeedStore    (bundled corpus + ingested JSON; the
- *                                      default and the only published path)
- *   DATABASE_URL set   -> PrismaStore  (optional PostgreSQL backend for local
- *                                      experiments; requires `prisma db push`
- *                                      and `db:seed`)
+ *   RADAR_STORAGE unset/sqlite -> SQLiteStore (default operational archive)
+ *   RADAR_STORAGE=json         -> SeedStore (explicit migration/fixture mode)
+ *   RADAR_STORAGE=postgres     -> PrismaStore (legacy local experiment)
  *
  * Both stores are cached on globalThis: rebuilding the seed store re-merges and
  * re-validates hundreds of events on every call, which showed up as jank when
@@ -31,7 +31,7 @@ const globalStore = globalThis as unknown as {
  * array identity, so a sync (`npm run sync`) or an HMR edit still takes effect.
  */
 export function getStore(): ResearchStore {
-  if (process.env.DATABASE_URL) return getPrismaStore();
+  if (process.env.RADAR_STORAGE === 'postgres') return getPrismaStore();
   return getSeedStore();
 }
 
@@ -39,7 +39,7 @@ function getSeedStore(): ResearchStore {
   const mtime = ingestedFileMtimeMs();
   const cached = globalStore.__ai4mathSeedStore;
   if (cached && cached.seed === events && cached.mtime === mtime) return cached.store;
-  const store = new SeedStore(events);
+  const store = getRadarDatabase() ? new SQLiteStore() : new SeedStore();
   globalStore.__ai4mathSeedStore = { seed: events, mtime, store };
   return store;
 }

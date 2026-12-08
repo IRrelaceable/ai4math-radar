@@ -63,6 +63,31 @@ describe("mergeEvents", () => {
     expect(merged[0].id).toBe("seed");
   });
 
+  it('protects curated identity, prose, date and artifact roles for the same slug', () => {
+    const curated = makeEvent({id: 'reviewed', provenance: undefined, title: 'Reviewed release', date: '2026-09-08',
+      sourceType: 'blog', githubUrl: 'https://github.com/lab/proof',
+      sources: [{url: 'https://github.com/lab/proof', tier: 'S0', role: 'original-artifact'}]});
+    const incoming = makeEvent({id: 'feed', title: 'Changed headline', date: '2026-12-02', githubUrl: undefined,
+      translations: {zh: {title: '新页面标题', summary: '新页面的摘要。'}},
+      sources: [{url: 'https://github.com/lab/proof', tier: 'S1'}], updatedAt: '2026-12-08'});
+    const [merged] = mergeEvents([curated], [incoming]);
+    expect(merged).toMatchObject({id: 'reviewed', title: 'Reviewed release', date: '2026-09-08', sourceType: 'blog',
+      githubUrl: 'https://github.com/lab/proof', sources: [{tier: 'S0', role: 'original-artifact'}]});
+    expect(merged.translations).toBeUndefined();
+  });
+
+  it('does not attach an unrelated source merely because it reused a curated slug', () => {
+    const curated = makeEvent({provenance: 'curated'});
+    const incoming = makeEvent({sourceUrl: 'https://unrelated.example/article', sources: [{url: 'https://unrelated.example/article', tier: 'S1'}]});
+    expect(mergeEvents([curated], [incoming])).toEqual([curated]);
+  });
+
+  it('allows an explicit newer human-reviewed correction', () => {
+    const curated = makeEvent({provenance: 'curated'});
+    const corrected = makeEvent({provenance: 'curated', title: 'Reviewed correction', updatedAt: '2026-12-08'});
+    expect(mergeEvents([curated], [corrected])[0].title).toBe('Reviewed correction');
+  });
+
   it("does not merge distinct events that share a homepage URL", () => {
     const a = makeEvent({ id: "a", slug: "a", sourceUrl: "https://example.org/" });
     const b = makeEvent({ id: "b", slug: "b", sourceUrl: "https://example.org/" });

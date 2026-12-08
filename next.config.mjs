@@ -17,6 +17,8 @@ const basePath = `${siteBase}${lang === "en" ? "/en" : ""}`;
 
 const nextConfig = {
   output: "export",
+  experimental: { serverComponentsExternalPackages: ['better-sqlite3'] },
+  cleanDistDir: process.env.RADAR_BUILD_MANAGED !== '1',
   trailingSlash: true,
   // A custom distDir keeps the exported HTML out of the dev trees, but Next
   // still writes build intermediates to .next — stop dev before publishing.

@@ -20,6 +20,19 @@ export function arxivIdOf(url: string | undefined): string | undefined {
   return ARXIV_RE.exec(url)?.[1] ?? ARXIV_DOI_RE.exec(url)?.[1];
 }
 
+/** A work and its explicit version, for direct arXiv and arXiv DOI links. */
+export function arxivVersionOf(raw: string | undefined): { id: string; version: number } | undefined {
+  if (!raw || !URL.canParse(raw)) return undefined;
+  const url = new URL(raw);
+  if (url.protocol !== "https:" && url.protocol !== "http:") return undefined;
+  const path = url.pathname.replace(/\/$/, "");
+  const identifier = /^(?:www\.|export\.)?arxiv\.org$/.test(url.hostname)
+    ? /^\/(?:abs|pdf|format|html)\/(.+?)(?:\.pdf)?$/i.exec(path)?.[1]
+    : url.hostname === "doi.org" ? /^\/10\.48550\/arxiv\.(.+)$/i.exec(path)?.[1] : undefined;
+  const versioned = identifier && /^(\d{4}\.\d{4,5}|[a-z][a-z.-]*\/\d{7})(?:v([1-9]\d*))?$/i.exec(identifier);
+  return versioned ? { id: versioned[1].toLowerCase(), version: Number(versioned[2] ?? 1) } : undefined;
+}
+
 const MONTHS_SHORT = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
@@ -130,6 +143,22 @@ export function sourceHost(url?: string): string | undefined {
 
 export function clamp(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, n));
+}
+
+/**
+ * Clip an abstract for a model prompt without touching the stored material.
+ * 90% of sources are under 1900 chars, but the multi-ten-thousand-character
+ * tail is what drove replies to 2500-3000 tokens — enough to hit client
+ * timeouts, the server's ~90s ceiling, or a max_tokens cut with unparseable
+ * JSON. Word-boundary cut plus an explicit marker so the model knows.
+ */
+export function promptAbstract(abstract: string | undefined, max = 6000): string {
+  const text = abstract?.trim();
+  if (!text) return "(none)";
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const boundary = cut.lastIndexOf(" ");
+  return `${(boundary > max * 0.6 ? cut.slice(0, boundary) : cut).trimEnd()}… [truncated]`;
 }
 
 /** Simple case-insensitive match used by search / filters. */

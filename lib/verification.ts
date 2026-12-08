@@ -119,6 +119,7 @@ export function deriveSources(event: ResearchEvent, tier: SourceTier): Source[] 
       sources.push({ url, tier: sourceTier, publishedAt: event.date, collectedAt, title });
     }
   };
+  if (event.originalSource) sources.push(event.originalSource);
   // Paper links are primary research records (S0).
   push(event.paperUrl, "S0");
   for (const paper of event.papers ?? []) push(paper.url, "S0", paper.title);
