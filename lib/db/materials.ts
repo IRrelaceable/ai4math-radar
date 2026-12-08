@@ -27,7 +27,7 @@ export function materialRetryDelay(attempts: number): number {
 }
 
 export function stageMaterials(sourceId: string, items: RawResearchItem[], force = false,
-  options: { directory?: string; now?: () => number; slowRetryLimit?: number } = {}) {
+  options: { directory?: string; now?: () => number; slowRetryLimit?: number; limit?:number } = {}) {
   const now = options.now ?? Date.now;
   const file = path.join(options.directory ?? INGESTED_DIR, "materials", `source-${encodeURIComponent(sourceId)}.json`);
   const stored = readIngestArray<Material>(file);
@@ -66,25 +66,31 @@ export function stageMaterials(sourceId: string, items: RawResearchItem[], force
   }
   const due = [...byKey.values()].filter((entry) => !entry.handled && (force ||
     !entry.nextAttemptAt || Date.parse(entry.nextAttemptAt) <= now()));
-  const pending = force ? due : [
+  const pending = (force ? due : [
     ...due.filter((entry) => (entry.attempts ?? 0) < 5),
     ...due.filter((entry) => (entry.attempts ?? 0) >= 5)
       .sort((a, b) => (a.nextAttemptAt ?? '').localeCompare(b.nextAttemptAt ?? ''))
       .slice(0, options.slowRetryLimit ?? 2),
-  ];
+  ]).slice(0,options.limit??Infinity);
   withStorageTransaction(() => {
     if (changed) writeIngestJson(file, [...byKey.values()]);
     if (JSON.stringify(Object.fromEntries(heads)) !== JSON.stringify(savedHeads)) writeIngestJson(headsFile, Object.fromEntries(heads));
   });
   return {
     items: pending.map((entry) => entry.item),
-    finish(unfinished: { item: RawResearchItem; error: string }[] = []) {
+    finish(unfinished: { item: RawResearchItem; error: string }[] = [], excluded: {item:RawResearchItem;reason:string}[] = []) {
       if (!pending.length) return;
       const remaining = new Map(unfinished.map(({ item, error }) =>
         [createHash("sha256").update(JSON.stringify(item)).digest("hex"), error]));
+      const exclusions=new Map(excluded.map(({item,reason})=>[createHash('sha256').update(JSON.stringify(item)).digest('hex'),reason]));
       for (const entry of pending) {
         const error = remaining.get(entry.key);
-        if (!error) { entry.handled = true; delete entry.lastError; delete entry.nextAttemptAt; continue; }
+        if (!error) {
+          entry.handled = true; delete entry.lastError; delete entry.nextAttemptAt;
+          const reason=exclusions.get(entry.key);
+          if(reason)entry.decision={status:'excluded',reason,checkedAt:new Date(now()).toISOString()};
+          continue;
+        }
         entry.attempts = (entry.attempts ?? 0) + 1;
         entry.lastError = error;
         entry.nextAttemptAt = new Date(now() + materialRetryDelay(entry.attempts)).toISOString();

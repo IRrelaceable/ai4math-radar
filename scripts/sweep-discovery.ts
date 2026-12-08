@@ -29,6 +29,11 @@ async function main() {
   const round = previous && (reportOnly || (!previous.complete && !process.argv.includes('--new-round'))) ? previous : {
     startedAt: new Date().toISOString(), eventIds: currentIdentities.map(({ eventId }) => eventId),
   };
+  // Explicitly join new identities without discarding the unfinished round's
+  // original boundary or its per-query resume checkpoints.
+  if (process.argv.includes('--include-new')) {
+    round.eventIds = [...new Set([...round.eventIds, ...currentIdentities.map(({eventId}) => eventId)])];
+  }
   const ids = new Set(round.eventIds);
   const stagedBefore = round === previous ? previous.stagedTotal ?? previous.stagedThisInvocation ?? 0 : 0;
   const snapshot = archive.filter((event) => ids.has(eventIdOf(event)));
@@ -58,7 +63,7 @@ async function main() {
         unattempted: targets.filter(({ status }) => status === 'unattempted').length,
         missing: targets.filter(({ status }) => status === 'missing').length,
         service: read('arxiv-service.json', {}), scope: 'arxiv-metadata-api-query-matching', targets },
-      news: { ...news, complete: newsComplete, scope: 'registered-publisher-feed-pool' },
+      news: { ...news, fetchComplete: Boolean(news.complete), complete: newsComplete, scope: 'registered-publisher-feed-pool' },
       stagedThisInvocation: staged, stagedTotal: stagedBefore + staged, errors,
       note: 'Target registration, remote checks, staged materials and published progress are separate counts. No LLM or publication in this command.' };
     writeIngestJson(file, value);
@@ -76,7 +81,7 @@ async function main() {
   report = checkpoint();
   while (!reportOnly && Date.now() < deadlineAt && report.arxiv.successful < round.eventIds.length) {
     const source = createAllEventDiscovery(() => snapshot, { directory, maxBatches: identities.length,
-      completedAfter: round.startedAt, deadlineAt });
+      completedAfter: round.startedAt, deadlineAt, maxConsecutiveFailures: 3, maxQueryCharacters: 700, retryBudgetMs: 60_000 });
     const before = JSON.stringify(report.arxiv.targets);
     try {
       const items = await source.fetchRecent({ limit: 200 });
@@ -88,6 +93,7 @@ async function main() {
     report = checkpoint();
     const service = read<{ nextAttemptAt?: string }>('arxiv-service.json', {});
     if ((service.nextAttemptAt && Date.parse(service.nextAttemptAt) > Date.now()) ||
+      source.lastFetchIssue?.startsWith('Paused after ') ||
       before === JSON.stringify(report.arxiv.targets)) break;
   }
   report = checkpoint();
@@ -96,8 +102,9 @@ async function main() {
     if (id === 'unattributed') continue;
     updateSourceStatus(id, { ...counts, status: 'error', processingStatus: 'pending',
       ...(id === news.id && report.news.checkedAt ? {
-        fetchStatus: report.news.complete ? 'success' : 'error', lastFetchAttemptAt: report.news.checkedAt,
-        ...(report.news.complete ? { lastFetchSuccessAt: report.news.checkedAt } : {}),
+        // New identities can make the round incomplete without any HTTP failure.
+        fetchStatus: report.news.fetchComplete ? 'success' : 'error', lastFetchAttemptAt: report.news.checkedAt,
+        ...(report.news.fetchComplete ? { lastFetchSuccessAt: report.news.checkedAt } : {}),
       } : id === 'event-response-search' && report.arxiv.successful + report.arxiv.failed + report.arxiv.pagination > 0 ? {
         fetchStatus: report.arxiv.failed ? 'error' : 'success',
         lastFetchAttemptAt: report.arxiv.targets.map(({ lastAttemptAt }) => lastAttemptAt).filter((value): value is string => Boolean(value)).sort().at(-1),

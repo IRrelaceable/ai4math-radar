@@ -228,8 +228,9 @@ job to a 24-hour retry interval, doubling to at most seven days; jobs are never
 silently abandoned. At most two overdue slow retries per source run alongside
 fresh work. `--force` explicitly overrides delays and the slow-retry limit.
 Valid records continue to publish while incomplete records remain queued.
-The workflow uploads health/discovery reports and commits durable ingestion
-state even if ingestion fails, so a failed run cannot discard its retry queues.
+Local JSON retains full health/discovery reports and recovery queues. Public
+Actions commits only safe event and source/watch checkpoints; unfinished cursors
+stay at their previous boundary so a clean runner can refetch incomplete work.
 
 `npm run sync:discovery` starts or resumes a frozen whole-archive rotation.
 `discovery/full-sweep.json` records the round's target IDs, successful checks,
@@ -240,8 +241,9 @@ starting timestamp. Each invocation has a 15-minute collection budget.
 requests. Source
 rate limits and `Retry-After` are respected, and a service cooldown pauses all
 arXiv partitions. Run the same command again after cooldown to resume. The
-existing workflow invokes this command before ingestion; its incomplete
-rotation does not prevent valid stored materials from being processed.
+whole-archive rotation is a separate manual operation; ordinary Actions
+collection runs bounded source partitions. An incomplete rotation does not
+prevent valid stored materials from being processed.
 
 arXiv source documents are saved to `discovery/arxiv-pool.json` before search
 checkpoints advance. They are acknowledged only after downstream staging, so

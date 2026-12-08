@@ -15,6 +15,10 @@ export interface DiscoveryOptions {
   /** A whole-archive sweep skips partitions already completed in this round. */
   completedAfter?: string;
   deadlineAt?: number;
+  /** Stop a large manual pass after repeated failures, without inventing a rate limit. */
+  maxConsecutiveFailures?: number;
+  maxQueryCharacters?: number;
+  retryBudgetMs?: number;
 }
 
 /**
@@ -445,6 +449,7 @@ export function createAllEventDiscovery(archive: () => Iterable<ResearchEvent>, 
   const fingerprint = (item: RawResearchItem) => createHash('sha256').update(JSON.stringify(item)).digest('hex');
   const source: ResearchSource = { id: 'event-response-search', label: 'arXiv (all archived event identities)', sourceTier: 'S0',
     confirmStaged(items) {
+      if (!items.length) return;
       const delivered = new Set(items.map(fingerprint));
       writeJson(poolFile, readJson<RawResearchItem[]>(poolFile, []).filter((item) => !delivered.has(fingerprint(item))));
     },
@@ -469,12 +474,13 @@ export function createAllEventDiscovery(archive: () => Iterable<ResearchEvent>, 
         source.lastFetchIssue = `arXiv service awaiting retry until ${service.nextAttemptAt}: ${service.error ?? ''}`;
         return [...collected.values()];
       }
-      const batches = planDiscoveryBatches(identities, state, now())
+      const batches = planDiscoveryBatches(identities, state, now(), options.maxQueryCharacters)
         .filter((batch) => !options.completedAfter || batch.identities.some(({ eventId }) =>
           !state[eventId]?.lastSuccessAt || state[eventId].lastSuccessAt! < options.completedAfter! || Boolean(state[eventId].error)))
         .slice(0, maxBatches);
       const failures: string[] = [];
       let successfulBatches = 0;
+      let consecutiveFailures = 0;
       for (const [index, batch] of batches.entries()) {
         if (options.deadlineAt && Date.now() >= options.deadlineAt) break;
         let serviceBlocked = false;
@@ -493,9 +499,10 @@ export function createAllEventDiscovery(archive: () => Iterable<ResearchEvent>, 
           // Offsets belong to an exact query and interval, never to a loose set
           // of event IDs that may have changed since the previous run.
           const startOffset = sameQuery && offsets.size === 1 ? [...offsets][0] : 0;
-          const items = await createArxivSource({ query: batch.query, fetchFn, sleepFn, retryBudgetMs: 30_000, startOffset })
+          const items = await createArxivSource({ query: batch.query, fetchFn, sleepFn, retryBudgetMs: options.retryBudgetMs ?? 30_000, startOffset })
             .fetchRecent({ limit, since: lowerBound });
           successfulBatches += 1;
+          consecutiveFailures = 0;
           for (const item of items) {
             const material = { ...item, sourceId: 'event-response-search' };
             collected.set(fingerprint(material), material);
@@ -514,6 +521,7 @@ export function createAllEventDiscovery(archive: () => Iterable<ResearchEvent>, 
           writeJson(serviceFile, { lastSuccessAt: attemptedAt });
           console.log(`[discovery] batch ${index + 1}: ${batch.identities.length} identities, ${items.length} records`);
         } catch (error) {
+          consecutiveFailures += 1;
           const message = String(error); failures.push(message);
           const retryAt = new Date(Math.max(now().valueOf() + 30 * 60_000,
             error instanceof ArxivRetryBudgetError && error.retryAt ? Date.parse(error.retryAt) : 0)).toISOString();
@@ -527,9 +535,13 @@ export function createAllEventDiscovery(archive: () => Iterable<ResearchEvent>, 
         persist();
         // A throttled service should not receive further partition queries in this run.
         if (serviceBlocked) break;
+        if (consecutiveFailures >= (options.maxConsecutiveFailures ?? Infinity)) {
+          source.lastFetchIssue = `Paused after ${consecutiveFailures} consecutive failed discovery partitions; unattempted targets are retained`;
+          break;
+        }
       }
       const incomplete = identities.filter(({ eventId }) => state[eventId]?.error);
-      if (incomplete.length) source.lastFetchIssue = `${incomplete.length} target(s) have errors or unfinished pages`;
+      if (incomplete.length) source.lastFetchIssue ??= `${incomplete.length} target(s) have errors or unfinished pages`;
       if (failures.length && !successfulBatches && !collected.size) throw new Error(`All-event discovery incomplete: ${failures.join('; ')}`);
       return [...collected.values()];
     },

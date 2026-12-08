@@ -23,6 +23,30 @@ function makeEvent(overrides: Partial<ResearchEvent>): ResearchEvent {
 }
 
 describe("mergeEvents", () => {
+  it('preserves separate curated milestones sharing one history page and suppresses feed copies', () => {
+    const start = makeEvent({id:'coq-start',slug:'coq-start',provenance:undefined,date:'1984-01-01',sourceUrl:'https://example.org/history.html'});
+    const adoption = makeEvent({id:'coq-cic',slug:'coq-cic',provenance:'curated',date:'1989-01-01',sourceUrl:start.sourceUrl});
+    const feed = makeEvent({id:'feed',slug:'feed-history',sourceUrl:start.sourceUrl,updatedAt:'2026-12-08'});
+    for (const seed of [[start,adoption],[adoption,start]]) {
+      expect(mergeEvents(seed,[feed]).map(e=>e.slug).sort()).toEqual(['coq-cic','coq-start']);
+    }
+  });
+
+  it('deduplicates a reviewed alias of the same paper and timeline step while retaining the seed URL',()=>{
+    const seed=makeEvent({id:'reviewed-audit',slug:'reviewed-audit',provenance:'curated',
+      tracking:{eventId:'event-original',kind:'verification',relation:'same-event',matchedBy:'curated'}});
+    const alias={...seed,id:'audit-alias',slug:'audit-alias',updatedAt:'2026-12-08'};
+    expect(mergeEvents([seed],[alias])).toEqual([seed]);
+  });
+
+  it('retains a reading of the exact curated record but never copies one from a changed headline', () => {
+    const curated = makeEvent({provenance:undefined});
+    const reading: NonNullable<ResearchEvent['reading']> = {status:'read',format:'html',url:curated.sourceUrl,
+      capturedAt:'2026-12-08T00:00:00Z',totalCharacters:200,capturedCharacters:200,scope:'selected-sections',
+      truncated:false,sections:[],citations:[],selectedText:'',fingerprint:'captured'};
+    expect(mergeEvents([curated],[{...curated,reading}])[0].reading).toEqual(reading);
+    expect(mergeEvents([curated],[{...curated,provenance:'automated',title:'Different report',reading}])[0].reading).toBeUndefined();
+  });
   it("keeps one card when the same article arrives from two sources", () => {
     const curated = makeEvent({
       id: "curated",

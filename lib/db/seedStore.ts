@@ -8,7 +8,7 @@ import { buildTopicStats, searchEvents } from "./shared";
 import { readIngestedEvents } from "./ingested";
 import { getRadarDatabase } from './sqlite';
 import { dedupePersonStories } from "./storyDedupe";
-import { isEventRecord } from "@/lib/event-id";
+import { isEventRecord,eventIdOf,eventLinkOf } from "@/lib/event-id";
 import { isCuratedRecord, supplementRecord } from '@/lib/curatedRecord';
 
 /** Path-level URL identity; homepages are ignored so distinct events are not merged. */
@@ -54,7 +54,12 @@ export function mergeEvents(
   }
 
   const byUrl = new Map<string, ResearchEvent>();
+  const byCurated = new Map<string, ResearchEvent>();
+  const seedSlugs = new Set(seed.map(event=>event.slug));
   const byRecord: ResearchEvent[] = [];
+  // Curated milestones may cite different passages of one history page.
+  // Their record identities survive even when the owned source URL is shared.
+  const curatedUrls = new Set([...bySlug.values()].filter(isCuratedRecord).map(event => sourceKey(event.sourceUrl)));
   for (const event of bySlug.values()) {
     // A watched revision has its own identity even when several revisions
     // cite the same changelog. Its stable slug was deduplicated above.
@@ -63,14 +68,24 @@ export function mergeEvents(
       continue;
     }
     const key = sourceKey(event.sourceUrl);
+    if(isCuratedRecord(event)){
+      // Retain separate milestones, but collapse aliases of the same source
+      // at the same point of one reviewed event line. Seed URLs stay stable.
+      const identity=`${key??event.id}\n${eventIdOf(event)}\n${eventLinkOf(event)?.kind??'initial'}\n${event.date}`;
+      const previous=byCurated.get(identity);
+      byCurated.set(identity,!previous?event:seedSlugs.has(previous.slug)?previous:seedSlugs.has(event.slug)?event:preferEvent(previous,event));
+      continue;
+    }
     if (!key) {
       byRecord.push(event);
       continue;
     }
+    // An automated copy adds no new curated milestone merely by changing its slug.
+    if (curatedUrls.has(key)) continue;
     const existing = byUrl.get(key);
     byUrl.set(key, existing ? preferEvent(existing, event) : event);
   }
-  return dedupePersonStories([...byUrl.values(), ...byRecord]);
+  return dedupePersonStories([...byCurated.values(), ...byUrl.values(), ...byRecord]);
 }
 
 /**

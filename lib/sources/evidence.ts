@@ -48,21 +48,41 @@ export async function pdfEvidence(response: Response) {
   const bytes = new Uint8Array(size);
   let offset = 0;
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
-  const { getDocumentProxy } = await import('unpdf');
-  const pdf = await getDocumentProxy(bytes, { isEvalSupported: false });
-  try {
-    if (pdf.numPages > 120) throw new Error('PDF exceeds the evidence page budget');
-    const text: string[] = [];
-    const references = new Set<string>();
-    for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
-      const page = await pdf.getPage(pageNo);
-      const content = await page.getTextContent();
-      text.push(content.items.map((item) => 'str' in item ? item.str : '').join(' '));
-      for (const annotation of await page.getAnnotations()) {
-        if (annotation.url && /^https?:\/\//i.test(annotation.url)) references.add(annotation.url);
+  let expired = false;
+  let cleanup: (() => Promise<void>) | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const extraction = async () => {
+    const { getDocumentProxy } = await import('unpdf');
+    const pdf = await getDocumentProxy(bytes, { isEvalSupported: false });
+    let closing: Promise<void> | undefined;
+    cleanup = () => closing ??= Promise.resolve().then(() => pdf.destroy());
+    try {
+      if (expired) throw new Error('PDF evidence parsing timed out');
+      if (pdf.numPages > 120) throw new Error('PDF exceeds the evidence page budget');
+      const text: string[] = [];
+      const references = new Set<string>();
+      for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
+        if (expired) throw new Error('PDF evidence parsing timed out');
+        const page = await pdf.getPage(pageNo);
+        const content = await page.getTextContent();
+        text.push(content.items.map((item) => 'str' in item ? item.str : '').join(' '));
+        for (const annotation of await page.getAnnotations()) {
+          if (annotation.url && /^https?:\/\//i.test(annotation.url)) references.add(annotation.url);
+        }
+        page.cleanup();
       }
-      page.cleanup();
-    }
-    return { text: text.join('\n'), references: [...references] };
-  } finally { await pdf.destroy(); }
+      return { text: text.join('\n'), references: [...references] };
+    } finally { await cleanup(); }
+  };
+  // The HTTP signal only bounds downloading. Bound parsing and cleanup too;
+  // a referenced deadline keeps this async work alive until result or failure.
+  try {
+    return await Promise.race([extraction(), new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        expired = true;
+        void cleanup?.().catch(() => undefined);
+        reject(new Error('PDF evidence parsing timed out'));
+      }, 30_000);
+    })]);
+  } finally { clearTimeout(timer); }
 }

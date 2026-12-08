@@ -12,6 +12,39 @@ import type { ResearchEvent, StaticDataset } from "@/types";
 const run = promisify(execFile);
 const repo = process.cwd();
 
+it.each(['json','sqlite'])('%s: tracking-only defers independent history before model calls and retains its source snapshot',async storage=>{
+ const dir=await fs.mkdtemp(path.join(path.resolve(repo,'.cache'),'tracking-only-'));
+ const state=path.join(dir,'data/ingested');await fs.mkdir(state,{recursive:true});
+ const database=storage==='sqlite'?new RadarDatabase(path.join(dir,'tracker.sqlite'),true):undefined;
+ if(database){database.putRecords(seeds.slice(0,1),'seed',true);database.connection.prepare('INSERT INTO metadata VALUES (?,?)').run('migration_complete','fixture');}
+ let modelCalls=0,feedCalls=0;
+ const server=createServer((req,res)=>{
+  if(req.method==='POST'){modelCalls++;res.writeHead(500).end('No model call expected');return;}
+  feedCalls++;res.writeHead(200,{'Content-Type':'application/rss+xml'}).end(`<rss><channel><item>
+   <title>ZetaGarden: An Independent Neural Theorem Prover</title><link>https://arxiv.org/abs/2699.99999</link>
+   <description>A language model generates formal proofs using a new standalone proof search method.</description>
+   <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate></item></channel></rss>`);
+ });
+ try{
+  await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const base=`http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  await fs.writeFile(path.join(state,'custom-sources.json'),JSON.stringify([{id:'tracking-fixture',label:'Tracking fixture',mode:'rss',url:base,sourceType:'arxiv',sourceTier:'S2',defaultEventType:'Research'}]));
+  const sync=(extra:string[]=[])=>run(process.execPath,[path.join(repo,'node_modules/tsx/dist/cli.mjs'),'--tsconfig',path.join(repo,'tsconfig.json'),
+   path.join(repo,'scripts/ingest.ts'),'--source=tracking-fixture','--tracking-only',...extra],{cwd:dir,timeout:60_000,
+   env:{...process.env,RADAR_STORAGE:storage,...(database?{RADAR_DB_PATH:database.file}:{}),DATABASE_URL:'',
+    LLM_PROVIDER:'openai-compatible',LLM_API_URL:base,LLM_API_KEY:'test-only',LLM_MODEL:'fixture'}});
+  await sync();const fetched=feedCalls;await sync(['--pending-only']);
+  const materials=database?database.readState<any[]>('materials/source-tracking-fixture.json'):
+   JSON.parse(await fs.readFile(path.join(state,'materials/source-tracking-fixture.json'),'utf8'));
+  expect(materials).toHaveLength(1);
+  expect(materials[0]).toMatchObject({handled:true,item:{title:expect.stringContaining('ZetaGarden')},
+   decision:{status:'excluded',reason:expect.stringContaining('Tracking-only scope')}});
+  const stored=database?database.records('ingested'):await fs.readFile(path.join(state,'events.json'),'utf8').then(JSON.parse).catch(()=>[]);
+  expect(stored).toEqual([]);expect(modelCalls).toBe(0);expect(feedCalls).toBe(fetched);
+  expect(database?database.stateKeys('documents/').length:await fs.readdir(path.join(state,'documents')).then(files=>files.length).catch(()=>0)).toBe(0);
+ }finally{await new Promise<void>(resolve=>server.close(()=>resolve()));database?.close();await fs.rm(dir,{recursive:true,force:true});}
+},180_000);
+
 it.each(['json', 'sqlite'])('%s: custom media leads stay pending before model enrichment and survive reruns', async storage => {
   const cache = path.resolve(repo, '.cache'); await fs.mkdir(cache, {recursive:true});
   const dir = await fs.mkdtemp(path.join(cache, 'media-gate-'));
@@ -21,9 +54,10 @@ it.each(['json', 'sqlite'])('%s: custom media leads stay pending before model en
     database.putRecords(seeds.slice(0, 1), 'seed', true);
     database.connection.prepare('INSERT INTO metadata VALUES (?,?)').run('migration_complete', 'fixture');
   }
-  let modelCalls = 0;
+  let modelCalls = 0, feedCalls = 0;
   const server = createServer(async (req, res) => {
     if (req.method === 'POST') {modelCalls++; res.writeHead(500).end('No enrichment expected'); return;}
+    feedCalls++;
     res.writeHead(200, {'Content-Type':'application/rss+xml'}).end(`<rss><channel><item>
       <title>初中数学：面积公式的证明</title><link>http://unavailable.example/media</link>
       <description>数学课堂上的证明技巧。</description><pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
@@ -37,11 +71,20 @@ it.each(['json', 'sqlite'])('%s: custom media leads stay pending before model en
     await fs.writeFile(path.join(state, 'custom-sources.json'), JSON.stringify([{id:'custom-cn',label:'Chinese leads',
       mode:'rss',url:base,sourceType:'news',sourceTier:'S3',defaultEventType:'Research',
       defaultResearchArea:'Mathematical Reasoning & LLMs',allowNonAI4Math:true,includeKeywords:['数学','证明']} ]));
-    const sync = () => run(process.execPath, [path.join(repo,'node_modules/tsx/dist/cli.mjs'), '--tsconfig',
-      path.join(repo,'tsconfig.json'), path.join(repo,'scripts/ingest.ts'), '--source=custom-cn'],
+    const sync = (extra:string[]=[]) => run(process.execPath, [path.join(repo,'node_modules/tsx/dist/cli.mjs'), '--tsconfig',
+      path.join(repo,'tsconfig.json'), path.join(repo,'scripts/ingest.ts'), '--source=custom-cn',...extra],
       {cwd:dir,timeout:60_000,env:{...process.env,RADAR_STORAGE:storage,...(database?{RADAR_DB_PATH:database.file}:{}),
         DATABASE_URL:'',LLM_PROVIDER:'openai-compatible',LLM_API_URL:base,LLM_API_KEY:'test-only',LLM_MODEL:'fixture'}});
     await sync(); await sync();
+    const fetchCount=feedCalls;
+    const beforeStatus=database?database.readState<any>('source-status.json')['custom-cn']:
+      JSON.parse(await fs.readFile(path.join(state,'source-status.json'),'utf8'))['custom-cn'];
+    await sync(['--pending-only','--limit=1']);
+    const afterStatus=database?database.readState<any>('source-status.json')['custom-cn']:
+      JSON.parse(await fs.readFile(path.join(state,'source-status.json'),'utf8'))['custom-cn'];
+    expect(feedCalls).toBe(fetchCount);
+    expect(afterStatus.lastFetchAttemptAt).toBe(beforeStatus.lastFetchAttemptAt);
+    expect(afterStatus.lastFetchSuccessAt).toBe(beforeStatus.lastFetchSuccessAt);
     const queued = database ? database.readState<any[]>('pending-relations.json')!
       : JSON.parse(await fs.readFile(path.join(state,'pending-relations.json'),'utf8'));
     expect(queued).toHaveLength(1);
@@ -55,7 +98,7 @@ it.each(['json', 'sqlite'])('%s: custom media leads stay pending before model en
     await new Promise<void>((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
     database?.close(); await fs.rm(dir,{recursive:true,force:true});
   }
-});
+}, 180_000);
 
 it.each(["json", "sqlite"])("%s: persists source text, recovers a queued version and resolves a held relation from better evidence", async (storage) => {
   const cache = path.resolve(repo, ".cache");

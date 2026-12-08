@@ -115,7 +115,8 @@ export function appendIngestedEvents(events: ResearchEvent[]): {
       assertValidTracking(event);
       let previous = bySlug.get(event.slug);
       if (!previous) {
-        const same = [...bySlug.values()].filter(e => recordIdentity(e) === recordIdentity(event));
+        const same = [...bySlug.values()].filter(e => recordIdentity(e) === recordIdentity(event) &&
+          !(isCuratedRecord(e) && isCuratedRecord(event) && e.id !== event.id));
         if (same.length > 1) throw new Error(`Ambiguous source identity: ${event.sourceUrl}`);
         previous = same[0];
       }

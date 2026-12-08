@@ -18,6 +18,17 @@ const item = (title: string, abstract = "A language model proposes tactics."): R
 });
 
 describe("classifyItem", () => {
+  it('rejects generic operator formalization in image generation', () => {
+    expect(classifyItem(item('TRACE-Bench: Multi-Reference Image Generation',
+      'In this combinatorial setting, we formalize four operators for multi-reference prompts and evaluate image generation models.')).isAI4Math).toBe(false);
+  });
+  it.each(['not proof of safety', 'not a proof of safety', 'no proof of safety'])('does not count the disclaimer "%s" as a mathematical task', (disclaimer) => {
+    expect(classifyItem(item('The Illusion of Evaluation: Agentic Product Evaluation',
+      `Our reporting proposal is a reasoning aid, ${disclaimer}, for deployed AI agents.`)).isAI4Math).toBe(false);
+  });
+  it.each(['Autoformalization of mathematical statements', 'Formal mathematics with language models', 'Mathematical formalization with language models'])('keeps the explicit task %s', (title) => {
+    expect(classifyItem(item(title,'A language model translates natural-language statements into machine-readable syntax.')).isAI4Math).toBe(true);
+  });
   it('rejects connectome or document proofreading without a mathematical task', () => {
     for (const title of [
       'Rethinking Connectome Proofreading: An Evidence-Gathering Vision-Language Agent Surpasses Trained Detectors',

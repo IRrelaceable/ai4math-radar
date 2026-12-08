@@ -2,6 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+.source-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
 /* Mathematical task archive: a focused editorial surface inside the site. */
 .labs-page {
   background: var(--paper);

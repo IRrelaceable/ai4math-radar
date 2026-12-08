@@ -59,6 +59,59 @@ it('publishes a new work citing several results without selecting a single paren
   expect(disputed.ambiguous).toBe(true);
 });
 
+it.each([
+  'We certify our generated specifications. Earlier approaches include LeanEuclid for semantic consistency.',
+  'We systematically verify the coding scheme for argument annotation. A survey discusses GPT-f as a background theorem prover.',
+  'We adopt a multi-stage audit protocol from DeepSeek-Prover-V2. We verify our newly generated proof attempts.',
+  'Theorems are sourced from Mathlib4 for our training dataset. We verify each generated completion before adding it.',
+  'We verify generated answers with our new DTV method, using autoformalization techniques from Draft-Sketch-Prove.',
+])('does not treat checking our own outputs near a citation as an audit of the cited work: %s',async context=>{
+  const root={...bySlug(await all(),CANON),id:'background-citation',slug:'background-citation',title:'Mathlib4 background theorem library',
+    sourceUrl:'https://arxiv.org/abs/2601.98001',paperUrl:'https://arxiv.org/abs/2601.98001',githubUrl:undefined,tracking:undefined};
+  const fresh={...root,id:'own-citation-study',slug:'own-citation-study',title:'A new proof generation method',summary:'We introduce a separate method.',
+    sourceUrl:'https://arxiv.org/abs/2611.98002',paperUrl:'https://arxiv.org/abs/2611.98002',sourceType:'arxiv' as const,sourceTier:'S0' as const,
+    reading:{status:'read' as const,format:'html' as const,url:'https://arxiv.org/abs/2611.98002',capturedAt:'2026-12-08T00:00:00Z',
+      totalCharacters:context.length,capturedCharacters:context.length,scope:'selected-sections' as const,truncated:false,sections:[],selectedText:context,
+      citations:[{url:root.sourceUrl,context}]}};
+  const decision=await classifyRelation(fresh,[candidate(root,['arXiv:2601.98001'])],{rulesOnly:true});
+  expect(decision.relation).not.toBe('same-event');
+});
+
+it('keeps an evidenced audit ahead of incidental citations after its body has been captured',async()=>{
+  const rows=await all();
+  const original=bySlug(rows,'openai-navier-stokes-finite-time-blow-up');
+  const audit=bySlug(rows,NAVIER);
+  const background={...original,id:'background-notice',slug:'background-notice',sourceType:'arxiv' as const,
+    sourceUrl:'https://arxiv.org/abs/2601.99001',paperUrl:'https://arxiv.org/abs/2601.99001',githubUrl:undefined,tracking:undefined};
+  const incoming={...audit,slug:'fresh-audit-with-body',tracking:undefined,
+    relatedWorks:[...audit.relatedWorks,{title:'Background notice',url:background.sourceUrl,relation:'related' as const}],
+    reading:{status:'read' as const,format:'html' as const,url:audit.sourceUrl,capturedAt:'2026-12-08T00:00:00Z',
+      totalCharacters:100,capturedCharacters:100,scope:'selected-sections' as const,truncated:false,sections:[],citations:[],selectedText:''}};
+  const decision=await classifyRelation(incoming,[candidate(background,['arXiv:2601.99001']),candidate(original,['repo:openai/navierstokesandeuler'])],{rulesOnly:true});
+  expect(decision).toMatchObject({kind:'verification',relation:'same-event',targetEventId:eventIdOf(original)});
+});
+
+it('does not attach the Navier audit to a different release by the same organization',async()=>{
+  const rows=await all();
+  const incoming={...bySlug(rows,NAVIER),slug:'fresh-navier-wrong-parent',tracking:undefined};
+  const decision=await classifyRelation(incoming,[candidate(bySlug(rows,CANON),['arXiv:2610.08144'])],{rulesOnly:true});
+  expect(decision.relation).not.toBe('same-event');
+});
+
+it('prefers an author-announced numbered release to a cited background method',async()=>{
+  const rows=await all();
+  const original=bySlug(rows,'ai-scientist-automated-open-ended-discovery');
+  const next=bySlug(rows,'ai-scientist-v2-workshop-level-agentic-tree-search');
+  const background=bySlug(rows,'aide-ai-driven-exploration-space-of-code');
+  const incoming={...next,slug:'fresh-version-with-background',tracking:undefined,
+    relatedWorks:[{title:background.title,url:background.sourceUrl,relation:'related' as const}],
+    reading:{status:'read' as const,format:'html' as const,url:next.sourceUrl,capturedAt:'2026-12-08T00:00:00Z',
+      totalCharacters:200,capturedCharacters:200,scope:'selected-sections' as const,truncated:false,sections:[],selectedText:'',
+      citations:[{url:next.githubUrl!,context:'We introduce The AI Scientist-v2 and open-source its codebase.'}]}};
+  const decision=await classifyRelation(incoming,[candidate(background,['arXiv:2502.13138']),candidate(original)],{rulesOnly:true});
+  expect(decision).toMatchObject({kind:'followup',relation:'same-event',targetEventId:eventIdOf(original)});
+});
+
 describe("relation classifier — 722 acceptance cases", () => {
   it('keeps a distinct discovery announcement separate from the prior release whose process it cites', async () => {
     const rows = await all();
@@ -125,10 +178,10 @@ describe("relation classifier — 722 acceptance cases", () => {
   it.each([MECHALIGN, NAVIER])("independent audit (%s) is a verification Update", async (slug) => {
     const rows = await all();
     const e = bySlug(rows, slug);
-    const sig = slug === MECHALIGN ? ["alias:openai math"] : ["arXiv:2610.08144"];
+    const sig = slug === MECHALIGN ? ["alias:openai math"] : ["repo:openai/navierstokesandeuler", "prior-artifact"];
     const d = await classifyRelation(
       { ...e, slug: `__t_${slug}`, tracking: undefined },
-      [candidate(bySlug(rows, CANON), sig)]
+      [candidate(bySlug(rows, slug === NAVIER ? 'openai-navier-stokes-finite-time-blow-up' : CANON), sig)]
     );
     expect(d.kind).toBe<RelationKind>("verification");
     expect(d.relation).toBe("same-event");
@@ -310,7 +363,7 @@ describe("decisionToLink writes a valid EventLink shape", () => {
     const e = bySlug(rows, NAVIER);
     const d = await classifyRelation(
       { ...e, slug: "__t_link", tracking: undefined },
-      [candidate(bySlug(rows, CANON), ["arXiv:2610.08144"])]
+      [candidate(bySlug(rows, 'openai-navier-stokes-finite-time-blow-up'), ["repo:openai/navierstokesandeuler", "prior-artifact"])]
     );
     const link = decisionToLink(d, e);
     expect(link.relation).toBe("same-event");
@@ -450,14 +503,14 @@ describe("relation classifier — evidence-sentence gate (same-day / denied audi
       [RELEASE, ["repo:openai/math"], "history.md"],
       [WATCH, ["repo:openai/math"], "repository log"],
       [MECHALIGN, ["alias:openai math"], "manuscript"],
-      [NAVIER, ["arXiv:2610.08144"], "natural-language proof"],
+      [NAVIER, ["repo:openai/navierstokesandeuler", "prior-artifact"], "natural-language proof"],
       [SHARING, ["host:openai.com"], "results on open problems in mathematics"],
     ];
     for (const [slug, signals, fragment] of cases) {
       const e = bySlug(rows, slug);
       const d = await classifyRelation(
         { ...e, slug: `__q_${slug}`, tracking: undefined },
-        [candidate(canon, signals)]
+        [candidate(slug === NAVIER ? bySlug(rows,'openai-navier-stokes-finite-time-blow-up') : canon, signals)]
       );
       expect(d.relation, slug).toBe("same-event");
       expect(d.evidenceQuote, slug).toBeTruthy();
@@ -537,6 +590,34 @@ describe("relation classifier — strict LLM label parsing", () => {
     expect(d.kind).toBe<RelationKind>("related");
     expect(d.decidedBy).toBe("llm");
   });
+});
+
+it.each([false, true])('keeps MechAlign collection binding ahead of a quoted verification of an incidental target (reversed=%s)', async reversed => {
+  const rows = await all();
+  const original = bySlug(rows, CANON);
+  const background = bySlug(rows, 'claude-fermats-last-theorem-lean-formalization');
+  const incoming = {
+    ...bySlug(rows, MECHALIGN), slug: 'mechalign-competing-verifications', tracking: undefined,
+    summary: 'We conduct an independent semantic alignment review of 201 main results from 173 OpenAI Math projects. ' +
+      'Our benchmark also includes https://github.com/anthropics/fermats-last-theorem.',
+    significance: '', reading: undefined,
+  };
+  const candidates = [
+    candidate(original, ['repo:openai/math', 'collection:github.com/openai/math']),
+    candidate(background, ['repo:anthropics/fermats-last-theorem']),
+  ];
+  // Both candidates pass the quote gate; the named collection must still
+  // distinguish the audited target from an incidental benchmark reference.
+  for (const item of candidates) {
+    expect(await classifyRelation(incoming, [item], { rulesOnly: true })).toMatchObject({
+      kind: 'verification', evidenceQuote: expect.any(String),
+    });
+  }
+  const decision = await classifyRelation(incoming, reversed ? [...candidates].reverse() : candidates, { rulesOnly: true });
+  expect(decision).toMatchObject({
+    kind: 'verification', relation: 'same-event', targetEventId: eventIdOf(original),
+  });
+  expect(decision.ambiguous).not.toBe(true);
 });
 
 it("distinguishes a Lean limitation from an author's refusal to review a release", async () => {

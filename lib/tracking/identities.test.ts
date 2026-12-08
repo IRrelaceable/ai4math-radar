@@ -29,6 +29,24 @@ it('rotates checks so previously checked events cannot crowd out unseen events',
   expect(next.identities.every(({ eventId }) => !state[eventId])).toBe(true);
 });
 
+it('keeps a changelog identity without turning its generic heading into a subject name', () => {
+  const [identity] = buildTrackingIdentities([{ ...record('changelog', 'blog', 'https://example.org/changes'),
+    title:'Changes – Yang–Mills informalization — 2026-11-13' }]);
+  expect(identity.names).toEqual(['Changes – Yang–Mills informalization — 2026-11-13']);
+  expect(identity.arxivQuery).not.toContain('all:"Changes"');
+  expect(identity.arxivQuery).toContain('Yang–Mills informalization');
+});
+
+it.each(['SCOPE', 'ImProver', 'HOList', 'DeepSeek-Prover'])('qualifies the short name %s while retaining independent artifact searches', (name) => {
+  const [identity]=buildTrackingIdentities([{...record('subject','arxiv','https://arxiv.org/abs/2610.99991'),
+    title:`${name}: A New Method for Formal Proof Search`}]);
+  expect(identity.names).toContain(name);
+  expect(identity.arxivQuery).toContain('all:"2610.99991" OR ');
+  expect(identity.arxivQuery).toContain(`(all:"${name}" AND (`);
+  expect(identity.arxivQuery).toContain('all:"theorem proving"');
+  expect(identity.arxivQuery).toContain(`all:"${name}: A New Method for Formal Proof Search"`);
+});
+
 it('records a real attempted throttle as a failure, preserving last successful coverage and leaving unattempted targets untouched', async () => {
   const base = path.resolve('.cache/test-discovery'); fs.mkdirSync(base, { recursive: true });
   const directory = fs.mkdtempSync(path.join(base, 'discovery-'));
@@ -67,6 +85,11 @@ it('preserves discovered documents before advancing checkpoints and redelivers u
   });
   const items = await source.fetchRecent();
   expect(JSON.parse(fs.readFileSync(path.join(directory, 'arxiv-pool.json'), 'utf8'))).toEqual(items);
+  const poolFile=path.join(directory,'arxiv-pool.json');
+  fs.utimesSync(poolFile,new Date('2020-01-01T00:00:00Z'),new Date('2020-01-01T00:00:00Z'));
+  const savedTime=fs.statSync(poolFile).mtimeMs;
+  source.confirmStaged?.([]);
+  expect(fs.statSync(poolFile).mtimeMs).toBe(savedTime);
   const resumed = createAllEventDiscovery(() => [], { directory });
   expect(await resumed.fetchRecent()).toEqual(items);
   resumed.confirmStaged?.(items);
@@ -120,6 +143,18 @@ it('continues other partitions after a network timeout without inventing a servi
   expect(inventory.identities.some((entry: { check: { error?: string } }) => entry.check.error?.includes('network timeout'))).toBe(true);
   expect(fs.existsSync(path.join(directory, 'arxiv-service.json'))).toBe(true); // later successes, no cooldown
   expect(JSON.parse(fs.readFileSync(path.join(directory, 'arxiv-service.json'), 'utf8')).nextAttemptAt).toBeUndefined();
+});
+
+it('bounds repeated failures in a manual pass while retaining untouched partitions', async () => {
+  const directory=fs.mkdtempSync(path.join(path.resolve('.cache/test-discovery'),'bounded-failure-'));
+  const fetchFn=vi.fn(async()=>new Response(null,{status:502}));
+  const source=createAllEventDiscovery(()=>Array.from({length:100},(_,i)=>record(`bounded${i}`,'blog',`https://example.org/${i}`)),
+    {directory,fetchFn,sleepFn:async()=>{},maxConsecutiveFailures:2,maxBatches:20});
+  await expect(source.fetchRecent()).rejects.toThrow('incomplete');
+  expect(fetchFn).toHaveBeenCalledTimes(2);
+  const inventory=JSON.parse(fs.readFileSync(path.join(directory,'identities.json'),'utf8'));
+  expect(inventory.identities.some((i:{check:{lastAttemptAt?:string}})=>!i.check.lastAttemptAt)).toBe(true);
+  expect(fs.existsSync(path.join(directory,'arxiv-service.json'))).toBe(false);
 });
 
 const newsRss = (title: string, link: string, description = 'Recent coverage.') =>

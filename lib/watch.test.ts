@@ -87,6 +87,15 @@ describe("watch change detection", () => {
     expect(result.nextState.history.fingerprint).toBe(contentFingerprint(document));
   });
 
+  it('refreshes a successful unchanged check without creating a new progress step',async()=>{
+    const document='## 2026-11-01\nfirst';
+    const first=await detectWatchChanges([target],{},fakeFetch(document),new Date('2026-11-18T00:00:00Z'));
+    const next=await detectWatchChanges([target],first.nextState,fakeFetch(document),new Date('2026-12-08T00:00:00Z'));
+    expect(next.changes).toEqual([]);
+    expect(next.nextState.history).toEqual({...first.nextState.history,lastCheckedAt:'2026-12-08T00:00:00.000Z'});
+    expect(first.nextState.history.lastCheckedAt).toBe('2026-11-18T00:00:00.000Z');
+  });
+
   it("passes the full dated section for a new or edited entry", async () => {
     const first = await detectWatchChanges([target], {}, fakeFetch("## 2026-11-01\nfirst"));
     const second = await detectWatchChanges(

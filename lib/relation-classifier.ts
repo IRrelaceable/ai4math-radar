@@ -242,6 +242,28 @@ function quoteEvidence(quote: string): string {
   return `quote:${quote.length > 220 ? `${quote.slice(0, 220)}…` : quote}`;
 }
 
+/** The checked object must be the cited work, not our new proof, annotations,
+ * training data or a verification method that happens to cite it nearby. */
+function scopedVerificationQuote(context:string,target:ResearchEvent):string|undefined {
+  if(DENIES_VERIFICATION.test(context))return undefined;
+  const names=primaryArtifactUrls(target).flatMap(url=>{
+    const paper=arxivIdOf(url);
+    const repo=/^https:\/\/github\.com\/[^/]+\/([^/#?]+)/i.exec(url)?.[1];
+    return [paper,repo&&repo.length>=6?repo:undefined].filter((v):v is string=>Boolean(v));
+  });
+  const titleName=/^([A-Z][A-Za-z0-9-]{4,})(?:\b|:)/.exec(target.title)?.[1];
+  const sentences=context.replace(/\bet al\./g,'et al').split(/(?<=[.!?。；;！？])\s+/);
+  for(const sentence of sentences){
+    const action=/\b(?:we|our (?:study|analysis|audit))\b[^.!?]{0,80}\b(?:audit(?:s|ed)?|verif(?:y|ies|ied)|replicat(?:e|es|ed)|reproduc(?:e|es|ed)|refut(?:e|es|ed))\b/i.exec(sentence);
+    if(!action)continue;
+    const object=sentence.slice(action.index+action[0].length).split(/\b(?:using|with|following|based on|inspired by)\b/i)[0].slice(0,220);
+    const priorObject=/\b(?:original|published|reported|prior|cited|released|their)\s+(?:[\w-]+\s+){0,4}(?:claims?|results?|proofs?|study|paper|manuscripts?|theorems?|construction|formalization)\b/i.test(object);
+    const namedObject=names.some(name=>object.toLowerCase().includes(name.toLowerCase())) || Boolean(titleName&&object.includes(titleName));
+    if(priorObject||namedObject)return sentence;
+  }
+  return undefined;
+}
+
 /**
  * Decide how `incoming` relates to ONE candidate. Returns undefined when the
  * evidence is insufficient for a rule to decide — the caller then escalates
@@ -307,12 +329,10 @@ function decideAgainst(
   const contextual = incoming.reading?.citations.filter(({ url, context }) => context &&
     primaryArtifactUrls(c.event).some((primary) => (arxivIdOf(primary) && arxivIdOf(primary) === arxivIdOf(url)) ||
       sourceLinkKey(primary)?.replace(/v\d+$/, '') === sourceLinkKey(url)?.replace(/v\d+$/, '')));
-  const scopedContext = contextual?.find(({ context }) => !/\b(?:did not|do not|does not|not an?)\s+(?:audit|verify|verification|replicate)/i.test(context) &&
-    !/\b(?:reproduce our|replicate our|own model|only as (?:an? )?(?:input|benchmark)|evaluation dataset)\b/i.test(context) &&
-    // A description of our own "verification" framework or "verifiers" is
-    // not an action checking the cited work. Require a complete audit verb;
-    // matching the prefix "verif" also matched ordinary background citations.
-    /\b(?:we|our (?:study|analysis|audit))\b[^.!?]{0,180}\b(?:audit(?:s|ed)?|verif(?:y|ies|ied)|replicat(?:e|es|ed)|reproduc(?:e|es|ed)|refut(?:e|es|ed))\b/i.test(context));
+  const scopedContext = contextual?.flatMap(citation=>{
+    const quote=scopedVerificationQuote(citation.context,c.event);
+    return quote?[{...citation,quote}]:[];
+  })[0];
   const sourceAbstract = incoming.summary.toLowerCase();
   const namedCollectionAnchor = sig.some((signal) => signal.startsWith("collection:"));
   const abstractBindsTarget = primaryArtifactUrls(c.event).some((url) => {
@@ -327,8 +347,8 @@ function decideAgainst(
     (namedCollectionAnchor && NAMED_COLLECTION_SUBJECT.test(sourceAbstract));
   if (scopedContext && !publisher && !deniesVerification && incoming.sourceTier !== 'S3') {
     return { kind: 'verification', updateKind: 'verification', relation: 'same-event', targetEventId: eventIdOf(c.event),
-      matchedToSlug: c.event.slug, evidence: [`body-citation:${scopedContext.url}`, quoteEvidence(scopedContext.context)],
-      evidenceQuote: scopedContext.context, reason: 'A scoped body citation reports an actual independent check of this result' };
+      matchedToSlug: c.event.slug, evidence: [`body-citation:${scopedContext.url}`, quoteEvidence(scopedContext.quote)],
+      evidenceQuote: scopedContext.quote, reason: 'A scoped body citation reports an actual independent check of this result' };
   }
 
   const sameEventLink = (
@@ -358,10 +378,13 @@ function decideAgainst(
 
   const sourceVersion = repositoryVersion(incoming.githubUrl);
   const previousVersion = repositoryVersion(c.event.githubUrl);
+  const authorRelease = incoming.reading?.citations.some(({url,context})=>
+    sourceLinkKey(url)===sourceLinkKey(incoming.githubUrl) &&
+    /\bwe\s+(?:introduce|present|release|open-source|develop)\b/i.test(context)) && !VERIFICATION_CUE.test(incoming.title);
   // A paper may link a project as a dependency. Require the version to name
   // the paper itself as well as the publisher's repository.
   if (age > 0 && sourceVersion?.version && sourceVersion.name === previousVersion?.name &&
-    sourceVersion.owner === previousVersion.owner && sig.some((s) => s.startsWith("series:")) &&
+    sourceVersion.owner === previousVersion.owner && (sig.some((s) => s.startsWith("series:")) || authorRelease) &&
     sourceVersion.version.localeCompare(previousVersion.version ?? "0", "en", { numeric: true }) > 0 &&
     incoming.title.toLowerCase().replace(/^the /, "").replace(/\s+/g, "-")
       .startsWith(`${sourceVersion.name}-v${sourceVersion.version}:`)) {
@@ -453,7 +476,9 @@ function decideAgainst(
       (incoming.sourceTier === "S3" &&
         verificationCue.some((x) => /independent\s+(?:check|verification|audit|review|study)/i.test(x)))) &&
     !deniesVerification &&
-    (!incoming.reading || abstractBindsTarget) &&
+    // Result vocabulary alone does not identify which cited work was checked,
+    // even when no body has been read. Require a target or predecessor binding.
+    (abstractBindsTarget || pinnedReference || sig.includes('prior-artifact')) &&
     verificationQuote
   ) {
     return sameEventLink(
@@ -653,7 +678,12 @@ export async function classifyRelation(
       decision.relation === 'related-event' && primaryArtifactUrls(candidate.event).some((primary) =>
         incoming.relatedWorks?.some(({url}) => url && sourceLinkKey(url) === sourceLinkKey(primary))) &&
       ['S0','S1','S2','S4'].includes(candidate.event.sourceTier ?? '');
-    const priority = scopedBody ? 4 : academicPrimary ? 3 : signals.some((s) => s.startsWith("collection:")) ? 2 : ownAnnouncement ? 1 :
+    const namedVersion = decision.kind==='followup' && decision.reason==="new version of the same publisher's repository";
+    const verifiedResult = decision.kind==='verification' && Boolean(decision.evidenceQuote);
+    // A verification quote can also match a benchmark reference. Keep the
+    // named collection binding stronger, while still preferring an audit
+    // over an ordinary background citation.
+    const priority = scopedBody ? 4 : academicPrimary || namedVersion ? 3 : signals.some((s) => s.startsWith("collection:")) ? 2 : verifiedResult || ownAnnouncement ? 1 :
       signals.includes("prior-artifact") ? 1 : 0;
     return [{ decision, priority }];
   }).sort((a, b) => b.priority - a.priority);

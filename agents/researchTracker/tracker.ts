@@ -70,6 +70,7 @@ export async function runPipeline(
     /** An already archived paper supplies its taxonomy for revisions. */
     papers?: ReadonlyMap<string, ResearchEvent>;
     beforeEnrich?: (event: ResearchEvent, material: RawResearchItem) => Promise<boolean>;
+    beforeRead?: (event: ResearchEvent, material: RawResearchItem) => Promise<boolean>;
     /** Production supplies one cached reader for every paper source, after initial screening. */
     readMaterial?: (material: RawResearchItem) => Promise<RawResearchItem>;
   } = {}
@@ -169,6 +170,10 @@ export async function runPipeline(
     } else pending.push({ original: item, normalized, effective, slug, fingerprint });
   }
   const prepared = await mapWithConcurrency(pending, 2, async (entry) => {
+    if(options.beforeRead){
+      const provisional=toEvent(entry.normalized,entry.effective,{summary:entry.normalized.abstract??'',significance:''},entry.normalized.eventType,entry.slug);
+      if(!await options.beforeRead(provisional,entry.normalized))return undefined;
+    }
     if (options.readMaterial) {
       try {
         entry.normalized = await options.readMaterial(entry.normalized);

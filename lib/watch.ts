@@ -192,6 +192,7 @@ export async function detectWatchChanges(
       const fingerprint = contentFingerprint(text);
       const previous = state[target.id];
       if (previous?.sections && previous.fingerprint === fingerprint) {
+        nextState[target.id] = {...previous,lastCheckedAt:checkedAt};
         trace.push(`${target.id}: unchanged`);
         continue;
       }

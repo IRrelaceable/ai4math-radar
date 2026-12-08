@@ -1,6 +1,6 @@
 import { withStorageTransaction } from '@/lib/db/sqlite';
 import { loadEnv } from "./env";
-import { createDocumentReader } from '@/lib/documents/reader';
+import { createDocumentReader,readCachedDocument } from '@/lib/documents/reader';
 import { backfillDocumentReadings } from '@/lib/documents/backfill';
 import { bindDeclaredRelease } from '@/lib/documents/releases';
 import fs from "node:fs";
@@ -14,6 +14,7 @@ import {
   readPendingZh,
   writeIngestedFingerprints,
   writePendingZh,
+  writeIngestJson,
   type PendingZhEntry,
 } from "@/lib/db/ingested";
 import { readPendingRelations, recordMaterialExclusion, stageMaterials, writePendingRelations, type PendingRelation } from "@/lib/db/materials";
@@ -27,6 +28,8 @@ import { arxivVersionOf } from "@/lib/utils";
 import { isNewsArticleUrl, readNewsArticle, traceNewsItems } from "@/lib/sources/newsTrace";
 import { writeStaticData } from "@/lib/buildDataset";
 import { linkIncomingEvents } from "@/lib/tracking";
+import { reconcileReadings } from '@/lib/tracking/reconcile';
+import {isConfirmedTrackingUpdate,hasTrackingTargetHint} from '@/lib/tracking/scope';
 import { noteEvidenceAttempt, planEvidenceRetries } from '@/lib/tracking/evidenceRetry';
 import { needsOriginalSource } from '@/lib/sourceProvenance';
 import { chineseGaps, repairChineseFields } from "@/lib/i18n/repair";
@@ -111,15 +114,19 @@ interface Options {
   dry: boolean;
   force: boolean;
   shadow: boolean;
+  pendingOnly:boolean;
+  trackingOnly:boolean;
 }
 
 function parseArgs(argv: string[]): Options {
-  const options: Options = { all: false, sources: [], newsUrls: [], limit: DEFAULT_LIMIT, dry: false, force: false, shadow: false };
+  const options: Options = { all: false, sources: [], newsUrls: [], limit: DEFAULT_LIMIT, dry: false, force: false, shadow: false, pendingOnly:false,trackingOnly:false };
   for (const arg of argv) {
     if (arg === "--all") options.all = true;
     else if (arg === "--dry") options.dry = true;
     else if (arg === "--force") options.force = true;
     else if (arg === "--shadow") options.shadow = true;
+    else if (arg === "--pending-only") options.pendingOnly = true;
+    else if (arg === "--tracking-only") options.trackingOnly = true;
     else if (arg.startsWith("--source=")) options.sources.push(arg.slice("--source=".length));
     else if (arg.startsWith("--news-url=")) {
       const url = arg.slice("--news-url=".length);
@@ -143,13 +150,29 @@ function parseArgs(argv: string[]): Options {
 async function main() {
   loadEnv();
   const options = parseArgs(process.argv.slice(2));
-  const existingRecords = await getStore().listEvents();
+  let existingRecords = await getStore().listEvents();
   const published = new Map(existingRecords.map((event) => [event.slug, event]));
   const readDocument = createDocumentReader();
-  const readMaterial = async (item: RawResearchItem) => bindDeclaredRelease(await readDocument(item), published.values());
-  if (options.all && !options.dry) {
+  const documents = {checked:0, read:0, unavailable:0};
+  const readMaterial = async (item: RawResearchItem) => {
+    const result = bindDeclaredRelease(await readDocument(item), published.values());
+    if (result.reading) {
+      documents.checked += 1;
+      documents[result.reading.status] += 1;
+      if (documents.checked % 10 === 0) console.log(`[documents] ${JSON.stringify(documents)}`);
+    }
+    return result;
+  };
+  if (options.all && !options.dry && !options.pendingOnly) {
     const reading = await backfillDocumentReadings(existingRecords, { limit: 5, read: readMaterial });
     console.log(`[documents] ${JSON.stringify(reading)}`);
+    const reconciliation=await reconcileReadings(await getStore().listEvents());
+    if(reconciliation.changes.length)appendIngestedEvents(reconciliation.changes);
+    writeIngestJson(path.join('data/ingested/discovery','tracking-reconciliation.json'),{checkedAt:new Date().toISOString(),checked:reconciliation.checked,
+      changed:reconciliation.changes.map(e=>e.slug),held:reconciliation.held});
+    console.log(`[tracking] ${reconciliation.checked} cached readings checked, ${reconciliation.changes.length} updated, ${reconciliation.held.length} held for review`);
+    existingRecords=await getStore().listEvents();
+    published.clear();for(const event of existingRecords)published.set(event.slug,event);
   }
   const registry = getLiveResearchSources(() => published.values());
   const revisions = createArxivFollowupSource(() => published.values());
@@ -244,23 +267,40 @@ async function main() {
       console.log(`[zh] historical scan queued ${added} incomplete record(s)`);
     }
   }
+  const trackingDeferred=new Map<string,string>();
+  const materialIdentity=(item:RawResearchItem)=>`${item.sourceId??''}\n${item.id}\n${item.url??''}`;
+  const deferIndependent=(event:ResearchEvent,material?:RawResearchItem,reason='Tracking-only scope: independent historical research retained for general collection, without a confirmed continuation of an archived event')=>{
+    if(material)trackingDeferred.set(materialIdentity(material),reason);
+    logShadow({type:'tracking-only-independent',slug:event.slug,materialId:material?.id,reason});
+  };
+  async function beforeReadForTracking(event:ResearchEvent,material:RawResearchItem):Promise<boolean>{
+    if(!options.trackingOnly||material.responseEvidence||material.publicationUpdate||material.researchArea||
+      readCachedDocument(material)||hasTrackingTargetHint(event,published.values()))return true;
+    deferIndependent(event,material,'Tracking-only scope: metadata has no specific archived-event anchor and no cached body evidence; retained for later review');
+    return false;
+  }
   async function beforeEnrich(event: ResearchEvent, material: RawResearchItem): Promise<boolean> {
-    if (options.dry) return true;
+    if (options.dry&&!options.trackingOnly) return true;
     if (needsOriginalSource(material)) {
+      if(options.dry)return false;
       pendingRelations.set(event.slug, { event, material, enrichmentPending: true,
         review: { reason: 'A discovered news lead needs a readable report and a verified original artifact', candidates: [] },
         reviewFingerprint: reviewFingerprint(event, material) }); saveRelations(); return false;
     }
     let unresolved = false;
-    await linkIncomingEvents([event], [...published.values()], {
+    const linked=await linkIncomingEvents([event], [...published.values()], {
       materials: new Map([[event.slug, material]]),
       defer(record, review) {
         unresolved = true;
+        if(options.dry)return;
         pendingRelations.set(record.slug, { event: record, material, review, enrichmentPending: true,
           reviewFingerprint: reviewFingerprint(event, material) });
         saveRelations();
       },
     });
+    if(!unresolved&&options.trackingOnly&&(!linked[0]||!isConfirmedTrackingUpdate(linked[0],published.values()))){
+      deferIndependent(event,material);return false;
+    }
     return !unresolved;
   }
   async function publishEntries(ready: MaterialEvent[], held: PendingZhEntry[], complete?: () => void) {
@@ -270,20 +310,24 @@ async function main() {
     if (held.length) writePendingZh([...pendingZh.values()]);
 
     const deferred: PendingRelation[] = [];
-    const linked = await linkIncomingEvents(ready.map(({ event }) => ({ ...event, tracking: undefined })),
+    const candidates = await linkIncomingEvents(ready.map(({ event }) => ({ ...event, tracking: undefined })),
       [...published.values()], {
         materials,
         unpublished: [...pendingZh.values(), ...pendingRelations.values()]
           .map(({ event }) => event).filter((event) => !bySlug.has(event.slug)),
         defer(event, review) { deferred.push({ ...bySlug.get(event.slug), event, review }); },
       });
+    const scopeDeferred=options.trackingOnly?candidates.filter(event=>!isConfirmedTrackingUpdate(event,published.values())):[];
+    for(const event of scopeDeferred)deferIndependent(event,materials.get(event.slug));
+    const scopeSlugs=new Set(scopeDeferred.map(event=>event.slug));
+    const linked=candidates.filter(event=>!scopeSlugs.has(event.slug));
     for (const entry of deferred) pendingRelations.set(entry.event.slug, {
       ...entry, reviewFingerprint: reviewFingerprint(entry.event, entry.material),
     });
     if (deferred.length) saveRelations();
     const nextZh = new Map(pendingZh), nextRelations = new Map(pendingRelations);
     const removedZh = ready.map(({ event }) => nextZh.delete(event.slug)).some(Boolean);
-    const removedRelations = [...linked, ...held.map(({ event }) => event)]
+    const removedRelations = [...linked, ...scopeDeferred, ...held.map(({ event }) => event)]
       .map(event => nextRelations.delete(event.slug)).some(Boolean);
     const result = withStorageTransaction(() => {
       const stored = linked.length ? appendIngestedEvents(linked) : undefined;
@@ -336,7 +380,7 @@ async function main() {
       entry.reviewFingerprint !== reviewFingerprint(entry.event, entry.material));
     const unprocessed = [...pendingRelations.values()].filter((entry) => entry.enrichmentPending && entry.material && needsReview(entry));
     const recovered = unprocessed.length ? await runPipeline(unprocessed.map((entry) => entry.material!), [], {
-      existingUrls, beforeEnrich, readMaterial,
+      existingUrls, beforeEnrich, readMaterial,beforeRead:beforeReadForTracking,
     }) : undefined;
     const recoveredEntries = recovered?.accepted.map((event) => ({
       event, material: recovered.sourceItems.get(event.slug), budgetMs: recovered.remainingBudgets.get(event.slug),
@@ -365,11 +409,15 @@ async function main() {
     let coolingDown = false;
     let fetchIssue: string | undefined;
     let fetchAttempted = false;
+    if(options.pendingOnly){
+      coolingDown=true;
+      fetchIssue=previous?.fetchStatus==='error'?previous.lastFetchError??previous.lastError??'The previous remote fetch failed; this pass only processes saved material':undefined;
+    }
 
     // News discovery keeps its own per-feed backoff and can deliver pooled
     // material while publishers are down, so a source-level cooldown would
     // only block local work that no longer depends on the remote fetch.
-    if (applyBackoff && source.id !== "news-article" && source.id !== "event-news-search") {
+    if (!options.pendingOnly && applyBackoff && source.id !== "news-article" && source.id !== "event-news-search") {
       const failures =
         previous?.consecutiveFailures ?? (previous?.status === "error" ? 1 : 0);
       const waitMs = backoffMs(failures);
@@ -418,7 +466,7 @@ async function main() {
         ...item, sourceId: item.sourceId ?? source.id,
       }));
       console.log(`[stage] ${JSON.stringify({ source: source.id, phase: "fetch-and-trace", durationMs: Math.round(performance.now() - sourceStarted) })}`);
-      const staged = options.dry ? undefined : stageMaterials(source.id, traced, options.force);
+      const staged = options.dry ? undefined : stageMaterials(source.id, traced, options.force,{limit:options.limit});
       // Only a durable snapshot confirms that a news lead was handed downstream.
       // Until this point it stays eligible, so --dry and interrupted saves do
       // not silently drop the item from later syncs.
@@ -434,6 +482,7 @@ async function main() {
       )) : traced;
       const enrichStarted = performance.now();
       const result = await runPipeline(items, [source], {
+        beforeRead:beforeReadForTracking,
         readMaterial,
         beforeEnrich,
         existingFingerprints: options.dry && !options.shadow ? undefined : readIngestedFingerprints(),
@@ -458,6 +507,7 @@ async function main() {
             logShadow({ type: "pending-relations", source: source.id, slug: event.slug, ...review });
           },
         });
+        if(options.trackingOnly)eventLinked=eventLinked.filter(event=>isConfirmedTrackingUpdate(event,before));
       } else {
         const entries = result.accepted.map((event) => ({
           event, material: result.sourceItems.get(event.slug), budgetMs: result.remainingBudgets.get(event.slug),
@@ -465,7 +515,9 @@ async function main() {
         const { ready, held } = await translateEntries(entries, pendingZh);
         const publication = await publishEntries(ready, held, () => {
           if (result.fingerprints.length) writeIngestedFingerprints(result.fingerprints);
-          staged?.finish(result.processingFailed);
+          staged?.finish(result.processingFailed,staged.items.flatMap(item=>{
+            const reason=trackingDeferred.get(materialIdentity(item));return reason?[{item,reason}]:[];
+          }));
         });
         eventLinked = publication.linked;
         persisted = publication.result;
@@ -513,13 +565,13 @@ async function main() {
         updateSourceStatus(source.id, {
           label: source.label,
           status: fetchIssue || processingPending ? "error" : "success",
-          fetchStatus: coolingDown ? 'cooldown' : fetchIssue ? 'error' : 'success',
+          fetchStatus: options.pendingOnly ? previous?.fetchStatus??'cooldown' : coolingDown ? 'cooldown' : fetchIssue ? 'error' : 'success',
           processingStatus: processingPending ? 'pending' : 'complete',
           ...counts,
           lastAttemptAt: startedAt,
           ...(fetchAttempted ? { lastFetchAttemptAt: startedAt } : {}),
           ...(fetchIssue ? { lastFetchError: fetchIssue } : {}),
-          ...(!fetchIssue ? { lastFetchSuccessAt: new Date().toISOString() } : {}),
+          ...(fetchAttempted&&!fetchIssue ? { lastFetchSuccessAt: new Date().toISOString() } : {}),
           ...(fetchIssue
             ? { lastError: fetchIssue }
             : processingPending ? { lastError: 'Fetch succeeded; downstream processing is still pending' }

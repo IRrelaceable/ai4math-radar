@@ -102,6 +102,11 @@ const TIER1_MATH_SIGNALS = [
   "lean",
   "mathlib",
   "formal proof",
+  "formal mathematics",
+  "mathematical formalization",
+  "mathematical formalisation",
+  "autoformalization",
+  "autoformalisation",
   "proof assistant",
   "metamath",
   "isabelle",
@@ -127,10 +132,8 @@ const TIER2_MATH_SIGNALS = [
   // Math-domain-specific vocabulary only. Generic words that any cs.* paper
   // can carry ("mathematical analysis", "optimization", "verification",
   // "symbolic") were deliberately excluded: paired together they still let
-  // robotics/MoE/efficiency papers through. "formaliz" also lives here —
-  // academic writing uses the verb "formalize" for anything ("formalize
-  // this intuition"), not just formalized mathematics.
-  "formaliz",
+  // robotics/MoE/efficiency papers through. Academic writing also uses
+  // "formalize" for any method, so it is not a mathematical domain signal.
   "algebra",
   "geometry",
   "number theory",
@@ -214,7 +217,8 @@ export function classifyItem(item: RawResearchItem): Classification {
     .replace(/\b(?:liberal|conservative)\s+lean\b/gi, "");
   const text = raw
     .toLowerCase()
-    .replace(/proof[\s-]of[\s-]concept/g, " ");
+    .replace(/proof[\s-]of[\s-]concept/g, " ")
+    .replace(/\b(?:not|no|without)\s+(?:a\s+|any\s+)?proofs?\s+of\b/g, " ");
   const reasons: string[] = [];
 
   const negative = NEGATIVE.filter((n) => text.includes(n));

@@ -33,6 +33,16 @@ it('protects curated JSON across layers and rejects unrelated slug collisions',a
   expect(()=>store.appendIngestedEvents([{...incoming,sourceUrl:'https://unrelated.example/paper'}])).toThrow('conflicts with curated slug');
 });
 
+it('stores two curated milestones citing one source without replacing either identity',async()=>{
+  const {store}=await setup();
+  const first=record({id:'history-1984',slug:'history-1984',provenance:'curated',date:'1984-01-01'});
+  const second=record({id:'history-1989',slug:'history-1989',provenance:'curated',date:'1989-01-01'});
+  expect(store.appendIngestedEvents([first,second])).toMatchObject({added:2,updated:0});
+  expect(store.readIngestedEvents().map(e=>e.id)).toEqual(['history-1984','history-1989']);
+  expect(store.appendIngestedEvents([{...second,title:'Reviewed adoption'}])).toMatchObject({updated:1,added:0});
+  expect(store.readIngestedEvents()[0].title).toBe(first.title);
+});
+
 it('rolls back event, fingerprint and queue edits when processing or file replacement fails',async()=>{
   const {store,state,db,directory}=await setup();store.appendIngestedEvents([record()]);
   const revise=()=>{store.appendIngestedEvents([record({title:'Changed'})]);store.writeIngestedFingerprints([['record','changed']]);state.writeState(path.join(directory,'data/ingested/pending-relations.json'),[]);};

@@ -4,6 +4,7 @@ import { PageParticles } from "@/components/ui/PageParticles";
 import { loadSourceOverview } from "@/lib/db/sourceStatus";
 import { getLang } from "@/lib/i18n/server";
 import { pagesDict } from "@/lib/i18n/dict.pages";
+import { EVENT_TYPES } from "@/types";
 
 export async function generateMetadata() {
   const m = pagesDict[getLang()].meta.about;
@@ -16,18 +17,18 @@ export default function AboutPage() {
   const s = pagesDict[lang].sources;
   const { boards } = loadSourceOverview();
   const chapters = [
-    { number: "01", title: p.recordTitle, body: p.recordBody, href: "#records" },
-    { number: "02", title: p.modulesTitle, body: p.modulesToc, href: "#modules" },
-    { number: "03", title: p.trustTitle, body: p.hubLabels, href: "#trust" },
-    { number: "04", title: s.title, body: p.hubSources, href: "#sources" },
+    { number: "01", title: p.recordTitle, href: "#records" },
+    { number: "02", title: p.modulesTitle, href: "#modules" },
+    { number: "03", title: p.trustTitle, href: "#trust" },
+    { number: "04", title: s.title, href: "#sources" },
   ];
 
   return (
-    <div className="container-page py-10 lg:py-14">
-      <header className="grid gap-10 border-b border-ink-200 pb-10 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-16 lg:pb-14">
+    <div className="container-page pb-14 pt-8 sm:pt-12 lg:pb-20">
+      <header className="pb-8 lg:pb-10">
         <div className="max-w-3xl">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <div className="mono-label text-accent-700">{p.label} / {p.hubIntroTitle}</div>
+            <div className="mono-label text-accent-700">AI4Math / {p.hubIntroTitle}</div>
             <PageParticles />
           </div>
           <h1 className="h-display max-w-2xl">{p.title}</h1>
@@ -41,81 +42,86 @@ export default function AboutPage() {
           </Link>
         </div>
 
-        <nav aria-label={p.tocLabel} className="self-start border-t-2 border-ink-900 lg:border-t-0 lg:border-l-2 lg:pl-6">
-          <div className="mono-label py-4 lg:pt-0">{p.tocLabel}</div>
+      </header>
+
+      <nav aria-label={p.tocLabel} className="grid grid-cols-2 border-y border-ink-300 sm:grid-cols-4">
           {chapters.map((chapter) => (
-            <Link key={chapter.href} href={chapter.href} className="group grid grid-cols-[2rem_minmax(0,1fr)_1rem] gap-2 border-t border-ink-200 py-3.5 transition-colors hover:text-accent-700">
+            <a key={chapter.href} href={chapter.href} className="group flex min-h-14 items-center gap-3 px-3 py-4 text-[13px] transition-colors hover:bg-ink-100/60 hover:text-accent-700 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-600 sm:px-5 sm:text-sm">
               <span className="font-mono text-[11px] text-ink-400">{chapter.number}</span>
               <span>
                 <span className="block text-sm font-medium text-ink-900 group-hover:text-accent-700">{chapter.title}</span>
-                <span className="mt-1 block text-xs leading-relaxed text-ink-500">{chapter.body}</span>
               </span>
-              <span className="text-sm text-ink-400 group-hover:text-accent-700" aria-hidden="true">↗</span>
-            </Link>
+              <span className="ml-auto text-ink-400 group-hover:text-accent-700" aria-hidden="true">↓</span>
+            </a>
           ))}
-        </nav>
-      </header>
+      </nav>
 
-      <section id="records" className="grid scroll-mt-24 gap-7 border-b border-ink-200 py-11 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12 lg:py-14">
+      <section id="records" className="scroll-mt-24 border-b border-ink-200 py-8 sm:py-10">
         <div>
-          <div className="mono-label mb-2">01 / {p.hubIntroTitle}</div>
-          <h2 className="h-section">{p.recordTitle}</h2>
+          <h2 className="h-section flex items-baseline gap-3"><span className="font-mono text-xs text-accent-700">01</span>{p.recordTitle}</h2>
           <p className="mt-3 text-sm leading-relaxed text-ink-600">{p.recordBody}</p>
         </div>
-        <ol className="border-t border-ink-300">
+        <ol className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
           {p.classes.map((cls, index) => (
-            <li key={cls.name} className="grid gap-1 border-b border-ink-200 py-4 sm:grid-cols-[2.5rem_11rem_minmax(0,1fr)] sm:gap-4">
-              <span className="font-mono text-[11px] text-ink-400">{String(index + 1).padStart(2, "0")}</span>
+            <li key={cls.name} className="min-w-0 border-t-2 bg-sheet px-5 pb-5 pt-4" style={{ borderTopColor: "var(--type-ink)" }} data-type={EVENT_TYPES[index]}>
               <h3 className="text-[14px] font-semibold text-ink-900">{cls.name}</h3>
-              <p className="text-[13px] leading-relaxed text-ink-600">{cls.desc}</p>
+              <p className="mt-2 text-[13px] leading-[1.8] text-ink-600">{cls.desc}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      <section id="modules" className="grid scroll-mt-24 gap-7 border-b border-ink-200 py-11 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12 lg:py-14">
+      <section id="modules" className="scroll-mt-24 border-b border-ink-200 py-8 sm:py-10">
         <div>
-          <div className="mono-label mb-2">02 / {p.modulesTitle}</div>
-          <h2 className="h-section">{p.modulesTitle}</h2>
+          <h2 className="h-section flex items-baseline gap-3"><span className="font-mono text-xs text-accent-700">02</span>{p.modulesTitle}</h2>
           <p className="mt-3 text-sm leading-relaxed text-ink-600">{p.modulesBody}</p>
         </div>
-        <ol className="border-t border-ink-300">
+        <ol className="mt-6 grid gap-x-10 sm:grid-cols-2">
           {p.modules.map((mod, index) => (
-            <li key={mod.name} className="grid gap-1 border-b border-ink-200 py-4 sm:grid-cols-[2.5rem_11rem_minmax(0,1fr)] sm:gap-4">
-              <span className="font-mono text-[11px] text-ink-400">{String(index + 1).padStart(2, "0")}</span>
-              <h3 className="text-[14px] font-medium text-ink-900">{mod.name}</h3>
-              <p className="text-[13px] leading-relaxed text-ink-600">{mod.desc}</p>
+            <li key={mod.name} className="min-w-0 border-t border-ink-200 py-5">
+              <div className="flex items-baseline gap-3">
+                <span className="font-mono text-[11px] text-ink-400">{String(index + 1).padStart(2, "0")}</span>
+                <h3 className="text-[15px] font-semibold text-ink-900">
+                  {mod.href ? <Link href={mod.href} className="link-quiet inline-flex items-center gap-3">{mod.name}<span aria-hidden="true">↗</span></Link> : mod.name}
+                </h3>
+              </div>
+              <p className="ml-7 mt-2 text-[13px] leading-[1.8] text-ink-600">{mod.desc}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      <section id="trust" className="grid scroll-mt-24 gap-7 border-b border-ink-200 py-11 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12 lg:py-14">
+      <section id="trust" className="scroll-mt-24 border-b border-ink-200 py-8 sm:py-10">
         <div>
-          <div className="mono-label mb-2">03 / {p.trustTitle}</div>
-          <h2 className="h-section">{p.trustTitle}</h2>
+          <h2 className="h-section flex items-baseline gap-3"><span className="font-mono text-xs text-accent-700">03</span>{p.trustTitle}</h2>
         </div>
-        <div className="grid gap-6 rounded-lg bg-ink-900 p-6 text-white sm:p-8 md:grid-cols-[minmax(0,1fr)_12rem] md:items-end">
-          <div>
-            <div className="flex flex-wrap gap-2 font-mono text-[11px] tracking-[0.08em]">
-              <span className="rounded border border-white/25 px-2 py-1 text-white/80">E0–E3</span>
-              <span className="rounded border border-white/25 px-2 py-1 text-white/80">S0–S4</span>
-            </div>
-            <p className="mt-5 max-w-xl text-[14px] leading-[1.85] text-white/85">{p.trustBody}</p>
-          </div>
-          <Link href="/methodology" className="inline-flex items-center justify-between gap-3 border-t border-white/30 pt-3 text-[13px] font-medium text-white transition-colors hover:text-accent-200">
-            {p.linkMethodology}<span aria-hidden="true">↗</span>
-          </Link>
+        <div className="mt-6 grid gap-px overflow-hidden rounded-md border border-ink-200 bg-ink-200 sm:grid-cols-2">
+          {[
+            { code: "E0–E3", title: pagesDict[lang].methodology.legendEvidence, body: p.evidenceIntro, href: "/methodology#evidence" },
+            { code: "S0–S4", title: pagesDict[lang].methodology.legendTier, body: p.sourceIntro, href: "/methodology#tier" },
+          ].map((item) => (
+            <Link key={item.code} href={item.href} className="group bg-sheet p-5 transition-colors hover:bg-ink-50 focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-600 sm:p-6">
+              <div className="flex items-center gap-3">
+                <span className="rounded border border-ink-300 px-2 py-1 font-mono text-xs text-ink-700">{item.code}</span>
+                <h3 className="text-sm font-semibold">{item.title}</h3>
+                <span className="ml-auto text-ink-400 group-hover:text-accent-700" aria-hidden="true">↗</span>
+              </div>
+              <p className="mt-3 text-sm leading-[1.8] text-ink-600">{item.body}</p>
+            </Link>
+          ))}
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs leading-relaxed text-ink-500">
+          <p>{p.hubLabels}</p>
+          <Link href="/methodology" className="link-quiet">{p.linkMethodology} →</Link>
         </div>
       </section>
 
-      <section id="sources" className="scroll-mt-24 pt-11 lg:pt-14">
-        <div className="grid gap-4 pb-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
+      <section id="sources" className="scroll-mt-24 pt-8 sm:pt-10">
+        <div className="pb-6">
           <div>
-            <div className="mono-label mb-2">04 / {s.title}</div>
-            <h2 className="h-section">{s.title}</h2>
+            <h2 className="h-section flex items-baseline gap-3"><span className="font-mono text-xs text-accent-700">04</span>{s.title}</h2>
           </div>
-          <p className="max-w-2xl text-sm leading-relaxed text-ink-600">{s.subtitle}</p>
+          <p className="mt-3 max-w-3xl text-sm leading-[1.8] text-ink-600">{s.subtitle}</p>
         </div>
         <SourceRegistry boards={boards} labels={s} />
       </section>

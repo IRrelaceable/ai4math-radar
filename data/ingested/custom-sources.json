@@ -1,7 +1,7 @@
 [
   {
     "id": "ithome-ai-math",
-    "label": "IT之家 · AI 数学线索（直连兜底）",
+    "label": "IT之家",
     "mode": "rss",
     "url": "https://www.ithome.com/rss/",
     "sourceType": "news",
@@ -14,7 +14,7 @@
   },
   {
     "id": "juejin-ai-math",
-    "label": "掘金 · AI 数学线索（直连兜底）",
+    "label": "掘金",
     "mode": "rss",
     "url": "https://juejin.cn/rss",
     "sourceType": "news",

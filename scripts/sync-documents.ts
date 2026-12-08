@@ -6,6 +6,7 @@ import { buildTrackingIdentities } from '@/lib/tracking/identities';
 import { backfillDocumentReadings } from '@/lib/documents/backfill';
 import { compactReading } from '@/lib/documents/reader';
 import { appendIngestedEvents } from '@/lib/db/ingested';
+import { reconcileReadings } from '@/lib/tracking/reconcile';
 
 async function main() {
   const args = process.argv.slice(2);
@@ -23,8 +24,14 @@ async function main() {
   if (args.includes('--inventory-only')) {
     console.log(JSON.stringify({ eventIdentities: identities.length, papersRead: all.filter(({ reading }) => reading?.status === 'read').length })); return;
   }
-  const report = await backfillDocumentReadings(all, { limit, slug: value('slug'), directory });
+  const report = await backfillDocumentReadings(all, { limit, slug: value('slug'), directory,
+    onProgress: ({completed,total,status})=>{if(completed%10===0||completed===total)console.log(`[documents] ${completed}/${total} checkpointed; last=${status}`);} });
   writeState(path.join(directory, 'document-report.json'), report);
+  const reconciliation=await reconcileReadings(await new SeedStore().listEvents());
+  if(reconciliation.changes.length)appendIngestedEvents(reconciliation.changes);
+  writeState(path.join(directory,'tracking-reconciliation.json'),{checkedAt:new Date().toISOString(),checked:reconciliation.checked,
+    changed:reconciliation.changes.map(e=>e.slug),held:reconciliation.held});
+  console.log(`[tracking] ${reconciliation.checked} cached readings checked, ${reconciliation.changes.length} updated, ${reconciliation.held.length} held for review`);
   console.log(JSON.stringify({ eventIdentities: identities.length, ...report }));
 }
 main().catch((error) => { console.error(error); process.exitCode = 1; });

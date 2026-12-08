@@ -9,6 +9,21 @@ export interface TrackingIdentity {
   names: string[]; arxivQuery: string; newsQuery: string;
 }
 const quoted = (value: string) => `"${value.replace(/["\\\r\n]/g, ' ').replace(/\s+/g, ' ').trim()}"`;
+const GENERIC_SUBJECT_PREFIXES = new Set([
+  'change', 'changes', 'update', 'updates', 'news', 'report', 'research', 'results',
+  'overview', 'introduction', 'analysis', 'review', 'evaluation', 'benchmark',
+  'verification', 'discovery', 'towards', 'toward', 'beyond', 'learning', 'reasoning',
+  'search', 'training', 'framework', 'method', 'methods', 'system', 'model',
+]);
+// The API cannot preserve acronym case and may stem names such as ImProver
+// into ordinary words. Bare subject names need a mathematical task context;
+// exact paper identifiers, repositories and full titles remain independent.
+const ARXIV_SUBJECT_CONTEXT = '(' + [
+  'theorem proving', 'formal proof', 'formal mathematics', 'proof assistant',
+  'autoformalization', 'autoformalisation', 'mathematical reasoning',
+  'math word problem', 'symbolic regression', 'computer algebra',
+  'mathematical discovery', 'geometry problem',
+].map(term => `all:${quoted(term)}`).join(' OR ') + ')';
 
 /** Every event has a subject identity, including papers without code and ecosystem events. */
 export function buildTrackingIdentities(events: Iterable<ResearchEvent>): TrackingIdentity[] {
@@ -22,11 +37,13 @@ export function buildTrackingIdentities(events: Iterable<ResearchEvent>): Tracki
     const dois = [...new Set(artifacts.flatMap((url) => doiOf(url) ?? []))];
     const repositories = [...new Set(artifacts.flatMap((url) => /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)/i.exec(url)?.[1].toLowerCase() ?? []))];
     const name = primary.title.replace(/[“”"‘’]/g, '').replace(/\s+/g, ' ').trim();
-    const namedPrefix = /^([A-Za-z][A-Za-z0-9_.-]{3,50})(?:\s*:\s*|\s+[—–]\s*)/.exec(name)?.[1];
+    const prefix = /^([A-Za-z][A-Za-z0-9_.-]{3,50})(?:\s*:\s*|\s+[—–]\s*)/.exec(name)?.[1];
+    const namedPrefix = prefix && (!GENERIC_SUBJECT_PREFIXES.has(prefix.toLowerCase()) || prefix === prefix.toUpperCase()) ? prefix : undefined;
     const names = [...new Set([name, ...(namedPrefix ? [namedPrefix] : [])])].filter(Boolean);
     const clauses = [...arxivIds, ...dois].map((id) => `all:${quoted(id)}`);
     clauses.push(...repositories.map((repo) => `abs:${quoted(repo)}`));
-    for (const title of names.slice(0, 2)) clauses.push(`all:${quoted(title.slice(0, 180))}`);
+    clauses.push(`all:${quoted(name.slice(0, 180))}`);
+    if (namedPrefix) clauses.push(`(all:${quoted(namedPrefix)} AND ${ARXIV_SUBJECT_CONTEXT})`);
     return { eventId, title: primary.title, firstDate: primary.date, sourceSlugs: records.map(({ slug }) => slug),
       artifacts, arxivIds, dois, repositories, names, arxivQuery: clauses.join(' OR '),
       newsQuery: names.slice(0, 2).map(quoted).join(' OR ') };
