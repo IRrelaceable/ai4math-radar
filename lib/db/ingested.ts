@@ -7,6 +7,7 @@ import { getRadarDatabase, recordIdentity, withStorageTransaction } from './sqli
 import { readState, writeState, removeState } from './state';
 import { events as seeds } from '@/data/seed/events';
 import { isCuratedRecord, supplementRecord } from '@/lib/curatedRecord';
+import { scopeExclusion } from '@/lib/curation/exclusions';
 
 /** JSON is the operational store. SQLite is available only when explicitly
  * selected for migration inspection and rollback validation. */
@@ -103,14 +104,20 @@ export function appendIngestedEvents(events: ResearchEvent[]): {
   total: number;
   skipped?: number;
 } {
+  const excludedCount = events.filter(event => scopeExclusion(event)).length;
+  events = events.filter(event => !scopeExclusion(event));
   const db = getRadarDatabase();
-  if (db) { events.forEach(assertValidTracking); return db.putRecords(events); }
+  if (db) {
+    events.forEach(assertValidTracking);
+    const result = db.putRecords(events);
+    return { ...result, skipped: (result.skipped ?? 0) + excludedCount };
+  }
   return withStorageTransaction(() => {
     const existing = readIngestArray<ResearchEvent>(INGESTED_FILE);
     const bySlug = new Map(existing.map(e => [e.slug, e]));
     const historyFile = path.join(INGESTED_DIR, 'history', 'record-history.json');
     const history = readIngestArray<{record:ResearchEvent;changedAt:string}>(historyFile);
-    let added=0, updated=0, skipped=0;
+    let added=0, updated=0, skipped=excludedCount;
     for (const event of events) {
       assertValidTracking(event);
       let previous = bySlug.get(event.slug);

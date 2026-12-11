@@ -1,0 +1,614 @@
+[
+  {
+    "slug": "a-machine-learned-symbolic-committor-for-a-chemical-reaction-isomerization-in-retinal-and-p-coumaric-acid",
+    "title": "A Machine-Learned Symbolic Committor for a Chemical Reaction: Isomerization in Retinal and p-Coumaric Acid",
+    "sourceUrl": "https://arxiv.org/abs/2604.24245v3",
+    "category": "chemistry-biology",
+    "reason": "主要成果是化学反应、生物分子或材料性质的解释与预测，数学表达和模型属于应用工具。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper learns an interpretable committor for the thermal cis-trans isomerization of C=C bonds in two chromophores — N-retinylidene-lysine and p-coumaric acid anion — in vacuum. It combines machine-learning-guided path sampling (AIMMD), which uses a neural network trained on unbiased two-way shooting molecular dynamics trajectories to resolve the committor across the full transition region (not only the p_B=0.5 isocommittor surface), with symbo"
+  },
+  {
+    "slug": "umr-a-lean-style-language-for-representation-and-structural-verification-of-organic-reaction-mechanisms",
+    "title": "UMR: A Lean-Style Language for Representation and Structural Verification of Organic Reaction Mechanisms",
+    "sourceUrl": "https://arxiv.org/abs/2611.36803",
+    "category": "chemistry-biology",
+    "reason": "主要成果是化学反应、生物分子或材料性质的解释与预测，数学表达和模型属于应用工具。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper introduces Unified Mechanism Representation (UMR), a Lean-style executable language for organic reaction mechanisms, unifying polar, radical, pericyclic and organometallic processes in one state-and-event representation. A model proposes electron movements on Lewis structures; an executor replays the program from the initial state, checking electron and material balance, and diagnoses where a step fails so the model can revise from the "
+  },
+  {
+    "slug": "mathematical-invariant-enabled-topological-neural-networks-for-molecular-and-materials-property-prediction",
+    "title": "Mathematical Invariant-Enabled Topological Neural Networks for Molecular and Materials Property Prediction",
+    "sourceUrl": "https://arxiv.org/abs/2610.07712",
+    "category": "chemistry-biology",
+    "reason": "主要成果是化学反应、生物分子或材料性质的解释与预测，数学表达和模型属于应用工具。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "This work introduces mathematical invariant-enabled topological neural networks (MITNNs), a framework that represents molecular and materials structures through multiple complementary mathematical views integrated with topological neural architectures. MITNNs combine multiscale invariants drawn from topology, spectral theory, commutative algebra, differential geometry, and discrete curvature, capturing complementary structural information from a "
+  },
+  {
+    "slug": "electronic-density-versus-geometry-for-machine-learned-molecular-absorption-spectra",
+    "title": "Electronic Density versus Geometry for Machine-Learned Molecular Absorption Spectra",
+    "sourceUrl": "https://arxiv.org/abs/2610.03444",
+    "category": "chemistry-biology",
+    "reason": "主要成果是化学反应、生物分子或材料性质的解释与预测，数学表达和模型属于应用工具。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "This study compares ground-state electron density against molecular geometry as inputs to machine-learned surrogates for molecular optical absorption spectra, using 6874 molecules selected from the QM7 dataset with densities computed by DFT and spectra computed by linear-response TDDFT. Motivated by the Hohenberg-Kohn and Runge-Gross theorems and by the fact that the ground-state density encodes bonding, charge localisation and electronic delocal"
+  },
+  {
+    "slug": "auditable-algebraic-counting-field-for-cryptic-pocket-detection-from-apo-structures",
+    "title": "Auditable Algebraic Counting Field for Cryptic-Pocket Detection from Apo Structures",
+    "sourceUrl": "https://arxiv.org/abs/2610.00988",
+    "category": "chemistry-biology",
+    "reason": "主要成果是化学反应、生物分子或材料性质的解释与预测，数学表达和模型属于应用工具。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper introduces a supervised algebraic counting field (ACF) that predicts cryptic-pocket residues from apo structures. ACF compiles explicit geometric, physicochemical, and topological features into compact integer-weighted lookup tables, so each score can be reconstructed from feature values, training counts, table weights, and spatial aggregation without sequence search, structural-template transfer, or a protein language model at inferenc"
+  },
+  {
+    "slug": "sequence-informed-geometric-evaluation-of-rna-3d-structures",
+    "title": "Sequence-Informed Geometric Evaluation of RNA 3D Structures",
+    "sourceUrl": "https://arxiv.org/abs/2609.10644",
+    "category": "chemistry-biology",
+    "reason": "主要成果是化学反应、生物分子或材料性质的解释与预测，数学表达和模型属于应用工具。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "SIRGE is a sequence-informed geometric evaluator for RNA 3D structures that conditions structural representations on nucleotide embeddings drawn from a pretrained RNA language model. Early results show it outperforms established evaluators in Kendall-τ alignment, Top-1 selection, and Top-3 ranking. Controlled comparisons indicate that sequence conditioning corrects errors made by an otherwise matched geometric model and improves target-level rank"
+  },
+  {
+    "slug": "ai-co-scientist-multi-agent-hypothesis-generation",
+    "title": "Accelerating scientific discovery with Co-Scientist",
+    "sourceUrl": "https://arxiv.org/abs/2502.18864",
+    "category": "chemistry-biology",
+    "reason": "主要成果是化学反应、生物分子或材料性质的解释与预测，数学表达和模型属于应用工具。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "Google introduced Co-Scientist, a multi-agent AI system built on Gemini that generates, critiques and refines research hypotheses conditioned on a scientist's objective and prior evidence, using an asynchronous multi-agent architecture and a tournament-evolution process scaled with test-time compute. In three biomedical applications it produced hypotheses validated experimentally, including new drug-repurposing candidates and synergistic combinat"
+  },
+  {
+    "slug": "sciagents-multi-agent-graph-reasoning-discovery",
+    "title": "SciAgents: Automating scientific discovery through multi-agent intelligent graph reasoning",
+    "sourceUrl": "https://arxiv.org/abs/2409.05556",
+    "category": "chemistry-biology",
+    "reason": "主要成果是化学反应、生物分子或材料性质的解释与预测，数学表达和模型属于应用工具。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "SciAgents combines large-scale ontological knowledge graphs, a suite of LLMs with data retrieval tools, and a multi-agent system with in-situ learning to autonomously generate and refine research hypotheses; applied to biologically inspired materials, it reveals interdisciplinary relationships the authors report were previously considered unrelated."
+  },
+  {
+    "slug": "medlean-a-modest-step-toward-reviving-formal-medical-verification-as-a-safety-world-model-in-the-era-of-mllms",
+    "title": "MedLean: A Modest Step Toward Reviving Formal Medical Verification as a Safety World Model in the Era of MLLMs",
+    "sourceUrl": "https://arxiv.org/abs/2612.06157",
+    "category": "medicine-neuroscience",
+    "reason": "主要任务是临床决策、脑电建模或神经影像分析，没有以数学研究能力为主要贡献。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "MedLean is a two-stage Lean 4 framework reviving formal medical verification alongside MLLMs as an interactive safety world model for clinical AI, focused on oncology. MedLean-Compiler compiles four NCCN and CSCO guidelines (1,029 source records into 1,861 executable rules) and runs Z3 full-space static auditing; MedLean-Verifier is an online kernel with 23 machine-checked theorems (zero sorry) auditing plans under three-valued logic. Static audi"
+  },
+  {
+    "slug": "can-ai-help-build-a-healthier-future",
+    "title": "Can AI help build a healthier future?",
+    "sourceUrl": "https://www.microsoft.com/en-us/research/podcast/can-ai-help-build-a-healthier-future/",
+    "category": "medicine-neuroscience",
+    "reason": "主要任务是临床决策、脑电建模或神经影像分析，没有以数学研究能力为主要贡献。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "This Microsoft Research podcast episode brings host Doug Burger together with Eric Horvitz, Eric Topol, and Ava Amini to discuss how AI is reshaping medicine and the biosciences. The conversation covers Eric Horvitz's Science paper on sequential diagnosis, in which frontier language models ask questions, order tests, and reach diagnoses closer to the accuracy of generalist physicians at lower cost; Eric Topol's argument that deep learning on medi"
+  },
+  {
+    "slug": "proof-grounded-patient-specific-clinical-explanations-from-knowledge-graph-reasoning-hfqpjx",
+    "title": "Proof-Grounded Patient-Specific Clinical Explanations from Knowledge-Graph Reasoning",
+    "sourceUrl": "https://arxiv.org/abs/2610.06549v2",
+    "category": "medicine-neuroscience",
+    "reason": "主要任务是临床决策、脑电建模或神经影像分析，没有以数学研究能力为主要贡献。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The CKG Clinical Explanation Engine operates downstream of a frozen, training-free clinical knowledge-graph reasoner, converting patient inference states and disease knowledge into typed facts, explicit rule traces, provenance-linked conclusions, and policy-licensed recommendations. Evaluation across six workbooks (11,289 patients, 33,867 patient-disease traces) found 100.00% on reported validity, provenance, numerical-fidelity, and field-presenc"
+  },
+  {
+    "slug": "spera-spherical-prior-eeg-foundation-model-with-geometry-and-frequency-aware-latent-prediction-1ggs49",
+    "title": "SPERA: Spherical Prior EEG Foundation Model with Geometry- and Frequency-Aware Latent Prediction",
+    "sourceUrl": "https://arxiv.org/abs/2610.10571v2",
+    "category": "medicine-neuroscience",
+    "reason": "主要任务是临床决策、脑电建模或神经影像分析，没有以数学研究能力为主要贡献。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "SPERA is a general-purpose EEG foundation model built on a joint-embedding predictive architecture (JEPA) that performs prediction in latent space instead of reconstructing the raw signal. It adds a Legendre-polynomial spatial prior inside attention to handle varying scalp electrode geometries, factorized temporal and spatial attention interleaved with periodic full-attention blocks, and a relational spectral regularizer that aligns latent simila"
+  },
+  {
+    "slug": "proof-grounded-patient-specific-clinical-explanations-from-knowledge-graph-reasoning",
+    "title": "Proof-Grounded Patient-Specific Clinical Explanations from Knowledge-Graph Reasoning",
+    "sourceUrl": "https://arxiv.org/abs/2610.06549",
+    "category": "medicine-neuroscience",
+    "reason": "主要任务是临床决策、脑电建模或神经影像分析，没有以数学研究能力为主要贡献。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper presents the CKG Clinical Explanation Engine, a downstream layer for a frozen, training-free clinical knowledge-graph reasoner that converts patient inference states and disease knowledge into typed facts, explicit rule-application traces, provenance-linked conclusions, and policy-licensed recommendations. The design separates measurement availability, representation completeness, and disease-specific activation, so observed zero-activa"
+  },
+  {
+    "slug": "spera-spherical-prior-eeg-foundation-model-with-geometry-and-frequency-aware-latent-prediction",
+    "title": "SPERA: Spherical Prior EEG Foundation Model with Geometry- and Frequency-Aware Latent Prediction",
+    "sourceUrl": "https://arxiv.org/abs/2610.10571",
+    "category": "medicine-neuroscience",
+    "reason": "主要任务是临床决策、脑电建模或神经影像分析，没有以数学研究能力为主要贡献。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "SPERA is an EEG foundation model built on the joint-embedding predictive architecture (JEPA), predicting in latent space rather than reconstructing the raw signal. It introduces a Legendre-polynomial spatial prior inside attention to handle varying scalp electrode geometries, plus factorized temporal and spatial attention interleaved with periodic full-attention blocks and a relational spectral regularizer that aligns latent similarity structure "
+  },
+  {
+    "slug": "benchmarking-vision-language-models-on-synapse-and-neuron-proofreading-in-connectomics",
+    "title": "Benchmarking Vision-Language Models on Synapse and Neuron Proofreading in Connectomics",
+    "sourceUrl": "https://arxiv.org/abs/2609.36492",
+    "category": "medicine-neuroscience",
+    "reason": "主要任务是临床决策、脑电建模或神经影像分析，没有以数学研究能力为主要贡献。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "This work benchmarks vision-language models on the annotator decisions used in connectomics electron microscopy analysis: synapse proofreading (presence and polarity) and neuron proofreading (split and merge errors). For synapse tasks, the study evaluates 19 open and 2 closed models of varied architectures and sizes under zero-shot, four-shot in-context learning, and LoRA settings, comparing them with specialist models on datasets built from publ"
+  },
+  {
+    "slug": "what-masking-geometry-works-best-for-eeg-foundation-models",
+    "title": "What masking geometry works best for EEG foundation models?",
+    "sourceUrl": "https://arxiv.org/abs/2609.33487",
+    "category": "medicine-neuroscience",
+    "reason": "主要任务是临床决策、脑电建模或神经影像分析，没有以数学研究能力为主要贡献。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper isolates masking strategy as a variable in EEG foundation model pre-training, formalizing spatio-temporal masking choices and training 58 models under a single pipeline across two self-supervised frameworks, MAE and JEPA. Evaluated by linear probe on the 12 datasets of OpenEEGBench, both frameworks converge on the same optimal masking configuration and share failure modes. Performance is otherwise robust: 11 MAE and 9 JEPA configuration"
+  },
+  {
+    "slug": "four-from-mit-named-2026-searle-scholars",
+    "title": "Four from MIT named 2026 Searle Scholars",
+    "sourceUrl": "https://news.mit.edu/2026/four-from-mit-named-searle-scholars-0520",
+    "category": "medicine-neuroscience",
+    "reason": "主要任务是临床决策、脑电建模或神经影像分析，没有以数学研究能力为主要贡献。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "Four MIT-affiliated researchers have been named 2026 Searle Scholars: computational neuroscientist Sven Dorkenwald and cell biologist Whitney Henry, along with two MIT alumni. The awards recognize their exceptional contributions to research early in their careers."
+  },
+  {
+    "slug": "mechbench-can-ai-scientific-agents-discover-mechanisms-beyond-phenomenal-laws-k7hxzw",
+    "title": "MechBench: Can AI Scientific Agents Discover Mechanisms Beyond Phenomenal Laws?",
+    "sourceUrl": "https://arxiv.org/abs/2609.35515v2",
+    "category": "physics-engineering",
+    "reason": "主要任务是物理机制、量子控制、机器人或工程应用，未形成直接面向数学研究的成果。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "MechBench is a benchmark that separates mechanism discovery from symbolic-regression phenomenal-law recovery. Tasks are defined by mechanistic models whose joint relations entail an observable law; agents see only observational data and context. Evaluation uses mechanism probes (internal consequences not inferable from the law), controlled mutations of canonical mechanisms to reduce textbook memorization, and screening for mechanistic indistingui"
+  },
+  {
+    "slug": "formalgen-agentic-formalization-and-verification-of-physical-mechanisms-for-compositional-design",
+    "title": "FormalGen: Agentic formalization and verification of physical mechanisms for compositional design",
+    "sourceUrl": "https://arxiv.org/abs/2611.41809",
+    "category": "physics-engineering",
+    "reason": "主要任务是物理机制、量子控制、机器人或工程应用，未形成直接面向数学研究的成果。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "FormalGen is a multi-agent framework that formalizes published physical mechanisms as category-theoretic models, proposes mutations via genetic operators, and uses Lean to check behavioral claims before finite-element testing, applied to multiscale materials design. In one mutation, agents couple sunflower phototropism to bamboo graded-wall mechanics via bending-induced fiber reorientation; the model predicts a 2.46-fold increase in flexural rigi"
+  },
+  {
+    "slug": "qmaxcal-decoherence-aware-quantum-optimal-control-via-girsanov-s-theorem",
+    "title": "QMaxCal: Decoherence-Aware Quantum Optimal Control via Girsanov's Theorem",
+    "sourceUrl": "https://arxiv.org/abs/2606.19947v2",
+    "category": "physics-engineering",
+    "reason": "主要任务是物理机制、量子控制、机器人或工程应用，未形成直接面向数学研究的成果。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "QMaxCal derives a closed-form, differentiable Girsanov-theorem estimator of the KL divergence between trajectory distributions of open quantum evolutions sharing decoherence channels, yielding two regularizers (Wiener KL and drift-variance) that penalize observable decoherence effects rather than control amplitude. Evaluated on five open-system benchmarks including a six-qubit chain calibrated to IBM Kingston, the regularizers reduce infidelity b"
+  },
+  {
+    "slug": "physelite-how-far-are-llms-from-solving-olympiad-level-physics-problems",
+    "title": "PhysElite: How Far Are LLMs from Solving Olympiad-Level Physics Problems?",
+    "sourceUrl": "https://arxiv.org/abs/2608.25097v5",
+    "category": "physics-engineering",
+    "reason": "主要任务是物理机制、量子控制、机器人或工程应用，未形成直接面向数学研究的成果。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "PhysElite is a large-scale bilingual (Chinese-English) multimodal benchmark for Olympiad-level physics reasoning, containing 11,586 problems, each with visual diagrams, step-by-step solution derivations, and final answers. The authors evaluate 18 open-source and closed-source MLLMs (12 System-1, 6 System-2) with tools disabled; the strongest model, Grok-4.2, reaches only 33.7% answer accuracy, Claude-Opus-4.6 28.1%, and the best open-weight model"
+  },
+  {
+    "slug": "leap-lean-as-policy-for-verifiable-robot-control",
+    "title": "LEAP: Lean as Policy for Verifiable Robot Control",
+    "sourceUrl": "https://arxiv.org/abs/2611.36564",
+    "category": "physics-engineering",
+    "reason": "主要任务是物理机制、量子控制、机器人或工程应用，未形成直接面向数学研究的成果。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "LEAP (Lean-as-Policy) reframes robot manipulation control: instead of outputting a single trajectory whose validity is only found by running it, a language-model agent writes the feasible set of valid actions as a Lean 4 action family over a shared library of physical laws, separating goal, physics and embodiment constraints from user preferences. An objective selects one member, checked against the same specification before execution using exact"
+  },
+  {
+    "slug": "ian-buck-kicks-off-nvidia-s-week-at-sc26-as-science-enters-the-age-of-agents",
+    "title": "Ian Buck Kicks Off NVIDIA’s Week at SC26 as Science Enters the Age of Agents",
+    "sourceUrl": "https://blogs.nvidia.com/blog/ian-buck-sc26/",
+    "category": "physics-engineering",
+    "reason": "主要任务是物理机制、量子控制、机器人或工程应用，未形成直接面向数学研究的成果。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "At SC26 in Chicago, NVIDIA vice president Ian Buck opened the company's week with announcements spanning AI agents, HPC hardware and quantum computing. He introduced Nemotron for Science, which pairs the Nemotron 3.5 Super VL open model with an open chemistry dataset and post-training recipes for life sciences and chemistry, runnable locally on a DGX Spark, a workstation or a researcher's own supercomputer; an agent built with the toolkit at Argo"
+  },
+  {
+    "slug": "counterexample-driven-autonomous-research-with-application-to-excess-radiated-energy-in-a-z-pinch-qek0if",
+    "title": "Counterexample-driven autonomous research with application to excess radiated energy in a Z-pinch",
+    "sourceUrl": "https://arxiv.org/abs/2611.03721v2",
+    "category": "physics-engineering",
+    "reason": "主要任务是物理机制、量子控制、机器人或工程应用，未形成直接面向数学研究的成果。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper introduces Simjecture, an open-source framework in which language-model agents pursue human-defined physical conjectures through counterexample-driven falsification and prospective hypothesis repair, using computational physics as an executable testbed while separating qualification of numerical instruments from scientific claim review. Applied in a 136.3 h investigation to the long-standing problem of radiated energy exceeding implodin"
+  },
+  {
+    "slug": "counterexample-driven-autonomous-research-with-application-to-excess-radiated-energy-in-a-z-pinch",
+    "title": "Counterexample-driven autonomous research with application to excess radiated energy in a Z-pinch",
+    "sourceUrl": "https://arxiv.org/abs/2611.03721",
+    "category": "physics-engineering",
+    "reason": "主要任务是物理机制、量子控制、机器人或工程应用，未形成直接面向数学研究的成果。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper introduces Simjecture, an open-source framework in which language-model agents pursue human-defined physical conjectures through counterexample-driven falsification and prospective hypothesis repair, using computational physics as an executable testbed while separating numerical-instrument qualification from scientific claim review. In an 82.6 h investigation of the long-standing Z-pinch problem of radiated energy exceeding imploding-sh"
+  },
+  {
+    "slug": "mechbench-can-ai-scientific-agents-discover-mechanisms-beyond-phenomenal-laws",
+    "title": "MechBench: Can AI Scientific Agents Discover Mechanisms Beyond Phenomenal Laws?",
+    "sourceUrl": "https://arxiv.org/abs/2609.35515",
+    "category": "physics-engineering",
+    "reason": "主要任务是物理机制、量子控制、机器人或工程应用，未形成直接面向数学研究的成果。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "MechBench is a new benchmark that separates phenomenal-law recovery from mechanism discovery in scientific agents. Each task pairs a mechanistic model—structured scientifically meaningful relations whose joint consequences yield an observable phenomenal law—with observational data and scientific context given to the agent. Mechanism recovery is measured by mechanism probes asking for internal scientific consequences not inferable from the phenome"
+  },
+  {
+    "slug": "learning-the-geometry-of-collider-events-with-metric-aware-deep-sets",
+    "title": "Learning the Geometry of Collider Events with Metric-Aware Deep Sets",
+    "sourceUrl": "https://arxiv.org/abs/2609.12024",
+    "category": "physics-engineering",
+    "reason": "主要任务是物理机制、量子控制、机器人或工程应用，未形成直接面向数学研究的成果。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper develops a Deep Sets surrogate for optimal transport between variable-size weighted point clouds that enforces non-negativity, exchange symmetry, and zero self-distance while leaving the triangle inequality unconstrained. Applied to the Energy Mover's Distance between collider events in a particle physics application, the Metric-Aware Particle Flow Network achieves percent-level mean absolute percentage error and significantly higher in"
+  },
+  {
+    "slug": "mit-projects-selected-for-funding-under-us-department-of-energy-s-genesis-mission",
+    "title": "MIT projects selected for funding under US Department of Energy’s Genesis Mission",
+    "sourceUrl": "https://news.mit.edu/2026/mit-projects-selected-funding-under-doe-genesis-mission-0723",
+    "category": "physics-engineering",
+    "reason": "主要任务是物理机制、量子控制、机器人或工程应用，未形成直接面向数学研究的成果。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The US Department of Energy's Genesis Mission has selected initial MIT research projects for funding. The projects advance national priorities spanning natural resources, manufacturing, nuclear physics, and other areas."
+  },
+  {
+    "slug": "nsf-renews-support-for-mit-led-ai-and-physics-institute-expanding-a-new-model-for-discovery",
+    "title": "NSF renews support for MIT-led AI and physics institute, expanding a new model for discovery",
+    "sourceUrl": "https://news.mit.edu/2026/nsf-renews-support-mit-led-ai-and-physics-institute-0604",
+    "category": "physics-engineering",
+    "reason": "主要任务是物理机制、量子控制、机器人或工程应用，未形成直接面向数学研究的成果。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The U.S. National Science Foundation (NSF) has renewed its support for the MIT-led Institute for Artificial Intelligence and Fundamental Physics (IAIFI), launching a second phase marked by increased funding, broader ambitions, and a growing community working at the frontier of AI and fundamental physics."
+  },
+  {
+    "slug": "using-large-language-model-to-solve-and-explain-physics-word-problems-approaching-human-level",
+    "title": "Using Large Language Model to Solve and Explain Physics Word Problems Approaching Human Level",
+    "sourceUrl": "https://arxiv.org/abs/2309.08182v2",
+    "category": "physics-engineering",
+    "reason": "主要任务是物理机制、量子控制、机器人或工程应用，未形成直接面向数学研究的成果。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The work shows that a large language model pretrained on text can solve not only pure math word problems but also physics word problems requiring calculation and inference from prior physical knowledge. The authors collect and annotate PhysQA, a dataset of over 1000 junior high school physics word problems covering Kinematics, Mass&Density, Mechanics, Heat and Electricity, then evaluate GPT-3.5 on it, obtaining 49.3% zero-shot and 73.2% few-shot "
+  },
+  {
+    "slug": "veriling-a-linguistic-measurement-framework-with-a-formally-verified-core",
+    "title": "VeriLing: A Linguistic Measurement Framework with a Formally Verified Core",
+    "sourceUrl": "https://arxiv.org/abs/2612.08710",
+    "category": "vision-language",
+    "reason": "主要任务是语言测量、语音生成、视觉感知或三维重建，几何和符号表示是应用工具。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "VeriLing is a linguistic measurement framework with a formally verified core. Python supplies parsed and classified facts (spaCy token/dependency/POS data, lexical categories, context judgments), while Lean 4 executes candidate-selection, measurement, threshold and scoring rules for six construction families: rare combinations, long dependencies, object relative clauses, stacked nouns, denominal verbs, and inanimate subjects with animate verbs. M"
+  },
+  {
+    "slug": "agentic-geometric-perception",
+    "title": "Agentic Geometric Perception",
+    "sourceUrl": "https://arxiv.org/abs/2612.06322",
+    "category": "vision-language",
+    "reason": "主要任务是语言测量、语音生成、视觉感知或三维重建，几何和符号表示是应用工具。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper introduces Agentic Geometric Perception, a formulation where an AI agent uses test-time computation to search over the inference procedure itself, writing and executing a per-sample program with existing methods as tools. Instantiated with an off-the-shelf coding agent (e.g., Claude Code or Codex) in a shared minimal harness with no task-specific training, it is evaluated on 12 tasks spanning camera/object pose estimation, point trackin"
+  },
+  {
+    "slug": "pronunciation-supervised-text-to-speech-for-irish-gaeilge",
+    "title": "Pronunciation-Supervised Text-to-Speech for Irish (Gaeilge)",
+    "sourceUrl": "https://arxiv.org/abs/2610.38384",
+    "category": "vision-language",
+    "reason": "主要任务是语言测量、语音生成、视觉感知或三维重建，几何和符号表示是应用工具。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper adapts Qwen3-TTS to Irish (Gaeilge), a low-resource language absent from the base model's pretraining, using 12.8 hours of crowdsourced Common Voice speech. Correcting two defects in the vendor fine-tuning script, the system reaches CER 0.225 on held-out cross-corpus text versus 0.397 for a tuned from-scratch baseline and 0.437 for zero-shot cloning. The authors compile the Wiktionary pronunciation record into a lexicon and a phoneme cr"
+  },
+  {
+    "slug": "gala-geometry-aware-language-model-for-controllable-object-arrangement",
+    "title": "GALA: Geometry-Aware Language Model for Controllable Object Arrangement",
+    "sourceUrl": "https://arxiv.org/abs/2610.28280",
+    "category": "vision-language",
+    "reason": "主要任务是语言测量、语音生成、视觉感知或三维重建，几何和符号表示是应用工具。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "GALA is a geometry-aware language model with explicit point cloud perception for controllable object arrangement in 3D scenes. It predicts the 6D pose of one target object at a time, conditioned on scene context and a placement instruction, using a two-stage strategy that first aligns geometric and textual modalities through pretraining tasks and then fine-tunes for placement. The work also curates a multi-source scene dataset spanning diverse ro"
+  },
+  {
+    "slug": "cadforge-agentic-single-view-cad-reconstruction-with-explicit-geometry-reasoning",
+    "title": "CADForge: Agentic Single-View CAD Reconstruction with Explicit Geometry Reasoning",
+    "sourceUrl": "https://arxiv.org/abs/2610.04262",
+    "category": "vision-language",
+    "reason": "主要任务是语言测量、语音生成、视觉感知或三维重建，几何和符号表示是应用工具。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "CADForge is an agentic framework that turns a single image into editable parametric CAD models expressed as executable CadQuery programs. It decomposes an object into CAD-meaningful components and performs explicit geometric reasoning for each one, first identifying CAD-relevant constraints and then converting them into precise modeling parameters through mathematical code before synthesizing programs component-wise. A review agent evaluates the "
+  },
+  {
+    "slug": "depthevidence-unifying-metric-depth-prediction-and-geometric-reasoning-in-multimodal-language-models",
+    "title": "DepthEvidence: Unifying Metric Depth Prediction and Geometric Reasoning in Multimodal Language Models",
+    "sourceUrl": "https://arxiv.org/abs/2609.31103",
+    "category": "vision-language",
+    "reason": "主要任务是语言测量、语音生成、视觉感知或三维重建，几何和符号表示是应用工具。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "DepthEvidence is a 4B multimodal language model that unifies dense metric depth prediction with language-based geometric reasoning. A camera-conditioned decoder predicts full-resolution metric depth from multi-scale visual features with high-resolution RGB refinement, and a dense-to-language interface converts predicted depths and decoder features into object-aligned continuous geometry tokens anchored to object identifiers. Geometric supervision"
+  },
+  {
+    "slug": "neusoga3d-a-neuro-symbolic-framework-for-explainable-3d-geometric-reconstruction",
+    "title": "NeuSOGA3D: A Neuro-Symbolic Framework for Explainable 3D Geometric Reconstruction",
+    "sourceUrl": "https://arxiv.org/abs/2609.20323",
+    "category": "vision-language",
+    "reason": "主要任务是语言测量、语音生成、视觉感知或三维重建，几何和符号表示是应用工具。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "NeuSOGA3D is a neuro-symbolic framework for reconstructing 3D geometry from unorganized point clouds. It projects point clouds onto principal orthographic planes, builds symbolic implicit spline representations from the resulting observations, and fuses them via shape-preserving constructive solid geometry operations to form a coarse visual hull, recovering additional detail through cross-sectional decomposition and volumetric reconstruction usin"
+  },
+  {
+    "slug": "geometric-signatures-of-conceptual-reorganization-a-counterfactual-embedding-framework-for-detecting-scientific-revolutions",
+    "title": "Geometric Signatures of Conceptual Reorganization: A Counterfactual Embedding Framework for Detecting Scientific Revolutions",
+    "sourceUrl": "https://arxiv.org/abs/2609.14917",
+    "category": "vision-language",
+    "reason": "主要任务是语言测量、语音生成、视觉感知或三维重建，几何和符号表示是应用工具。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "This work proposes document embedding geometry as a quantitative observable of conceptual reorganization and introduces a counterfactual ablation framework that measures how individual concepts shape the organization of scientific knowledge. The observable is the geometric perturbation caused by removing documents tied to a candidate concept from the embedding space before and after its historical emergence. Statistical validation on five histori"
+  },
+  {
+    "slug": "how-enabling-two-settings-tripled-our-scores-on-the-arc-agi-3-benchmark",
+    "title": "How enabling two settings tripled our scores on the ARC-AGI-3 benchmark",
+    "sourceUrl": "https://openai.com/index/how-two-settings-tripled-our-arc-agi-3-scores/",
+    "category": "ai-infrastructure",
+    "reason": "主要成果是通用模型推理、API、训练加速或环境仿真，未直接研究数学证明、求解或发现。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "OpenAI reports that two Responses API settings—retained reasoning and compaction—raised GPT-5.6 Sol's ARC-AGI-3 public-set score from 13.3% to 38.3% (roughly 3x) while cutting output tokens by 6x. The official harness discards private reasoning after each action and uses rolling truncation, forcing the model to re-interpret the game each turn and lose older actions; matching production deployment (reasoning retained, compaction instead of truncat"
+  },
+  {
+    "slug": "migrating-our-messages-api-to-rust",
+    "title": "Migrating our Messages API to Rust",
+    "sourceUrl": "https://www.anthropic.com/research/migrating-api-to-rust",
+    "category": "ai-infrastructure",
+    "reason": "主要成果是通用模型推理、API、训练加速或环境仿真，未直接研究数学证明、求解或发现。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "Anthropic migrated its Messages API from Python to Rust using teams of Claude agents. Claude wrote the first version of the core request path in about a week, but verification, not generation, was the bottleneck: the ~700 integration tests were coupled to the Python implementation (audits found over 100 weakened assertions) and incomplete, model replies are nondeterministic, and customer requests could not be read. The team turned the production "
+  },
+  {
+    "slug": "leanstream-a-speculate-and-refine-streaming-framework-for-efficient-on-device-llm-inference-1dm6d2",
+    "title": "LeanStream: A Speculate-and-Refine Streaming Framework for Efficient on-Device LLM Inference",
+    "sourceUrl": "https://arxiv.org/abs/2609.03079v2",
+    "category": "ai-infrastructure",
+    "reason": "主要成果是通用模型推理、API、训练加速或环境仿真，未直接研究数学证明、求解或发现。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "LeanStream is a streaming speculate-and-refine framework for on-device LLM inference on mobile and embedded platforms, where model weights exceed available DRAM. It progressively refines computation, loading, and cache-retention priorities using partial GPU results, enabling fine-grained overlap between GPU execution and storage I/O. Implemented on both mobile and embedded platforms, it reduces memory usage by 4.8x to 7.5x relative to prior on-de"
+  },
+  {
+    "slug": "leangrpo-eliminating-redundant-recomputation-in-diffusion-rl",
+    "title": "LeanGRPO: Eliminating Redundant Recomputation in Diffusion RL",
+    "sourceUrl": "https://arxiv.org/abs/2609.03528",
+    "category": "ai-infrastructure",
+    "reason": "主要成果是通用模型推理、API、训练加速或环境仿真，未直接研究数学证明、求解或发现。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "LeanGRPO removes mathematically redundant timestep recomputation in on-policy diffusion reinforcement learning, where rollout and update use the same backend. It restructures the data-parallel layout and offers two recompute-free schedules for trajectory-logprob diffusion RL: LeanGRPO-Retain keeps gradient tracking during rollout and reuses the resulting computation graphs and saved activations directly for the update backward pass, while LeanGRP"
+  },
+  {
+    "slug": "leanstream-a-speculate-and-refine-streaming-framework-for-efficient-on-device-llm-inference",
+    "title": "LeanStream: A Speculate-and-Refine Streaming Framework for Efficient on-Device LLM Inference",
+    "sourceUrl": "https://arxiv.org/abs/2609.03079",
+    "category": "ai-infrastructure",
+    "reason": "主要成果是通用模型推理、API、训练加速或环境仿真，未直接研究数学证明、求解或发现。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "LeanStream is a streaming speculate-and-refine framework for on-device LLM inference on mobile and embedded devices, where model weights exceed available DRAM. Existing activation-sparsity and weight-offload designs must choose between up-to-date context for accurate sparse execution decisions and early prediction for computation-I/O overlap, leading to serialized execution or redundant weight fetches, extra computation, and cache overhead. LeanS"
+  },
+  {
+    "slug": "leap-lean-environment-feedback-via-adaptive-pruning-for-code-rl-in-gpu-kernel-generation",
+    "title": "LEAP: Lean Environment-Feedback via Adaptive Pruning for Code RL in GPU Kernel Generation",
+    "sourceUrl": "https://arxiv.org/abs/2608.01804v2",
+    "category": "ai-infrastructure",
+    "reason": "主要成果是通用模型推理、API、训练加速或环境仿真，未直接研究数学证明、求解或发现。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "LEAP is a critic-free multi-turn RL framework for from-scratch CUDA kernel generation, built on GRPO. It addresses sparse binary rewards and costly multi-turn compilation loops via Difficulty-Conditioned Pruning (DCP), which gates simple or catastrophic tasks out of multi-turn expansion, and a non-parametric Rank-Based Reward deriving scale-free advantages from pairwise tournament outcomes within rollout groups, plus discounted per-turn advantage"
+  },
+  {
+    "slug": "simworld-an-open-ended-realistic-simulator-for-autonomous-agents-in-physical-and-social-worlds",
+    "title": "SimWorld: An Open-ended Realistic Simulator for Autonomous Agents in Physical and Social Worlds",
+    "sourceUrl": "https://arxiv.org/abs/2512.01078v2",
+    "category": "ai-infrastructure",
+    "reason": "主要成果是通用模型推理、API、训练加速或环境仿真，未直接研究数学证明、求解或发现。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "SimWorld is an open-ended realistic simulator built on Unreal Engine 5 for developing and evaluating LLM/VLM agents in physical and social environments. It provides realistic open-ended world simulation with language-driven procedural environment generation, a multimodal interface with open-vocabulary actions, and customizable physical and social reasoning scenarios. The authors demonstrate it by deploying frontier LLM agents such as GPT-4o, Gemi"
+  },
+  {
+    "slug": "two-uncertainties-are-not-one-disagreement-versus-decision-risk-in-cheap-structured-content-moderation-1f0fhc",
+    "title": "Two Uncertainties Are Not One: Disagreement versus Decision-Risk in Cheap Structured Content Moderation",
+    "sourceUrl": "https://arxiv.org/abs/2610.33258v2",
+    "category": "recommendation-moderation",
+    "reason": "主要成果是推荐、内容审核或公平性应用，不属于数学研究与数学能力评测。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "This paper audits a cheap frozen \"System One\" moderation model on 142,658 human-labeled comments and compares it with 14 frontier reasoning models (GPT-5.x, Claude, Gemini 3, Grok families). The cheap model is accuracy-competitive (zero-shot AUROC 0.83, statistically indistinguishable from 13 of 14 frontier systems by paired bootstrap with n=56, a failure to reject parity rather than proof of equivalence) at 1-3 orders of magnitude lower cost and"
+  },
+  {
+    "slug": "two-uncertainties-are-not-one-disagreement-versus-decision-risk-in-cheap-structured-content-moderation",
+    "title": "Two Uncertainties Are Not One: Disagreement versus Decision-Risk in Cheap Structured Content Moderation",
+    "sourceUrl": "https://arxiv.org/abs/2610.33258",
+    "category": "recommendation-moderation",
+    "reason": "主要成果是推荐、内容审核或公平性应用，不属于数学研究与数学能力评测。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "This paper reports an independent audit of a cheap frozen \"System One\" model returning typed, calibrated decisions (~USD 0.000025/call, ~100 ms) on 142,658 human-labeled comments, benchmarked against 14 frontier reasoning models (GPT-5.x, Claude, Gemini 3, Grok families) on a shared probe set. The cheap model reaches zero-shot classification AUROC 0.83, which a paired bootstrap (n=56) shows is not statistically separable from 13 of the 14 frontie"
+  },
+  {
+    "slug": "reasoning-with-evidence-not-merely-rationales-verifiable-preference-proofs-for-llm-based-recommendation",
+    "title": "Reasoning with Evidence, Not Merely Rationales: Verifiable Preference Proofs for LLM-Based Recommendation",
+    "sourceUrl": "https://arxiv.org/abs/2610.02968",
+    "category": "recommendation-moderation",
+    "reason": "主要成果是推荐、内容审核或公平性应用，不属于数学研究与数学能力评测。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "This paper identifies the grounding-influence gap in LLM-based recommendation: a generated rationale may be weakly supported by the evidence it cites and may have little effect on the final ranking. The authors propose PROVE-REC, a two-pass framework for verifiable preference reasoning. Pass A compresses the complete pre-target interaction history into a compact preference proof of positive and avoidance claims linked to selected evidence entries"
+  },
+  {
+    "slug": "evigraph-proof-carrying-selective-recommendation-over-temporal-public-service-knowledge-graphs",
+    "title": "EviGraph: Proof-Carrying Selective Recommendation over Temporal Public-Service Knowledge Graphs",
+    "sourceUrl": "https://arxiv.org/abs/2610.00212",
+    "category": "recommendation-moderation",
+    "reason": "主要成果是推荐、内容审核或公平性应用，不属于数学研究与数学能力评测。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "EviGraph is a framework for public-service recommendation that separates critical decision requirements from details that may remain unresolved. A language agent grounds these requirements in evidence from a temporal knowledge graph, while a deterministic checker verifies that each recommendation is supported. On a bilingual Hong Kong public-service benchmark with executable policy references, this distinction reduces unnecessary abstention. The "
+  },
+  {
+    "slug": "the-ar-fairness-metamodel-a-structured-framework-for-fairness-measures",
+    "title": "The AR Fairness Metamodel: A Structured Framework for Fairness Measures",
+    "sourceUrl": "https://arxiv.org/abs/2609.19234",
+    "category": "recommendation-moderation",
+    "reason": "主要成果是推荐、内容审核或公平性应用，不属于数学研究与数学能力评测。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper introduces the AR fairness metamodel, a structured framework for representing, analyzing, and comparing fairness scenarios built around agents, resources, and their attributes. It supports systematic definition and comparison of fairness measures, illustrated with discrete and continuous examples including equality, equity, group fairness, individual fairness, the Gini index, the Theil index, Jain's fairness index, and a detailed measur"
+  },
+  {
+    "slug": "succinct-post-quantum-zero-knowledge-proofs-of-floating-point-language-model-inference",
+    "title": "Succinct Post-Quantum Zero-Knowledge Proofs of Floating-Point Language-Model Inference",
+    "sourceUrl": "https://arxiv.org/abs/2612.06368",
+    "category": "security-verifiable-computation",
+    "reason": "核验对象是推理执行、支付、合约、身份或安全策略；密码学证明或应用安全验证不等于 AI 辅助数学研究。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper presents a succinct post-quantum zero-knowledge proof system for verifying that a language model's floating-point (bf16) inference was honestly computed on committed weights. Every dot product is computed exactly and rounded once, matching real serving arithmetic. A new hash-based commitment stores thousands of lookup tables as rows of a single Reed-Solomon code, checking all claims and row validity with one folding proof. The authors p"
+  },
+  {
+    "slug": "right-intent-malicious-action-intent-bound-authorization-for-model-context-protocol-tool-calls",
+    "title": "Right Intent, Malicious Action: Intent-Bound Authorization for Model Context Protocol Tool Calls",
+    "sourceUrl": "https://arxiv.org/abs/2612.03586",
+    "category": "security-verifiable-computation",
+    "reason": "核验对象是推理执行、支付、合约、身份或安全策略；密码学证明或应用安全验证不等于 AI 辅助数学研究。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper introduces SemFW, an MCP proxy that binds each tool call to the user's task via a signed per-task passport listing permitted tools and resources. Passport checks stop out-of-scope calls; a local model inspector judges whether remaining calls serve the task, with high-risk calls escalated to a human. On a fixed corpus, attacks succeeded 0% outside scope and at most 4.2% within scope while 85.3-88.2% of benign calls passed. In AgentDojo s"
+  },
+  {
+    "slug": "werracle-v2-0-constant-storage-evm-procedural-oracles-multi-chain-oev-surveillance-and-formally-verified-liquidation-models",
+    "title": "Werracle v2.0: Constant-Storage EVM Procedural Oracles, Multi-Chain OEV Surveillance, and Formally Verified Liquidation Models",
+    "sourceUrl": "https://arxiv.org/abs/2609.30719v2",
+    "category": "security-verifiable-computation",
+    "reason": "核验对象是推理执行、支付、合约、身份或安全策略；密码学证明或应用安全验证不等于 AI 辅助数学研究。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "Werracle v2.0 replaces dense on-chain neural weights with a constant-storage procedural decision kernel packed into a single 32-byte EVM slot, using a 12-point Sparse Harmonic Tripod with Q16.16 arithmetic in WerracleTripodZMod9.sol to cut view-forward gas 92.49% (226,363 to 16,993). It reports a read-only OEV observatory across 12 Aave v3 chains and Morpho Blue, finding Chainlink SVR captures 75.0–85.7% of meaningful Arbitrum/Base liquidations w"
+  },
+  {
+    "slug": "zk-sable-per-client-zero-knowledge-proofs-of-batched-bit-exact-llm-inference-with-open-weights",
+    "title": "zk-Sable: Per-Client Zero-Knowledge Proofs of Batched, Bit-Exact LLM Inference with Open Weights",
+    "sourceUrl": "https://arxiv.org/abs/2612.01392",
+    "category": "security-verifiable-computation",
+    "reason": "核验对象是推理执行、支付、合约、身份或安全策略；密码学证明或应用安全验证不等于 AI 辅助数学研究。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "zk-Sable transforms Sable's batch proofs of bit-exact, integer-quantized LLM inference into per-client zero-knowledge proofs of about 0.8 MiB, hiding other clients' prompts, replies, trace and main proof while keeping model weights public. It uses three recursive layers over Sable's sumcheck, LogUp and BaseFold primitives, with circuits recorded from verifiers. The final layer is proven honest-verifier statistical zero-knowledge (computational as"
+  },
+  {
+    "slug": "trustbound-mechanized-completeness-for-payment-epochs-initiated-by-ai-agents-12eetv",
+    "title": "TrustBound: Mechanized Completeness for Payment Epochs Initiated by AI Agents",
+    "sourceUrl": "https://arxiv.org/abs/2611.19551v3",
+    "category": "security-verifiable-computation",
+    "reason": "核验对象是推理执行、支付、合约、身份或安全策略；密码学证明或应用安全验证不等于 AI 辅助数学研究。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "TrustBound studies when a trusted payment service can account for every payment in an epoch and exclude further payments under authority granted to an AI agent that has since been stopped. The authors give a Lean admission model in which operations are recorded before receiving execution authority, with both actions serialized by an admission fence. They prove that fencing fixes a journal covering every modeled effect and outstanding right, that "
+  },
+  {
+    "slug": "ziv-meets-sumcheck-zero-knowledge-proofs-of-floating-point-llm-inference",
+    "title": "Ziv Meets Sumcheck: Zero-Knowledge Proofs of Floating-Point LLM Inference",
+    "sourceUrl": "https://arxiv.org/abs/2611.29188",
+    "category": "security-verifiable-computation",
+    "reason": "核验对象是推理执行、支付、合约、身份或安全策略；密码学证明或应用安全验证不等于 AI 辅助数学研究。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper presents a zero-knowledge proof system for floating-point language model inference, sidestepping the difficulty of proving per-operation floating-point arithmetic by proving correctly rounded products, where each dot product is computed exactly and rounded once. This gives an interactive proof whose cost is close to integer matrix multiplication, extending to every transformer layer, with a privacy construction whose zero knowledge is e"
+  },
+  {
+    "slug": "detectable-epistemic-attack-layers-a-coverage-theorem-and-standardized-harness-for-conversation-history-integrity",
+    "title": "Detectable Epistemic Attack Layers: A Coverage Theorem and Standardized Harness for Conversation-History Integrity",
+    "sourceUrl": "https://arxiv.org/abs/2611.29449",
+    "category": "security-verifiable-computation",
+    "reason": "核验对象是推理执行、支付、合约、身份或安全策略；密码学证明或应用安全验证不等于 AI 辅助数学研究。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper formalizes session-level contamination of stored conversation history as attacks landing at distinct pipeline layers (history store, content channel, prompt channel) and proves a coverage theorem: each deployment-layer verification tier covers exactly its own layer and is sound with respect to others; instruction overrides are not detectable without false positives; composite vectors evade per-fragment verification. A standardized harne"
+  },
+  {
+    "slug": "coherence-by-construction-synthesizing-cti-knowledge-graphs-and-the-formal-limits-of-coherence-validation",
+    "title": "Coherence by Construction: Synthesizing CTI Knowledge Graphs and the Formal Limits of Coherence Validation",
+    "sourceUrl": "https://arxiv.org/abs/2611.26717",
+    "category": "security-verifiable-computation",
+    "reason": "核验对象是推理执行、支付、合约、身份或安全策略；密码学证明或应用安全验证不等于 AI 辅助数学研究。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper proposes generation by simulation for synthesizing cyber threat intelligence knowledge graphs in STIX 2.1: language-model agents propose intent while a deterministic referee resolves outcomes against an explicit world model, so relations are emitted only when the corresponding events occur, making coherence a property of construction. Three engines (including an evolutionary engine applying language-model genetic operators to structured"
+  },
+  {
+    "slug": "trustbound-mechanized-completeness-for-payment-epochs-initiated-by-ai-agents",
+    "title": "TrustBound: Mechanized Completeness for Payment Epochs Initiated by AI Agents",
+    "sourceUrl": "https://arxiv.org/abs/2611.19551",
+    "category": "security-verifiable-computation",
+    "reason": "核验对象是推理执行、支付、合约、身份或安全策略；密码学证明或应用安全验证不等于 AI 辅助数学研究。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper studies payment operations requested by AI agentsthat may remain executable or unresolved after the agent stops. It presents a Lean model in which operations are recorded before receiving execution authority, with both actions serialized by an admission fence, and proves that fencing yields a journal covering every modeled effect and outstanding right, that discharging those rights prevents further effects, and that truthful outcomes fo"
+  },
+  {
+    "slug": "pcm-a-proof-carrying-message-protocol-for-verifiable-multi-agent-communication",
+    "title": "PCM: A Proof-Carrying Message Protocol for Verifiable Multi-Agent Communication",
+    "sourceUrl": "https://arxiv.org/abs/2610.39109",
+    "category": "security-verifiable-computation",
+    "reason": "核验对象是推理执行、支付、合约、身份或安全策略；密码学证明或应用安全验证不等于 AI 辅助数学研究。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper presents Proof-Carrying Messages (PCM), a protocol in which every claim between AI agents carries evidence rather than relying on the sender's word: records from an append-only Merkle log the agent cannot write, inclusion proofs, and signatures from an attesting signer the agent cannot control. Receivers verify messages offline and assign each claim a three-valued verdict of proven, unproven or failed, with self-reported claims never ra"
+  },
+  {
+    "slug": "proof-of-agentness-towards-verifying-agents-on-the-web",
+    "title": "Proof-of-Agentness: Towards Verifying Agents on the Web",
+    "sourceUrl": "https://arxiv.org/abs/2610.35288",
+    "category": "security-verifiable-computation",
+    "reason": "核验对象是推理执行、支付、合约、身份或安全策略；密码学证明或应用安全验证不等于 AI 辅助数学研究。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper introduces \"Proof-of-Agentness\" (PoA), a mechanism for a Web service to obtain evidence that a client is an LLM-powered agent rather than a simple bot or script, motivated by a parallel between human attention and an agent's inference (token) resources. Two approaches are outlined: active verification via challenge-response, and passive analysis of service-visible signals. In the active evaluation, eight language models achieved 96.5% o"
+  },
+  {
+    "slug": "permit-securing-persistent-memory-for-llm-agents-via-machine-checked-integrity-theorems-and-scalable-community-trust",
+    "title": "PerMIT: Securing Persistent Memory for LLM Agents via Machine-Checked Integrity Theorems and Scalable Community Trust",
+    "sourceUrl": "https://arxiv.org/abs/2610.28987",
+    "category": "security-verifiable-computation",
+    "reason": "核验对象是推理执行、支付、合约、身份或安全策略；密码学证明或应用安全验证不等于 AI 辅助数学研究。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "PerMIT is a persistent memory architecture for LLM agents with provable integrity under an explicit trust assumption: only user-typed inputs and values confirmed at a gate are trusted. Environment-derived values are released and used only through a finite memory interface, over which two integrity theorems are proved and machine-checked in Lean 4: such values reach a sensitive action only if confirmed at the gate, and influence agent behavior onl"
+  },
+  {
+    "slug": "proof-carrying-contracts-commitments-ai-agents-cannot-break",
+    "title": "Proof-Carrying Contracts: Commitments AI Agents Cannot Break",
+    "sourceUrl": "https://arxiv.org/abs/2610.28484",
+    "category": "security-verifiable-computation",
+    "reason": "核验对象是推理执行、支付、合约、身份或安全策略；密码学证明或应用安全验证不等于 AI 辅助数学研究。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "This work introduces Proof-Carrying Contracts (PC2), a framework in which an AI agent must submit a machine-checkable proof that a requested operation preserves the agreed constraints in every case allowed by its model before that operation can run. An execution system called Airlock verifies the proof and gates access to the operation. The parties specify the conditions to be preserved while the agent supplies the reasoning that justifies its de"
+  },
+  {
+    "slug": "verifying-deployed-bytecode-against-executable-evm-semantics-with-exact-gas-and-no-added-axioms",
+    "title": "Verifying deployed bytecode against executable EVM semantics, with exact gas and no added axioms",
+    "sourceUrl": "https://arxiv.org/abs/2610.19764",
+    "category": "security-verifiable-computation",
+    "reason": "核验对象是推理执行、支付、合约、身份或安全策略；密码学证明或应用安全验证不等于 AI 辅助数学研究。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "Blanc, a Lean 4 verification stack, verifies fixed deployed EVM bytecode as it runs, using kernel-checked certificates and no axioms beyond Lean's own, with every theorem stated against Jaune, an executable semantics of the EVM and block processing that passes all 34,205 relevant blockchain-test cases of Ethereum's fixture release v20.0.2. The study covers eight artifacts deployed from 2017 to 2026, built by seven compiler versions and an assembl"
+  },
+  {
+    "slug": "characterizing-statistical-separability-in-tp-criv-for-probabilistic-ai-models",
+    "title": "Characterizing Statistical Separability in TP-CRIV for Probabilistic AI Models",
+    "sourceUrl": "https://arxiv.org/abs/2610.11163v2",
+    "category": "security-verifiable-computation",
+    "reason": "核验对象是推理执行、支付、合约、身份或安全策略；密码学证明或应用安全验证不等于 AI 辅助数学研究。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper studies third-party challenge-response identity verification (TP-CRIV) for probabilistic AI models, where repeated queries yield stochastic outputs. It derives a U-statistic giving an unbiased estimate of squared probabilistic discrepancy, analyzes verification score distributions for matching and non-matching provers, and approximates AUC, relating challenge counts and repeated responses to the verification budget needed for a target A"
+  },
+  {
+    "slug": "zkllmpot-efficient-zero-knowledge-proof-of-training-for-large-language-models",
+    "title": "zkLLMPoT: Efficient Zero Knowledge Proof of Training for Large Language Models",
+    "sourceUrl": "https://arxiv.org/abs/2610.08258",
+    "category": "security-verifiable-computation",
+    "reason": "核验对象是推理执行、支付、合约、身份或安全策略；密码学证明或应用安全验证不等于 AI 辅助数学研究。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "zkLLMPoT is a zero-knowledge framework that certifies auditor-defined properties of a trained large language model checkpoint by forward evaluation on auditor-chosen challenge sequences instead of verifying the full optimization trajectory. In its two-phase protocol the trainer fixes the architecture and commits the model weights before the auditor selects the challenge data, preventing the trainer from adapting the checkpoint to the audit, after"
+  },
+  {
+    "slug": "proof-gated-signing-solver-checked-transaction-guards-that-hold-under-state-drift-for-onchain-ai-agents",
+    "title": "Proof-Gated Signing: Solver-Checked Transaction Guards that Hold Under State Drift for Onchain AI Agents",
+    "sourceUrl": "https://arxiv.org/abs/2610.00354",
+    "category": "security-verifiable-computation",
+    "reason": "核验对象是推理执行、支付、合约、身份或安全策略；密码学证明或应用安全验证不等于 AI 辅助数学研究。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "This work introduces Proof-Gated Signing (PGS), a pre-signing defense for AI agents controlling wallets that closes the state drift gap, where a check describes chain state at check time but the transaction executes in a later state an adversary can shape. PGS simulates a proposed transaction, extracts its effects, and uses an SMT solver to check a declarative value-and-permission policy for every price within an oracle-uncertainty band. It then "
+  },
+  {
+    "slug": "authenticated-workflows-a-systems-approach-to-protecting-agentic-ai",
+    "title": "Authenticated Workflows: A Systems Approach to Protecting Agentic AI",
+    "sourceUrl": "https://arxiv.org/abs/2602.10465",
+    "category": "security-verifiable-computation",
+    "reason": "核验对象是推理执行、支付、合约、身份或安全策略；密码学证明或应用安全验证不等于 AI 辅助数学研究。",
+    "reviewedAt": "2026-12-09",
+    "evidence": "The paper introduces authenticated workflows, a trust layer for enterprise agentic AI that reduces security to protecting four boundaries—prompts, tools, data, and context—enforcing intent and integrity at every boundary crossing so that operations either carry valid cryptographic proof or are rejected. It presents MAPL, an AI-native policy language that expresses agentic constraints dynamically through hierarchical composition, scaling as O(log "
+  }
+]

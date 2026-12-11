@@ -15,3 +15,6 @@
 *.ico binary
 *.pdf binary
 *.zip binary
+
+# Original report downloads retain their authored bytes for SHA-256 verification.
+public/reports/math-archive/problem-*.md binary

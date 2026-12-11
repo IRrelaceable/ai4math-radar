@@ -68,3 +68,6 @@ data/ingested/pending-*.json
 data/ingested/ingest-health.json
 data/ingested/.json-migration.json
 data/ingested/json-private-backup.json
+
+# Local handoff archives (may contain operational recovery data).
+handoff/

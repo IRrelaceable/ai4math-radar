@@ -10,6 +10,7 @@ import { getRadarDatabase } from './sqlite';
 import { dedupePersonStories } from "./storyDedupe";
 import { isEventRecord,eventIdOf,eventLinkOf } from "@/lib/event-id";
 import { isCuratedRecord, supplementRecord } from '@/lib/curatedRecord';
+import { scopeExclusion } from '@/lib/curation/exclusions';
 
 /** Path-level URL identity; homepages are ignored so distinct events are not merged. */
 function sourceKey(url: string): string | undefined {
@@ -44,8 +45,9 @@ export function mergeEvents(
   ingested: ResearchEvent[]
 ): ResearchEvent[] {
   const bySlug = new Map<string, ResearchEvent>();
-  for (const event of seed) bySlug.set(event.slug, event);
+  for (const event of seed) if (!scopeExclusion(event)) bySlug.set(event.slug, event);
   for (const event of ingested) {
+    if (scopeExclusion(event)) continue;
     const previous = bySlug.get(event.slug);
     if (!previous) { bySlug.set(event.slug, event); continue; }
     const preferred = isCuratedRecord(previous) && event.provenance !== 'curated'

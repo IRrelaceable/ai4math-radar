@@ -3,6 +3,7 @@ import { slugify } from "@/lib/utils";
 import { applyTrustModel } from "@/lib/verification";
 import { researchSources, type ResearchSource } from "@/lib/sources";
 import { classifyItem, type Classification } from "./classifier";
+import { scopeExclusion } from '@/lib/curation/exclusions';
 import { canonicalRecordUrl } from '@/lib/recordIdentity';
 import { summarize } from "./summarizer";
 import { extractEcosystemMetadata, type ExtractedMetadata } from "./metadata";
@@ -112,6 +113,11 @@ export async function runPipeline(
 
   for (const item of raw) {
     let normalized = normalize(item);
+    const excluded = scopeExclusion(normalized);
+    if (excluded) {
+      rejected.push({ item, reason: `Reviewed scope exclusion: ${excluded.reason}` });
+      continue;
+    }
     const classification = classifyItem(normalized);
 
     const paperUrl = paperUrlFor(normalized);

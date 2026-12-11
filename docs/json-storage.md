@@ -53,6 +53,10 @@ npm run sync -- --source=event-response-search --pending-only --tracking-only --
 
 ## 验证
 
+人工确认不在收录范围的事件登记在 `data/curation/excluded-events.json`，包含来源、理由和审核日期。展示合并、采集前置筛选及入库都执行同一份排除决定；arXiv 版本、摘要/全文/PDF/DOI 链接变化不会重新收录，引用这些论文的其他数学研究仍可正常入库。
+
+`npx tsx scripts/apply-scope-exclusions.ts` 预览这些决定对现有 JSON 数据的影响，添加 `--write` 后先备份再移除，保留原始材料快照和本地归档。该命令不采集新材料、不运行模型、不发布站点。更改排除决定前应复核来源与研究贡献；不把“出现几何、Lean、符号回归”等词本身当作研究对象属于数学的证据。
+
 ```powershell
 npm test
 npm run typecheck

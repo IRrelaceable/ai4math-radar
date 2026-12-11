@@ -1,4 +1,5 @@
 import { RESEARCH_AREAS, type RawResearchItem, type ResearchArea } from "@/types";
+import { scopeExclusion } from '@/lib/curation/exclusions';
 
 export interface Classification {
   /** Whether the item is about AI for Mathematics at all. */
@@ -210,6 +211,8 @@ function matchedKeywords(rule: Rule, text: string, original?: string): string[] 
 
 /** Stage 1 -> 2 of the MVP pipeline: RawResearchItem -> classification. */
 export function classifyItem(item: RawResearchItem): Classification {
+  const excluded = scopeExclusion(item);
+  if (excluded) return { isAI4Math: false, reasons: [`Reviewed scope exclusion: ${excluded.reason}`] };
   // "proof of concept" in security/systems papers is not a mathematical
   // proof — strip it so it cannot satisfy the decisive "proof" signal.
   const raw = `${item.title}\n${item.abstract ?? ""}`

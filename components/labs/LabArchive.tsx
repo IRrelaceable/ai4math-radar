@@ -5,6 +5,8 @@ import Link from "next/link";
 import { fill, type PagesDict } from "@/lib/i18n/dict.pages";
 import { DiscussionSlot, type DiscussionLabels } from "@/components/research/DiscussionSlot";
 import type { Lang } from "@/lib/i18n/dict";
+import { testReportFor } from '@/data/lab-archive/reports';
+import { ArchiveTestReport } from './ArchiveTestReport';
 import {
   LAB_ARCHIVE,
   LAB_BASELINES,
@@ -80,6 +82,7 @@ function ArchiveEntry({
   const result = zh ? record.result.zh : record.result.en;
   const attribution = zh ? record.attribution.zh : record.attribution.en;
   const nature = zh ? record.nature.zh : record.nature.en;
+  const report = testReportFor(record.id);
 
   const verbatim = (
     <dl className="space-y-3">
@@ -127,6 +130,9 @@ function ArchiveEntry({
         </span>
         <span className="h-item min-w-[12rem] flex-1 sm:min-w-0">
           {zh ? record.title.zh : record.title.en}
+          {report && <span className="ml-2 inline-block rounded border border-ink-200 bg-ink-50 px-1.5 py-0.5 align-middle font-mono text-[10px] font-normal text-ink-600">
+            {zh ? `第 ${report.number} 题实测` : `Test ${report.number}`}
+          </span>}
         </span>
         <span
           className="disclosure-sign flex h-5 w-5 shrink-0 items-center justify-center rounded border border-ink-300 font-mono text-xs text-ink-600 sm:justify-self-end"
@@ -145,6 +151,8 @@ function ArchiveEntry({
             {zh ? record.dateLabel : record.dateNoteEn}
           </Field>
         </dl>
+
+        {report && <ArchiveTestReport report={report} lang={lang} />}
 
         {/* The editorial source notes are Chinese-only and stay closed; an
             English reader should not be shown an untranslated audit trail. */}

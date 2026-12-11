@@ -123,10 +123,10 @@ Label definitions live at [`/methodology`](app/methodology/page.tsx).
 
 ## Running locally
 
-Requires Node.js 20+:
+Requires Node.js 22.19+ (required by the locked undici dependency):
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 

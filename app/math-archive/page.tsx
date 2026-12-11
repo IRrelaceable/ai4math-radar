@@ -1,8 +1,10 @@
-import { ChallengeBoard } from "@/components/benchmark/ChallengeBoard";
 import { PageParticles } from "@/components/ui/PageParticles";
-import { FOREIGN_TASK_CASES } from "@/data/model-benchmark/sourceTasks";
-import { getLang } from "@/lib/i18n/server";
+import { LabArchive, type RelatedEvent } from "@/components/labs/LabArchive";
+import { LAB_ARCHIVE } from "@/data/lab-archive/records";
+import { getStore } from "@/lib/db";
+import { getLang, t } from "@/lib/i18n/server";
 import { pagesDict } from "@/lib/i18n/dict.pages";
+import { localizeEvents } from "@/lib/i18n/localize";
 
 /** Public mathematical archive and source results for the future comparison. */
 export function generateMetadata() {
@@ -10,9 +12,49 @@ export function generateMetadata() {
   return { title: m.title, description: m.desc };
 }
 
-export default function MathArchivePage() {
+/** Path-level URL identity, matching SeedStore.mergeEvents' dedupe key. */
+function sourceKey(url: string): string | undefined {
+  try {
+    const parsed = new URL(url);
+    const pathname = parsed.pathname.replace(/\/+$/, "");
+    if (!pathname) return undefined;
+    return `${parsed.hostname.replace(/^www\./, "")}${pathname}${parsed.search}`.toLowerCase();
+  } catch {
+    return undefined;
+  }
+}
+
+/** Map archive records to published events citing the same source artifact. */
+function linkRelated(
+  events: { slug: string; title: string; sourceUrl: string }[]
+): Record<string, RelatedEvent[]> {
+  const byUrl = new Map<string, RelatedEvent>();
+  for (const event of events) {
+    const key = sourceKey(event.sourceUrl);
+    if (key && !byUrl.has(key)) byUrl.set(key, { slug: event.slug, title: event.title });
+  }
+  const result: Record<string, RelatedEvent[]> = {};
+  for (const record of LAB_ARCHIVE) {
+    const seen = new Set<string>();
+    const hits: RelatedEvent[] = [];
+    for (const source of record.sources) {
+      const event = byUrl.get(sourceKey(source.url) ?? "");
+      if (event && !seen.has(event.slug)) {
+        seen.add(event.slug);
+        hits.push(event);
+      }
+    }
+    result[record.id] = hits;
+  }
+  return result;
+}
+
+export default async function MathArchivePage() {
   const lang = getLang();
   const p = pagesDict[lang];
+  const d = t(lang).detail;
+  const localized = localizeEvents(await getStore().listEvents(), lang);
+  const related = linkRelated(localized.map(({ slug, title, sourceUrl }) => ({ slug, title, sourceUrl })));
 
   return (
     <div className="labs-page">
@@ -28,18 +70,29 @@ export default function MathArchivePage() {
             <h1>{p.tasks.title}</h1>
             <p>{p.tasks.sub}</p>
             <div className="labs-hero-foot">
-              <span>OPENAI · ANTHROPIC</span>
-              <span>{lang === "zh" ? "问题 · 结果 · 原始来源" : "PROBLEM · RESULT · SOURCE"}</span>
+              <span>OPENAI · ANTHROPIC · DEEPMIND</span>
+              <span>{lang === "zh" ? "时间线 · 原始来源" : "TIMELINE · SOURCES"}</span>
             </div>
           </div>
-          <div className="labs-hero-figure" aria-label={lang === "zh" ? `共 ${FOREIGN_TASK_CASES.length} 条来源案例` : `${FOREIGN_TASK_CASES.length} source cases`}>
-            <span className="labs-figure-number">{FOREIGN_TASK_CASES.length}</span>
-            <span className="labs-figure-caption">{lang === "zh" ? "条来源案例" : "SOURCE CASES"}</span>
+          <div className="labs-hero-figure" aria-label={lang === "zh" ? `共 ${LAB_ARCHIVE.length} 条时间线记录` : `${LAB_ARCHIVE.length} timeline records`}>
+            <span className="labs-figure-number">{LAB_ARCHIVE.length}</span>
+            <span className="labs-figure-caption">{lang === "zh" ? "条时间线记录" : "TIMELINE RECORDS"}</span>
           </div>
         </div>
       </header>
       <div className="container-page labs-content">
-        <ChallengeBoard lang={lang} labels={p.tasks.benchmark} />
+        <LabArchive
+          lang={lang}
+          labels={p.tasks.archive}
+          related={related}
+          discussion={{
+            title: d.discussion,
+            pending: d.discussionPending,
+            hint: d.discussionHint,
+            placeholder: d.discussionPlaceholder,
+            button: d.discussionButton,
+          }}
+        />
       </div>
     </div>
   );

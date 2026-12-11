@@ -115,10 +115,10 @@ AI4Math 的进展不只发生在论文里。新方法出现、研究者流动、
 
 ## 本地运行
 
-需要 Node.js 20 及以上：
+需要 Node.js 22.19 及以上（锁定依赖中的 undici 要求此版本）：
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 

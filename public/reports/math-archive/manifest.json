@@ -1,0 +1,58 @@
+[
+  {
+    "number": 1,
+    "originalFilename": "第01题_GSM8K卖蛋应用题_TAG与裸API对比实验报告_2026-11-12.md",
+    "asset": "problem-01.md",
+    "sha256": "22d775e1c35d1426dad465c5f0f87441b8eb80f5e1a5563a4afd53c39d7c3600",
+    "bytes": 11983
+  },
+  {
+    "number": 2,
+    "originalFilename": "第02题_两个IMO来源代数代表题_原报告分题摘录.pdf",
+    "asset": "problem-02.pdf",
+    "sha256": "5959d32c50c6ef837228299c4eee9b459c02f3cc79ba8b63b17f59941dcf8c05",
+    "bytes": 430694
+  },
+  {
+    "number": 3,
+    "originalFilename": "第03题_IMO2025第一题_原报告分题摘录_草稿核验.pdf",
+    "asset": "problem-03.pdf",
+    "sha256": "0857fde7bb285a8cc2b1626303f9e503333db7cc4b8e1853576b518df5becd2d",
+    "bytes": 402658
+  },
+  {
+    "number": 4,
+    "originalFilename": "第04题_梯度下降函数值轨迹凸性_原报告分题摘录.pdf",
+    "asset": "problem-04.pdf",
+    "sha256": "8e624d3ffa87efeb6a8137200afcef6795776e9834cafdc35d1ee3f2e3fe88c8",
+    "bytes": 512872
+  },
+  {
+    "number": 5,
+    "originalFilename": "第05题_双高斯混沌四阶矩界_测试报告_2026-11-20.pdf",
+    "asset": "problem-05.pdf",
+    "sha256": "0e972c3c026daccca162a64462a84a2f342733517a0e1331aeb2966b8e86e58c",
+    "bytes": 778369
+  },
+  {
+    "number": 6,
+    "originalFilename": "第06题_带擦除NICD多数最优性_测试报告_2026-11-25.pdf",
+    "asset": "problem-06.pdf",
+    "sha256": "d498ecb8346ced07814788a09630c8e06779476b624dca5a9f63d5574353f8bd",
+    "bytes": 292547
+  },
+  {
+    "number": 7,
+    "originalFilename": "第07题_标准Nesterov迭代_测试报告_2026-11-30.pdf",
+    "asset": "problem-07.pdf",
+    "sha256": "84529acc2dc5163c5cdc857afb4c9507ba877cf392e785e4a0fe234bb8e4b46d",
+    "bytes": 349795
+  },
+  {
+    "number": 8,
+    "originalFilename": "第08题_嵌套凸集追逐_测试报告_2026-11-30.pdf",
+    "asset": "problem-08.pdf",
+    "sha256": "d8a43ce22ef8f03622c4788f276e28e3b15d729ae1961d1d3ff9de72f230b380",
+    "bytes": 340426
+  }
+]
